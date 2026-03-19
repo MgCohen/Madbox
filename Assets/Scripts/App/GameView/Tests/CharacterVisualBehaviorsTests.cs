@@ -13,7 +13,7 @@ namespace Madbox.App.GameView.Tests
             GameObject joystickObject = CreateJoystickObject();
             PlayerMovementViewBehavior movement = ConfigureMovement(hero, joystickObject, out VirtualJoystickInput joystick);
             Vector2 forward = new Vector2(0f, 1f);
-            joystick.SetDirectionForTests(forward);
+            SetJoystickDirectionForTests(joystick, forward);
             movement.Tick(1f);
             Assert.Less(hero.transform.position.z, 0f);
             DestroyTestObjects(hero, joystickObject);
@@ -71,6 +71,13 @@ namespace Madbox.App.GameView.Tests
         {
             MethodInfo awake = typeof(PlayerAttackAnimationBehavior).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic);
             awake.Invoke(attackBehavior, null);
+        }
+
+        private void SetJoystickDirectionForTests(VirtualJoystickInput joystick, Vector2 direction)
+        {
+            PropertyInfo directionProperty = typeof(VirtualJoystickInput).GetProperty("Direction", BindingFlags.Instance | BindingFlags.Public);
+            MethodInfo setMethod = directionProperty.GetSetMethod(nonPublic: true);
+            setMethod.Invoke(joystick, new object[] { direction });
         }
     }
 }

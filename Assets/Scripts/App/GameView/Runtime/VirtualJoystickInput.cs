@@ -43,15 +43,6 @@ namespace Madbox.App.GameView
             initialInnerCenterPosition = initialInnerPosition + innerCenterOffset;
         }
 
-        private float ResolveMaxRadius()
-        {
-            if (maxRadiusOverride > 0f) return maxRadiusOverride;
-            if (stickRoot == null || innerStick == null) return 0f;
-            float rootRadius = stickRoot.rect.width * 0.5f;
-            float innerRadius = innerStick.rect.width * 0.5f;
-            return Mathf.Max(0f, rootRadius - innerRadius);
-        }
-
         private Vector2 ResolveCenterOffset(RectTransform rectTransform)
         {
             if (rectTransform == null) return Vector2.zero;
@@ -99,6 +90,15 @@ namespace Madbox.App.GameView
             Vector2 offset = direction * ResolveMaxRadius();
             Vector2 centerPosition = initialInnerCenterPosition + offset;
             UpdateInnerStickPosition(centerPosition - innerCenterOffset);
+        }
+
+        private float ResolveMaxRadius()
+        {
+            if (maxRadiusOverride > 0f) return maxRadiusOverride;
+            if (stickRoot == null || innerStick == null) return 0f;
+            float rootRadius = stickRoot.rect.width * 0.5f;
+            float innerRadius = innerStick.rect.width * 0.5f;
+            return Mathf.Max(0f, rootRadius - innerRadius);
         }
 
         private void UpdateInnerStickPosition(Vector2 anchoredPosition)
