@@ -4,13 +4,13 @@
 
 - Purpose: minimal Main Menu white-box slice to validate bootstrap startup, DI, navigation + addressables view loading, and MVVM bind propagation.
 - Location: `Assets/Scripts/App/MainMenu/`.
-- Depends on: `Scaffold.MVVM.View`, `Scaffold.MVVM.ViewModel`, `Madbox.Gold`, `VContainer`.
+- Depends on: `Scaffold.MVVM.View`, `Scaffold.MVVM.ViewModel`, `Madbox.Gold`, `Madbox.Levels` (`ILevelService` default level for Start Game), `VContainer`.
 
 ## Responsibilities
 
 - Owns menu-local viewmodel/view flow for displaying current gold backed by `GoldWallet`.
 - Owns button-to-viewmodel command routing for `+1` gold.
-- Owns Start Game command routing to `GameView`.
+- Owns Start Game command routing to `GameView` using `SelectedLevelId` (initialized from `ILevelService.DefaultLevelId` when injected).
 - Does not own economy rules beyond invoking `IGoldService`.
 
 ## Public API

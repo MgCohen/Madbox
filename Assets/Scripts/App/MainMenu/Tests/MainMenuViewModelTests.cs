@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using Madbox.Battle.Services;
 using Madbox.Gold;
 using Madbox.Gold.Contracts;
+using Madbox.Levels;
 using NUnit.Framework;
 using Scaffold.Navigation.Contracts;
 using UnityEngine;
@@ -49,10 +50,20 @@ namespace Madbox.App.MainMenu.Tests
             BuildAssertOpenedGameView(navigation, "level-from-menu");
         }
 
+        [Test]
+        public void Construct_WhenLevelServiceProvided_SelectedLevelIdMatchesDefault()
+        {
+            LevelService levelService = new LevelService();
+            FakeGoldService gold = new FakeGoldService(0);
+            MainMenuViewModel viewModel = new MainMenuViewModel();
+            viewModel.Construct(gold, levelService);
+            Assert.AreEqual(levelService.DefaultLevelId.Value, viewModel.SelectedLevelId);
+        }
+
         private static MainMenuViewModel CreateBoundViewModel(FakeGoldService service)
         {
             MainMenuViewModel viewModel = new MainMenuViewModel();
-            viewModel.Construct(service);
+            viewModel.Construct(service, new LevelService());
             viewModel.Bind(new FakeNavigation());
             return viewModel;
         }
@@ -61,7 +72,7 @@ namespace Madbox.App.MainMenu.Tests
         {
             FakeGoldService service = new FakeGoldService(0);
             MainMenuViewModel viewModel = new MainMenuViewModel();
-            viewModel.Construct(service);
+            viewModel.Construct(service, new LevelService());
             viewModel.SelectedLevelId = levelId;
             viewModel.Bind(navigation);
             return viewModel;
