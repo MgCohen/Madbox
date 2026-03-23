@@ -21,12 +21,12 @@ namespace Madbox.App.GameView.Tests
 
             GameObject root = new GameObject("root");
             WeaponVisualController visual = root.AddComponent<WeaponVisualController>();
-            SetSocketsViaReflection(visual, 2);
+            SetWeaponSocketViaReflection(visual);
 
             GameObject weapon0Go = BuildWeapon("weapon0", moveSpeed, 1f);
             GameObject weapon1Go = BuildWeapon("weapon1", moveSpeed, 3f);
-            weapon0Go.transform.SetParent(visual.GetWeaponSocket(0), false);
-            weapon1Go.transform.SetParent(visual.GetWeaponSocket(1), false);
+            weapon0Go.transform.SetParent(visual.WeaponSocket, false);
+            weapon1Go.transform.SetParent(visual.WeaponSocket, false);
 
             GameObject controllerGo = new GameObject("controller");
             PlayerWeaponController controller = controllerGo.AddComponent<PlayerWeaponController>();
@@ -75,18 +75,12 @@ namespace Madbox.App.GameView.Tests
             return go;
         }
 
-        private static void SetSocketsViaReflection(WeaponVisualController visual, int count)
+        private static void SetWeaponSocketViaReflection(WeaponVisualController visual)
         {
-            var sockets = new List<Transform>();
-            for (int i = 0; i < count; i++)
-            {
-                Transform s = new GameObject("s" + i).transform;
-                s.SetParent(visual.transform, false);
-                sockets.Add(s);
-            }
-
-            typeof(WeaponVisualController).GetField("weaponSockets", BindingFlags.NonPublic | BindingFlags.Instance)
-                ?.SetValue(visual, sockets);
+            Transform socket = new GameObject("weaponSocket").transform;
+            socket.SetParent(visual.transform, false);
+            typeof(WeaponVisualController).GetField("weaponSocket", BindingFlags.NonPublic | BindingFlags.Instance)
+                ?.SetValue(visual, socket);
         }
     }
 }

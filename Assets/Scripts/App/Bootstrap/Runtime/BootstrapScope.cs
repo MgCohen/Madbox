@@ -26,9 +26,11 @@ namespace Madbox.App.Bootstrap
             BootstrapInfraInstaller infra = new BootstrapInfraInstaller(viewHolder, sceneFlowBootstrapShell);
             BootstrapCoreInstaller core = new BootstrapCoreInstaller();
             BootstrapMetaInstaller meta = new BootstrapMetaInstaller();
+            BootstrapGameInstaller game = new BootstrapGameInstaller();
             asset.AddChild(infra);
             infra.AddChild(core);
             core.AddChild(meta);
+            meta.AddChild(game);
             return asset;
         }
 

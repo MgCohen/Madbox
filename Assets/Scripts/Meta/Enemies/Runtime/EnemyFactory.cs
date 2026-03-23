@@ -1,4 +1,5 @@
 using System;
+using Madbox.Entities;
 using UnityEngine;
 
 namespace Madbox.Enemies
@@ -14,6 +15,12 @@ namespace Madbox.Enemies
 
             Enemy instance = UnityEngine.Object.Instantiate(prefab, position, rotation, parent);
             instance.Initialize();
+            Damageable damageable = instance.GetComponentInChildren<Damageable>(true);
+            if (damageable != null)
+            {
+                damageable.ResetToFullHealth();
+            }
+
             return instance;
         }
     }

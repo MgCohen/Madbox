@@ -37,6 +37,20 @@ namespace Madbox.Entities
             return true;
         }
 
+        /// <summary>
+        /// Binds input after spawn when the provider lives outside the entity prefab (e.g. GameView UI in the bootstrap scene).
+        /// </summary>
+        public void AssignInputProvider(IEntityFrameInputProvider<TInput> provider)
+        {
+            if (provider == null)
+            {
+                throw new System.ArgumentNullException(nameof(provider));
+            }
+
+            inputProvider = provider;
+            inputProviderBehaviour = provider as MonoBehaviour;
+        }
+
         private void Awake()
         {
             inputProvider = inputProviderBehaviour as IEntityFrameInputProvider<TInput>;

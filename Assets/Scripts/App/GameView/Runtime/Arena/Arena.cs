@@ -1,3 +1,4 @@
+using Cinemachine;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -13,6 +14,10 @@ namespace Madbox.App.GameView.Arenas
         [SerializeField] private BoxCollider areaBoundsSource;
         [SerializeField] private Transform enemySpawnPoint;
         [SerializeField] private Transform playerSpawnPoint;
+        [SerializeField] private CinemachineVirtualCamera battleVirtualCamera;
+
+        /// <summary>Optional; when set, session spawn assigns <see cref="CinemachineVirtualCamera.Follow"/> to the spawned player.</summary>
+        public CinemachineVirtualCamera BattleVirtualCamera => battleVirtualCamera;
 
         /// <summary>World-space position used for enemy line spawns when no <see cref="enemySpawnPoint"/> is set.</summary>
         public Vector3 EnemySpawnWorldPosition => enemySpawnPoint != null ? enemySpawnPoint.position : transform.position;

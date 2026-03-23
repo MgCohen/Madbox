@@ -21,7 +21,7 @@ namespace Madbox.App.Bootstrap.Tests
         {
             EntityAttribute moveSpeed = ScriptableObject.CreateInstance<EntityAttribute>();
             moveSpeed.name = "MoveSpeed";
-            GameObject playerPrefabRoot = BuildPlayerPrefabWithSockets(3, moveSpeed, 10f);
+            GameObject playerPrefabRoot = BuildPlayerPrefabWithWeaponSocket(moveSpeed, 10f);
             GameObject weaponPrefab0 = BuildWeaponPrefab("weaponPrefab0", moveSpeed, 1.5f);
             GameObject weaponPrefab1 = new GameObject("weaponPrefab1");
             GameObject weaponPrefab2 = new GameObject("weaponPrefab2");
@@ -60,28 +60,57 @@ namespace Madbox.App.Bootstrap.Tests
         }
 
         [Test]
+        public void CreateReadyPlayerAsync_ThrowsWhenWeaponVisualControllerMissing()
+        {
+            EntityAttribute moveSpeed = ScriptableObject.CreateInstance<EntityAttribute>();
+            moveSpeed.name = "MoveSpeed";
+            GameObject playerPrefabRoot = BuildPlayerPrefabWithoutWeaponVisual(moveSpeed, 10f);
+            GameObject weaponPrefab0 = new GameObject("weaponPrefab0");
+
+            PlayerLoadoutDefinition loadout = ScriptableObject.CreateInstance<PlayerLoadoutDefinition>();
+            SetPrivateAssetReference(loadout, "playerPrefab", new AssetReference("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
+            SetPrivateWeaponPrefabs(loadout, new AssetReference("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"));
+
+            var fake = new FakeAddressablesGateway();
+            fake.Register(new AssetReference("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), playerPrefabRoot);
+            fake.Register(new AssetReference("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"), weaponPrefab0);
+
+            var playerService = new PlayerService(loadout);
+            var factory = new PlayerFactory(playerService, fake);
+
+            Task<Player> task = factory.CreateReadyPlayerAsync(null, Vector3.zero, Quaternion.identity);
+            Assert.Throws<InvalidOperationException>(() => task.GetAwaiter().GetResult());
+
+            UnityEngine.Object.DestroyImmediate(playerPrefabRoot);
+            UnityEngine.Object.DestroyImmediate(weaponPrefab0);
+            UnityEngine.Object.DestroyImmediate(moveSpeed);
+        }
+
+        [Test]
         public void PlayerService_NullLoadout_Throws()
         {
             Assert.Throws<ArgumentNullException>(() => new PlayerService(null));
         }
 
-        private static GameObject BuildPlayerPrefabWithSockets(int socketCount, EntityAttribute baseAttribute, float baseValue)
+        private static GameObject BuildPlayerPrefabWithoutWeaponVisual(EntityAttribute baseAttribute, float baseValue)
+        {
+            GameObject root = new GameObject("playerPrefab");
+            Player player = root.AddComponent<Player>();
+            SetBaseAttributeEntry(player, baseAttribute, baseValue);
+            return root;
+        }
+
+        private static GameObject BuildPlayerPrefabWithWeaponSocket(EntityAttribute baseAttribute, float baseValue)
         {
             GameObject root = new GameObject("playerPrefab");
             Player player = root.AddComponent<Player>();
             SetBaseAttributeEntry(player, baseAttribute, baseValue);
             WeaponVisualController visual = root.AddComponent<WeaponVisualController>();
             root.AddComponent<PlayerWeaponController>();
-            var sockets = new List<Transform>();
-            for (int i = 0; i < socketCount; i++)
-            {
-                GameObject socketGo = new GameObject("socket" + i);
-                socketGo.transform.SetParent(root.transform, false);
-                sockets.Add(socketGo.transform);
-            }
-
-            typeof(WeaponVisualController).GetField("weaponSockets", BindingFlags.NonPublic | BindingFlags.Instance)
-                ?.SetValue(visual, sockets);
+            GameObject socketGo = new GameObject("weaponSocket");
+            socketGo.transform.SetParent(root.transform, false);
+            typeof(WeaponVisualController).GetField("weaponSocket", BindingFlags.NonPublic | BindingFlags.Instance)
+                ?.SetValue(visual, socketGo.transform);
             return root;
         }
 

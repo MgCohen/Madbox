@@ -36,6 +36,9 @@ namespace Madbox.App.Bootstrap.Tests
             Assert.AreEqual(1, core.Children.Count);
             LayerInstallerBase meta = core.Children[0];
             Assert.AreEqual("BootstrapMetaInstaller", meta.GetType().Name);
+            Assert.AreEqual(1, meta.Children.Count);
+            LayerInstallerBase game = meta.Children[0];
+            Assert.AreEqual("BootstrapGameInstaller", game.GetType().Name);
         }
 
         private static ScopeHarness CreateScopeHarness()

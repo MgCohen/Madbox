@@ -2,23 +2,30 @@
     "name": "Madbox.Battle.Tests",
     "rootNamespace": "Madbox.Battle.Tests",
     "references": [
+        "Madbox.Addressables",
         "Madbox.Battle",
         "Madbox.Levels",
         "Madbox.Enemies",
-        "Unity.Addressables"
+        "Madbox.Player",
+        "Madbox.SceneFlow",
+        "Unity.Addressables",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Madbox.Entities"
     ],
     "includePlatforms": [
         "Editor"
     ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
     "autoReferenced": false,
-    "defineConstraints": [],
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
     "versionDefines": [],
-    "noEngineReferences": false,
-    "optionalUnityReferences": [
-        "TestAssemblies"
-    ]
+    "noEngineReferences": false
 }

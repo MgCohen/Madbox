@@ -4,15 +4,15 @@ using UnityEngine;
 namespace Madbox.App.GameView.Projectile
 {
     /// <summary>
-    /// Projectile stats as attributes (damage, speed); list matching <see cref="ProjectileAttribute"/> entries on the component.
+    /// Projectile stats as attributes (damage, speed); list matching <see cref="EntityAttribute"/> entries on the component.
     /// </summary>
     public sealed class ProjectileData : Entity
     {
         [SerializeField]
-        private ProjectileAttribute damageAttribute;
+        private EntityAttribute damageAttribute;
 
         [SerializeField]
-        private ProjectileAttribute speedAttribute;
+        private EntityAttribute speedAttribute;
 
         public float Damage
         {

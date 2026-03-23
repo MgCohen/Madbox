@@ -30,37 +30,47 @@ namespace Madbox.Players
             try
             {
                 playerInstance = await InstantiatePlayerFromReferenceAsync(loadout.PlayerPrefab, parent, position, rotation, cancellationToken);
-                await AttachWeaponsAsync(loadout, playerInstance, cancellationToken);
-                Madbox.Players.Player data = playerInstance.GetComponentInChildren<Madbox.Players.Player>(true);
-                if (data == null)
-                {
-                    throw new InvalidOperationException("Player prefab must contain a Player (including inactive children).");
-                }
-
-                return data;
+                return await AttachWeaponsAsync(loadout, playerInstance, cancellationToken);
             }
             catch
             {
                 if (playerInstance != null)
                 {
-                    UnityEngine.Object.Destroy(playerInstance);
+                    if (Application.isPlaying)
+                    {
+                        UnityEngine.Object.Destroy(playerInstance);
+                    }
+                    else
+                    {
+                        UnityEngine.Object.DestroyImmediate(playerInstance);
+                    }
                 }
 
                 throw;
             }
         }
 
-        private async Task AttachWeaponsAsync(PlayerLoadoutDefinition loadout, GameObject playerInstance, CancellationToken cancellationToken)
+        private async Task<Madbox.Players.Player> AttachWeaponsAsync(PlayerLoadoutDefinition loadout, GameObject playerInstance, CancellationToken cancellationToken)
         {
             WeaponVisualController visual = playerInstance.GetComponentInChildren<WeaponVisualController>(true);
+            if (visual == null)
+            {
+                throw new InvalidOperationException("Player prefab must contain a WeaponVisualController (including inactive children).");
+            }
+
             Madbox.Players.Player playerData = playerInstance.GetComponentInChildren<Madbox.Players.Player>(true);
+            if (playerData == null)
+            {
+                throw new InvalidOperationException("Player prefab must contain a Player (including inactive children).");
+            }
+
             PlayerWeaponController playerWeaponController = playerInstance.GetComponentInChildren<PlayerWeaponController>(true);
             IReadOnlyList<AssetReference> weaponRefs = loadout.WeaponPrefabs;
             int count = weaponRefs.Count;
             var spawned = new List<GameObject>(count);
             for (int i = 0; i < count; i++)
             {
-                spawned.Add(await InstantiateWeaponAtSocketAsync(weaponRefs[i], visual, i, cancellationToken));
+                spawned.Add(await InstantiateWeaponAtSocketAsync(weaponRefs[i], visual, cancellationToken));
             }
 
             visual.SetWeaponInstances(spawned);
@@ -71,6 +81,7 @@ namespace Madbox.Players
             }
 
             playerData.SetAvailableWeapons(spawned);
+            return playerData;
         }
 
         private async Task<GameObject> InstantiatePlayerFromReferenceAsync(
@@ -95,10 +106,14 @@ namespace Madbox.Players
         private async Task<GameObject> InstantiateWeaponAtSocketAsync(
             AssetReference weaponReference,
             WeaponVisualController visual,
-            int socketIndex,
             CancellationToken cancellationToken)
         {
-            Transform socket = visual.GetWeaponSocket(socketIndex);
+            Transform socket = visual.WeaponSocket;
+            if (socket == null)
+            {
+                throw new InvalidOperationException("Weapon socket is not assigned on WeaponVisualController.");
+            }
+
             IAssetHandle<GameObject> handle = await gateway.LoadAsync<GameObject>(weaponReference, cancellationToken);
             try
             {

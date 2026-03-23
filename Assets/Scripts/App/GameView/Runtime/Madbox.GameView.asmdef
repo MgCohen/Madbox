@@ -2,6 +2,7 @@
     "name": "Madbox.GameView",
     "rootNamespace": "Madbox.App.GameView",
     "references": [
+        "Cinemachine",
         "Madbox.Animation",
         "Madbox.Entities",
         "Madbox.Player",

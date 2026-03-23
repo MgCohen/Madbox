@@ -38,6 +38,7 @@ namespace GameModuleDTO.Modules.Gold
         public long DefaultRewardAmount => _defaultRewardAmount;
 
         /// <summary>Used by Newtonsoft when deserializing <c>GameData</c>.</summary>
+        [JsonConstructor]
         private GoldGameData()
         {
         }

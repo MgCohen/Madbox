@@ -10,7 +10,7 @@
 ## Responsibilities
 
 - `IGameFlowService` opens `GameViewModel` with the selected `LevelDefinition` (`closeCurrent: true`).
-- `GameSessionCoordinator` uses `ISceneFlowService` for additive loads, resolves `Arena` in the loaded scene for spawn origins, runs `BattleGameFactory.CreatePrepareStartAsync`, and spawns the player through `IPlayerSpawnService`.
+- `GameSessionCoordinator` uses `ISceneFlowService` for additive loads and unload on teardown; `BattleGameFactory.CreatePrepareStartAfterAdditiveSceneLoadAsync` resolves `Arena`, creates the session world root, runs `CreatePrepareStartAsync`, and spawns the player through `PlayerFactory`.
 - `IMainMenuLauncher` returns to the main menu without a Gameplay→MainMenu assembly cycle.
 
 ## Setup / Integration

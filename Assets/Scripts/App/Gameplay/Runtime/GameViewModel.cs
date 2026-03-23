@@ -2,7 +2,7 @@ using System.Collections;
 using System.Threading;
 using System.Threading.Tasks;
 using Madbox.Levels;
-using Madbox.Players;
+using Madbox.Scope.Contracts;
 using Scaffold.MVVM;
 using UnityEngine;
 using VContainer;
@@ -20,26 +20,17 @@ namespace Madbox.App.Gameplay
 
         [Inject]
         private GameSessionCoordinator sessionCoordinator;
-
-        [Inject]
-        private PlayerFactory playerFactory;
-
         [Inject]
         private IMainMenuLauncher mainMenuLauncher;
 
         public void BeginSessionLoad(MonoBehaviour coroutineHost)
         {
-            if (coroutineHost == null || sessionCoordinator == null || playerFactory == null)
-            {
-                return;
-            }
-
             coroutineHost.StartCoroutine(LoadSessionRoutine(coroutineHost));
         }
 
         private IEnumerator LoadSessionRoutine(MonoBehaviour host)
         {
-            Task sessionTask = sessionCoordinator.RunSessionAsync(selectedLevel, playerFactory, CancellationToken.None);
+            Task sessionTask = sessionCoordinator.RunSessionAsync(selectedLevel, CancellationToken.None);
             yield return new WaitUntil(() => sessionTask.IsCompleted);
             if (sessionTask.IsFaulted && sessionTask.Exception != null)
             {
@@ -67,5 +58,6 @@ namespace Madbox.App.Gameplay
 
             mainMenuLauncher?.OpenMainMenu(navigation);
         }
+
     }
 }

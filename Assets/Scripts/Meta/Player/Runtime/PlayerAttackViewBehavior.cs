@@ -1,5 +1,6 @@
 using Madbox.App.Animation;
 using Madbox.Enemies;
+using Madbox.Entities;
 using UnityEngine;
 
 namespace Madbox.Players
@@ -17,10 +18,10 @@ namespace Madbox.Players
         private AnimationAttribute attackingParameter;
 
         [SerializeField]
-        private PlayerAttribute attackRangeAttribute;
+        private EntityAttribute attackRangeAttribute;
 
         [SerializeField]
-        private PlayerAttribute isAliveAttribute;
+        private EntityAttribute isAliveAttribute;
 
         [SerializeField]
         private LayerMask enemyLayers = ~0;
@@ -75,7 +76,7 @@ namespace Madbox.Players
             return false;
         }
 
-        private static bool IsEnabled(Player data, PlayerAttribute attribute)
+        private static bool IsEnabled(Player data, EntityAttribute attribute)
         {
             if (attribute == null)
             {

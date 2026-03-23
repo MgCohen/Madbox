@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 1985765257376077463}
   - component: {fileID: 1985765257376077461}
   - component: {fileID: 1985765257376077462}
+  - component: {fileID: 7687720902258378196}
   m_Layer: 0
   m_Name: BeeEnemy
   m_TagString: Enemy
@@ -74,7 +75,37 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   attributeModifiers: []
-  attributeEntries: []
+  attributeEntries:
+  - attribute: {fileID: 11400000, guid: 676b1e8b45d968e4ab53ac34843543f0, type: 2}
+    baseValue: 4
+    onValueChanged:
+      m_PersistentCalls:
+        m_Calls: []
+  - attribute: {fileID: 11400000, guid: 7a8b9c0d1e2f34a56b7c8d9e0f1a2b3d, type: 2}
+    baseValue: 1.25
+    onValueChanged:
+      m_PersistentCalls:
+        m_Calls: []
+  - attribute: {fileID: 11400000, guid: 7a8b9c0d1e2f34a56b7c8d9e0f1a2b3e, type: 2}
+    baseValue: 0.35
+    onValueChanged:
+      m_PersistentCalls:
+        m_Calls: []
+  - attribute: {fileID: 11400000, guid: 7a8b9c0d1e2f34a56b7c8d9e0f1a2b3f, type: 2}
+    baseValue: 12
+    onValueChanged:
+      m_PersistentCalls:
+        m_Calls: []
+  - attribute: {fileID: 11400000, guid: 8a8b9c0d1e2f34a56b7c8d9e0f1a2b3c, type: 2}
+    baseValue: 8
+    onValueChanged:
+      m_PersistentCalls:
+        m_Calls: []
+  - attribute: {fileID: 11400000, guid: fc41244c06b2f7d4ab197e5bb8b95067, type: 2}
+    baseValue: 2.5
+    onValueChanged:
+      m_PersistentCalls:
+        m_Calls: []
 --- !u!114 &1985765257376077460
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -117,12 +148,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b3c5d7e9f1a24b6c8d0e2f4a6b8c0d2e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  attackRange: 4
-  attackCooldownSeconds: 1.25
-  dashDurationSeconds: 0.35
-  dashSpeed: 12
+  attackRangeAttribute: {fileID: 11400000, guid: 676b1e8b45d968e4ab53ac34843543f0, type: 2}
+  attackCooldownSecondsAttribute: {fileID: 11400000, guid: 7a8b9c0d1e2f34a56b7c8d9e0f1a2b3d, type: 2}
+  dashDurationSecondsAttribute: {fileID: 11400000, guid: 7a8b9c0d1e2f34a56b7c8d9e0f1a2b3e, type: 2}
+  dashSpeedAttribute: {fileID: 11400000, guid: 7a8b9c0d1e2f34a56b7c8d9e0f1a2b3f, type: 2}
+  dashImpulseAttribute: {fileID: 11400000, guid: 8a8b9c0d1e2f34a56b7c8d9e0f1a2b3c, type: 2}
+  dashDamageAttribute: {fileID: 0}
   useRigidbodyImpulseForDash: 0
-  dashImpulse: 8
 --- !u!114 &1985765257376077462
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -135,8 +167,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4d6e8f0a2b34c7d9e1f3a5b7c9d1e3f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  chaseSpeed: 2.5
+  chaseSpeedAttribute: {fileID: 11400000, guid: fc41244c06b2f7d4ab197e5bb8b95067, type: 2}
   useRigidbodyVelocityForChase: 0
+--- !u!114 &7687720902258378196
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1358921057130329688}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cf628d790916b443be295949c34bb9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  enemy: {fileID: 1985765257376077449}
+  damageAttribute: {fileID: 11400000, guid: de2cf22a5590a0644ab33eb7ecd39ea2, type: 2}
+  playerLayers:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!1 &6926839794863368101
 GameObject:
   m_ObjectHideFlags: 0

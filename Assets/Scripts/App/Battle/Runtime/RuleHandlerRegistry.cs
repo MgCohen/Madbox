@@ -9,7 +9,17 @@ namespace Madbox.Battle
     {
         private readonly Dictionary<Type, Func<LevelRuleDefinition, IRuleHandler>> factories = new Dictionary<Type, Func<LevelRuleDefinition, IRuleHandler>>();
 
-        public void Register<TRule, THandler>() where TRule : LevelRuleDefinition where THandler : RuleHandler<TRule>
+        public RuleHandlerRegistry()
+        {
+            RegisterBuiltinMappings();
+        }
+
+        private void RegisterBuiltinMappings()
+        {
+            Register<TimeElapsedCompleteRule, TimeElapsedCompleteRuleHandler>();
+        }
+
+        private void Register<TRule, THandler>() where TRule : LevelRuleDefinition where THandler : RuleHandler<TRule>
         {
             factories[typeof(TRule)] = CreateHandlerFactory<TRule, THandler>();
         }

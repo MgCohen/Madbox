@@ -10,12 +10,12 @@
         "Madbox.Battle",
         "Madbox.SceneFlow",
         "Madbox.GameView",
-        "Madbox.Player",
         "Madbox.Enemies",
         "Unity.Addressables",
         "VContainer",
         "Unity.TextMeshPro",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Madbox.Scope"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -23,8 +23,14 @@ namespace Madbox.App.MainMenu
             ViewEvents.Register<LevelClickedViewEvent>(this, HandleLevelClicked);
         }
 
+        private void OnDisable()
+        {
+            ViewEvents.Unregister<LevelClickedViewEvent>(this, HandleLevelClicked);
+        }
+
         private void HandleLevelClicked(LevelClickedViewEvent @event)
         {
+            @event.Consume();
             onLevelSelected?.Invoke(@event.Level);
         }
 

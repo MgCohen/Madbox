@@ -71,22 +71,7 @@ namespace Madbox.Players
 
         private int FindWeaponIndex(GameObject weaponInstance)
         {
-            int socketCount = weaponVisualController.WeaponSocketCount;
-            for (int i = 0; i < socketCount; i++)
-            {
-                Transform socket = weaponVisualController.GetWeaponSocket(i);
-                if (socket == null)
-                {
-                    continue;
-                }
-
-                if (weaponInstance.transform.IsChildOf(socket))
-                {
-                    return i;
-                }
-            }
-
-            return -1;
+            return weaponVisualController.IndexOfWeaponInstance(weaponInstance);
         }
     }
 }

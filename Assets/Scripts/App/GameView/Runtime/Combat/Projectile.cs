@@ -1,5 +1,5 @@
-using Madbox.Enemies;
 using Madbox.App.GameView.Projectile;
+using Madbox.Entities;
 using UnityEngine;
 
 namespace Madbox.App.GameView.Combat
@@ -26,6 +26,10 @@ namespace Madbox.App.GameView.Combat
         [SerializeField]
         private bool destroyOnImpact = true;
 
+        [SerializeField]
+        [Min(0f)]
+        private float damageWhenNoProjectileData = 1f;
+
         private bool destroyed;
 
         private void Start()
@@ -44,6 +48,20 @@ namespace Madbox.App.GameView.Combat
             }
 
             Destroy(gameObject, seconds);
+        }
+
+        // todo: Sets impact damage for this shot (weapon base plus modifiers at cast time); updates ProjectileData base when assigned.
+        public void SetCastDamage(float damage)
+        {
+            float clamped = Mathf.Max(0f, damage);
+            if (projectileData != null)
+            {
+                projectileData.Damage = clamped;
+            }
+            else
+            {
+                damageWhenNoProjectileData = clamped;
+            }
         }
 
         private void Update()
@@ -69,9 +87,11 @@ namespace Madbox.App.GameView.Combat
                 return;
             }
 
-            if (other.GetComponent<Enemy>() != null)
+            Damageable damageable = other.GetComponentInParent<Damageable>();
+            if (damageable != null && damageable.IsAlive)
             {
-                // TODO: Apply damage (use ProjectileData.Damage when projectileData is assigned) when the battle damage pipeline exists.
+                float damage = projectileData != null ? projectileData.Damage : damageWhenNoProjectileData;
+                damageable.DoDamage(damage);
             }
 
             DestroySelf();

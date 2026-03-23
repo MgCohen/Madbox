@@ -2,6 +2,9 @@ using System;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceProviders;
+using UnityEngine.SceneManagement;
 
 namespace Madbox.SceneFlow.Tests
 {
@@ -103,6 +106,42 @@ namespace Madbox.SceneFlow.Tests
             });
         }
 
+        [Test]
+        public void UnloadAsync_WhenSceneLoadHandleInvalidBeforeUnload_CompletesWithoutCallingUnloadSceneAsync()
+        {
+            RunAsync(async () =>
+            {
+                FakeAddressablesSceneOperations operations = new FakeAddressablesSceneOperations();
+                SceneFlowService service = new SceneFlowService(operations, new RecordingSceneFlowBootstrapShell());
+                AssetReference reference = new AssetReference("11111111111111111111111111111111");
+
+                SceneFlowLoadResult loadResult = await service.LoadAdditiveAsync(reference, new SceneFlowLoadOptions(false));
+                Addressables.Release(operations.LastLoadHandle);
+                await service.UnloadAsync(loadResult);
+
+                Assert.AreEqual(0, operations.UnloadCallCount);
+
+                await ExpectExceptionAsync<InvalidOperationException>(async () =>
+                    await service.UnloadAsync(loadResult));
+            });
+        }
+
+        [Test]
+        public void UnloadAsync_WhenUnloadHandleInvalidAfterAwait_CompletesWithoutThrowing()
+        {
+            RunAsync(async () =>
+            {
+                FakeInvalidUnloadHandleAfterCompleteOperations operations = new FakeInvalidUnloadHandleAfterCompleteOperations();
+                SceneFlowService service = new SceneFlowService(operations, new RecordingSceneFlowBootstrapShell());
+                AssetReference reference = new AssetReference("ffffffffffffffffffffffffffffffff");
+
+                SceneFlowLoadResult loadResult = await service.LoadAdditiveAsync(reference, new SceneFlowLoadOptions(false));
+                await service.UnloadAsync(loadResult);
+
+                Assert.AreEqual(1, operations.UnloadCallCount);
+            });
+        }
+
         private static void RunAsync(Func<Task> test)
         {
             test().GetAwaiter().GetResult();
@@ -129,20 +168,46 @@ namespace Madbox.SceneFlow.Tests
 
         private sealed class ThrowingAddressablesSceneOperations : IAddressablesSceneOperations
         {
-            public UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle<UnityEngine.ResourceManagement.ResourceProviders.SceneInstance> LoadSceneAsync(
+            public AsyncOperationHandle<SceneInstance> LoadSceneAsync(
                 AssetReference sceneReference,
-                UnityEngine.SceneManagement.LoadSceneMode loadSceneMode,
+                LoadSceneMode loadSceneMode,
                 bool activateOnLoad = true,
                 int priority = 100)
             {
                 throw new InvalidOperationException("Simulated load failure.");
             }
 
-            public UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle<UnityEngine.ResourceManagement.ResourceProviders.SceneInstance> UnloadSceneAsync(
-                UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle<UnityEngine.ResourceManagement.ResourceProviders.SceneInstance> sceneLoadHandle,
+            public AsyncOperationHandle<SceneInstance> UnloadSceneAsync(
+                AsyncOperationHandle<SceneInstance> sceneLoadHandle,
                 bool autoReleaseHandle = true)
             {
                 throw new InvalidOperationException("Simulated unload failure.");
+            }
+        }
+
+        /// <summary>
+        /// Simulates Addressables invalidating the unload handle after completion (reading Status would throw).
+        /// </summary>
+        private sealed class FakeInvalidUnloadHandleAfterCompleteOperations : IAddressablesSceneOperations
+        {
+            public int UnloadCallCount { get; private set; }
+
+            public AsyncOperationHandle<SceneInstance> LoadSceneAsync(
+                AssetReference sceneReference,
+                LoadSceneMode loadSceneMode,
+                bool activateOnLoad = true,
+                int priority = 100)
+            {
+                SceneInstance sceneInstance = default;
+                return Addressables.ResourceManager.CreateCompletedOperation(sceneInstance, string.Empty);
+            }
+
+            public AsyncOperationHandle<SceneInstance> UnloadSceneAsync(
+                AsyncOperationHandle<SceneInstance> sceneLoadHandle,
+                bool autoReleaseHandle = true)
+            {
+                UnloadCallCount++;
+                return Addressables.ResourceManager.CreateCompletedOperation(default(SceneInstance), string.Empty);
             }
         }
     }

@@ -80,16 +80,29 @@ namespace Madbox.SceneFlow
                 throw new InvalidOperationException("Unknown scene flow load id; unload may have already completed.");
             }
 
+            // Scene may have been released elsewhere; avoid UnloadSceneAsync with a dead handle.
+            if (!record.SceneLoadHandle.IsValid())
+            {
+                RemoveActiveLoadRecord(result.LoadId, record);
+                return;
+            }
+
             AsyncOperationHandle<SceneInstance> unloadHandle = addressablesOperations.UnloadSceneAsync(record.SceneLoadHandle, true);
             await unloadHandle.Task;
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (unloadHandle.Status != AsyncOperationStatus.Succeeded)
+            // After a successful await, Unity may invalidate the unload handle; reading .Status then throws.
+            if (unloadHandle.IsValid() && unloadHandle.Status != AsyncOperationStatus.Succeeded)
             {
                 throw new InvalidOperationException($"Addressables scene unload failed with status {unloadHandle.Status}.");
             }
 
-            activeLoads.Remove(result.LoadId);
+            RemoveActiveLoadRecord(result.LoadId, record);
+        }
+
+        private void RemoveActiveLoadRecord(Guid loadId, SceneFlowLoadRecord record)
+        {
+            activeLoads.Remove(loadId);
 
             if (record.ManageBootstrapShell)
             {

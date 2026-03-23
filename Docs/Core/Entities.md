@@ -15,6 +15,7 @@
 | `EntityAttributeEntry` | Serialized list item: attribute reference, base float, effective = base + modifiers, optional `UnityEvent<float>`. |
 | `EntityAttributeModifierEntry` | Serializable pair: attribute reference + additive delta. |
 | `Entity` | `attributeEntries`, `attributeModifiers`, `Add/Remove/ClearAttributeModifier`, `Get/SetFloat/BoolAttribute` (set updates base), `AttributeValueChanged` (effective value). Recomputes on modifier changes, base changes, and after deserialize. Subclass for typed accessors. |
+| `Damageable` | MonoBehaviour: references an `Entity` and an `EntityAttribute` for max HP; stores `currentHp` locally. `ResetToFullHealth`, `DoDamage`, `Entity` for target identity. Pair with a max-HP entry on the same `Entity` (e.g. `EnemyAttribute` / `PlayerAttribute` asset). |
 | `IPlayerData` | Scene player contract for enemy AI: `Transform` (implemented by `Madbox.Players.Player`; not LiveOps persistence). |
 | `IEntityBehavior<TData,TInput>` | `TryAcceptControl`, `Execute`, `OnQuit` for ordered behaviors. |
 | `IEntityFrameInputProvider<TInput>` | `GetFrameInput()` for runners that need per-frame context. |

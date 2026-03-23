@@ -1,4 +1,5 @@
 using Madbox.App.GameView.Projectile;
+using Madbox.Entities;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -10,9 +11,9 @@ namespace Madbox.App.GameView.Tests
         [Test]
         public void DamageAndSpeed_UseAssignedAttributes()
         {
-            ProjectileAttribute damageAttr = ScriptableObject.CreateInstance<ProjectileAttribute>();
+            EntityAttribute damageAttr = ScriptableObject.CreateInstance<EntityAttribute>();
             damageAttr.name = "Damage";
-            ProjectileAttribute speedAttr = ScriptableObject.CreateInstance<ProjectileAttribute>();
+            EntityAttribute speedAttr = ScriptableObject.CreateInstance<EntityAttribute>();
             speedAttr.name = "Speed";
 
             GameObject go = new GameObject("proj");

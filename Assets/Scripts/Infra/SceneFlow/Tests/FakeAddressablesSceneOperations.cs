@@ -11,6 +11,11 @@ namespace Madbox.SceneFlow.Tests
 
         public int UnloadCallCount { get; private set; }
 
+        /// <summary>
+        /// Last handle returned from <see cref="LoadSceneAsync"/> (for tests that release it before unload).
+        /// </summary>
+        public AsyncOperationHandle<SceneInstance> LastLoadHandle { get; private set; }
+
         public AsyncOperationHandle<SceneInstance> LoadSceneAsync(
             AssetReference sceneReference,
             LoadSceneMode loadSceneMode,
@@ -19,7 +24,8 @@ namespace Madbox.SceneFlow.Tests
         {
             LoadCallCount++;
             SceneInstance sceneInstance = default;
-            return Addressables.ResourceManager.CreateCompletedOperation(sceneInstance, string.Empty);
+            LastLoadHandle = Addressables.ResourceManager.CreateCompletedOperation(sceneInstance, string.Empty);
+            return LastLoadHandle;
         }
 
         public AsyncOperationHandle<SceneInstance> UnloadSceneAsync(

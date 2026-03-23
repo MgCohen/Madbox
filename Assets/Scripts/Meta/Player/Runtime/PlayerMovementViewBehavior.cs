@@ -1,5 +1,5 @@
 using Madbox.App.Animation;
-using PlayerAttribute = Madbox.Players.PlayerAttribute;
+using Madbox.Entities;
 using UnityEngine;
 
 namespace Madbox.Players
@@ -17,13 +17,13 @@ namespace Madbox.Players
         private AnimationController animationController;
 
         [SerializeField]
-        private PlayerAttribute moveSpeedAttribute;
+        private EntityAttribute moveSpeedAttribute;
 
         [SerializeField]
-        private PlayerAttribute canMoveAttribute;
+        private EntityAttribute canMoveAttribute;
 
         [SerializeField]
-        private PlayerAttribute isAliveAttribute;
+        private EntityAttribute isAliveAttribute;
 
         [SerializeField]
         private AnimationAttribute movingParameter;
@@ -53,7 +53,7 @@ namespace Madbox.Players
             return true;
         }
 
-        private static bool IsEnabled(Madbox.Players.Player data, PlayerAttribute attribute)
+        private static bool IsEnabled(Madbox.Players.Player data, EntityAttribute attribute)
         {
             if (attribute == null)
             {

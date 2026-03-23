@@ -20,7 +20,7 @@ Booleans are stored as float: `> 0` is true, `0` is false. `SetBoolAttribute` wr
 
 ## Authoring
 
-1. Create `PlayerAttribute` assets under `Assets/Data/PlayerAttributes/` (or your content folder).
+1. Create gameplay `EntityAttribute` assets under the shared folder `Assets/Data/Attributes/` (avoid per-unit naming such as `BeeXxx`).
 2. Assign `IsAlive` and `CanMove` attribute assets on `Player`, and add one list entry per attribute (including those two) with the default float (`1` for bool true).
 3. On each behavior, assign the same `PlayerAttribute` reference used in that list.
 4. Optional: add `EntityAttributeAnimatorDriver` bindings (attribute → `AnimationAttribute` asset, float or bool mode). Create `AnimationAttribute` assets under `Assets/Data/AnimationAttributes/` for each animator parameter you reference.

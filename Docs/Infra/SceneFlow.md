@@ -102,7 +102,7 @@ Main menu (Navigation) → user picks a level → coordinator shows loading → 
 
 - Extend `IAddressablesSceneOperations` if you need PlayMode integration tests with real Addressables.
 - `SceneFlowInstaller` accepts null shell; null-object `ISceneFlowBootstrapShell` is applied when omitted.
-- `BattleBootstrap` may be migrated later to `LoadSceneMode.Additive` + `ISceneFlowService`; not required for SceneFlow module completeness.
+- Product level loads use `ISceneFlowService` additively from `GameSessionCoordinator`; battle setup lives in `BattleGameFactory`.
 
 ## Related
 

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Madbox.Enemies;
-using Madbox.Enemies;
 using Madbox.Levels;
 using Madbox.Levels.Rules;
 using UnityEngine;
@@ -10,7 +9,7 @@ namespace Madbox.Battle
 {
     public sealed class BattleGame
     {
-        public BattleGame(LevelDefinition level, EnemyService enemyService, RuleHandlerRegistry ruleRegistry)
+        public BattleGame(LevelDefinition level, EnemyService enemyService, RuleHandlerRegistry ruleRegistry, Transform enemySpawnParent = null)
         {
             Level = level;
             this.enemyService = enemyService ?? throw new ArgumentNullException(nameof(enemyService));
@@ -19,6 +18,7 @@ namespace Madbox.Battle
                 throw new ArgumentNullException(nameof(ruleRegistry));
             }
 
+            this.enemySpawnParent = enemySpawnParent;
             ruleHandlers = ruleRegistry.CreateHandlers(level.GameRules);
             CurrentState = BattleGameState.NotRunning;
         }
@@ -34,6 +34,8 @@ namespace Madbox.Battle
         public EnemyService EnemyService => enemyService;
 
         private readonly EnemyService enemyService;
+
+        private readonly Transform enemySpawnParent;
 
         private readonly IReadOnlyList<IRuleHandler> ruleHandlers;
 
@@ -60,7 +62,7 @@ namespace Madbox.Battle
             {
                 Vector3 offset = Vector3.right * (spacingPerIndex * i);
                 Vector3 position = origin + offset;
-                enemyService.Spawn(prefab, position, Quaternion.identity);
+                enemyService.Spawn(prefab, position, Quaternion.identity, enemySpawnParent);
             }
         }
 

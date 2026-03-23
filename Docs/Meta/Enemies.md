@@ -15,12 +15,12 @@ Unity-side enemy actors for the battle slice (`Enemy`, `EnemyService`, AI behavi
 | `EnemyFrameContextProvider` | `IEntityFrameInputProvider<EnemyInputContext>`: assign `playerRoot` once (hero `GameObject` with `Player`). Optional `SetPlayerRoot` after spawn. `GetFrameInput()` returns the same context. |
 | `IEnemyBehavior` | `IEntityBehavior<Enemy, EnemyInputContext>`: priority stack like `IPlayerBehavior`. |
 | `EnemyBehaviorRunner` | `EntityBehaviorRunner<Enemy, EnemyInputContext>`; skips ticks until `Enemy.Initialize()`. |
-| `EntityAttributeAnimatorDriver` | In **`Madbox.Animation`**: maps `EnemyAttribute` → `AnimationAttribute` on `AnimationController`; assign `Enemy` as the entity reference (same component as on the hero). |
-| `BeeDashAttackEnemyBehavior` / `BeeChaseEnemyBehavior` | Bee preset behaviors: dash when in range (then cooldown), else chase on XZ. |
+| `EntityAttributeAnimatorDriver` | In **`Madbox.Animation`**: maps `EntityAttribute` → `AnimationAttribute` on `AnimationController`; assign `Enemy` as the entity reference (same component as on the hero). |
+| `BeeDashAttackEnemyBehavior` / `BeeChaseEnemyBehavior` | Bee preset behaviors: dash when in range (then cooldown), else chase on XZ. Located under `Assets/Scripts/Meta/Enemies/Runtime/Units/Bee/` to keep unit-specific logic grouped. |
 
 ## Usage
 
-1. On an enemy root: `Enemy`, `AnimationController`, `EntityAttributeAnimatorDriver` (link `Enemy` + controller; add attribute bindings as needed), `EnemyFrameContextProvider` (`playerRoot` = hero), ordered `IEnemyBehavior` components, and `EnemyBehaviorRunner`. See `Assets/Prefabs/Enemies/BeeEnemy.prefab`.
+1. On an enemy root: `Enemy`, optional `Damageable` (see **`Docs/Core/Entities.md`**: max-HP `EntityAttribute` on `Enemy`, e.g. `Assets/Data/Attributes/MaxHp.asset`), `AnimationController`, `EntityAttributeAnimatorDriver` (link `Enemy` + controller; add attribute bindings as needed), `EnemyFrameContextProvider` (`playerRoot` = hero), ordered `IEnemyBehavior` components, and `EnemyBehaviorRunner`. See `Assets/Prefabs/Enemies/BeeEnemy.prefab`.
 2. Assign `playerRoot` on `EnemyFrameContextProvider` to the hero instance (or call `SetPlayerRoot` after spawn).
 3. Tune dash/chase on the bee behavior components. Optional `Rigidbody` on the same object enables impulse dash or velocity chase.
 

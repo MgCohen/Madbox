@@ -6,27 +6,35 @@ namespace Madbox.Players
 {
     public sealed class WeaponVisualController : MonoBehaviour
     {
-        public event Action<int, int> SelectedWeaponChanged;
-
-        public int SelectedWeaponIndex => selectedWeaponIndex;
-
         [SerializeField]
-        private List<Transform> weaponSockets = new List<Transform>();
+        private Transform weaponSocket;
 
-        private GameObject[] weaponInstances = Array.Empty<GameObject>();
+        private IReadOnlyList<GameObject> weaponInstances = Array.Empty<GameObject>();
 
         private int selectedWeaponIndex = -1;
 
-        public int WeaponSocketCount => weaponSockets != null ? weaponSockets.Count : 0;
+        public int SelectedWeaponIndex => selectedWeaponIndex;
 
-        public Transform GetWeaponSocket(int index)
+        public Transform WeaponSocket => weaponSocket;
+
+        public event Action<int, int> SelectedWeaponChanged;
+
+        public int IndexOfWeaponInstance(GameObject weaponInstance)
         {
-            if (weaponSockets == null || index < 0 || index >= weaponSockets.Count)
+            if (weaponInstance == null)
             {
-                throw new ArgumentOutOfRangeException(nameof(index), index, "Index is not within the weapon socket list.");
+                return -1;
             }
 
-            return weaponSockets[index];
+            for (int i = 0; i < weaponInstances.Count; i++)
+            {
+                if (weaponInstances[i] == weaponInstance)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
         }
 
         public void SetWeaponInstances(IReadOnlyList<GameObject> weapons)
@@ -36,37 +44,22 @@ namespace Madbox.Players
                 throw new ArgumentNullException(nameof(weapons));
             }
 
-            int socketCount = WeaponSocketCount;
-            if (weapons.Count != socketCount)
-            {
-                throw new InvalidOperationException(
-                    $"Weapon instance count ({weapons.Count}) must match weapon socket count ({socketCount}).");
-            }
-
-            weaponInstances = new GameObject[weapons.Count];
-            for (int i = 0; i < weapons.Count; i++)
-            {
-                weaponInstances[i] = weapons[i];
-            }
-
-            if (weaponInstances.Length > 0)
+            weaponInstances = weapons;
+            selectedWeaponIndex = -1;
+            if (weaponInstances.Count > 0)
             {
                 SetSelectedWeaponIndex(0);
-            }
-            else
-            {
-                selectedWeaponIndex = -1;
             }
         }
 
         public void SetSelectedWeaponIndex(int index)
         {
-            if (weaponInstances.Length == 0)
+            if (weaponInstances.Count == 0)
             {
                 throw new InvalidOperationException("Weapon instances are not set. Call SetWeaponInstances first.");
             }
 
-            if (index < 0 || index >= weaponInstances.Length)
+            if (index < 0 || index >= weaponInstances.Count)
             {
                 throw new ArgumentOutOfRangeException(nameof(index), index, "Index is not within the weapon instance list.");
             }
@@ -79,11 +72,10 @@ namespace Madbox.Players
 
         private void ApplyWeaponActiveFlags(int activeIndex)
         {
-            for (int i = 0; i < weaponInstances.Length; i++)
+            for (int i = 0; i < weaponInstances.Count; i++)
             {
                 weaponInstances[i].SetActive(i == activeIndex);
             }
         }
-
     }
 }

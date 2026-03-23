@@ -12,7 +12,7 @@ namespace Madbox.Players.Tests
         [Test]
         public void GetFloatAttribute_ReturnsEntryValue()
         {
-            PlayerAttribute attr = ScriptableObject.CreateInstance<PlayerAttribute>();
+            EntityAttribute attr = ScriptableObject.CreateInstance<EntityAttribute>();
             attr.name = "TestAttr";
 
             GameObject go = new GameObject("pd");
@@ -34,7 +34,7 @@ namespace Madbox.Players.Tests
         [Test]
         public void SetFloatAttribute_UpdatesValueAndRaisesEvent()
         {
-            PlayerAttribute attr = ScriptableObject.CreateInstance<PlayerAttribute>();
+            EntityAttribute attr = ScriptableObject.CreateInstance<EntityAttribute>();
             attr.name = "TestAttr";
 
             GameObject go = new GameObject("pd");
@@ -68,7 +68,7 @@ namespace Madbox.Players.Tests
         [Test]
         public void GetBoolAttribute_UsesGreaterThanZero()
         {
-            PlayerAttribute attr = ScriptableObject.CreateInstance<PlayerAttribute>();
+            EntityAttribute attr = ScriptableObject.CreateInstance<EntityAttribute>();
             attr.name = "Flag";
 
             GameObject go = new GameObject("pd");

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Reflection;
 using Madbox.Players;
 using NUnit.Framework;
 using UnityEngine;
@@ -13,7 +12,6 @@ namespace Madbox.App.GameView.Tests
         {
             GameObject root = new GameObject("root");
             WeaponVisualController visual = root.AddComponent<WeaponVisualController>();
-            SetSocketsViaReflection(visual, 3);
             GameObject w0 = new GameObject("w0");
             GameObject w1 = new GameObject("w1");
             GameObject w2 = new GameObject("w2");
@@ -36,7 +34,6 @@ namespace Madbox.App.GameView.Tests
         {
             GameObject root = new GameObject("root");
             WeaponVisualController visual = root.AddComponent<WeaponVisualController>();
-            SetSocketsViaReflection(visual, 3);
             Assert.Throws<System.InvalidOperationException>(() => visual.SetSelectedWeaponIndex(0));
             Object.DestroyImmediate(root);
         }
@@ -46,7 +43,6 @@ namespace Madbox.App.GameView.Tests
         {
             GameObject root = new GameObject("root");
             WeaponVisualController visual = root.AddComponent<WeaponVisualController>();
-            SetSocketsViaReflection(visual, 2);
             GameObject w0 = new GameObject("w0");
             GameObject w1 = new GameObject("w1");
             visual.SetWeaponInstances(new List<GameObject> { w0, w1 });
@@ -65,20 +61,6 @@ namespace Madbox.App.GameView.Tests
             Object.DestroyImmediate(root);
             Object.DestroyImmediate(w0);
             Object.DestroyImmediate(w1);
-        }
-
-        private static void SetSocketsViaReflection(WeaponVisualController visual, int count)
-        {
-            var sockets = new List<Transform>();
-            for (int i = 0; i < count; i++)
-            {
-                Transform s = new GameObject("s" + i).transform;
-                s.SetParent(visual.transform, false);
-                sockets.Add(s);
-            }
-
-            typeof(WeaponVisualController).GetField("weaponSockets", BindingFlags.NonPublic | BindingFlags.Instance)
-                ?.SetValue(visual, sockets);
         }
 
     }
