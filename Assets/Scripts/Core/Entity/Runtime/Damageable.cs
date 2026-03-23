@@ -1,7 +1,45 @@
+using System;
 using UnityEngine;
 
 namespace Madbox.Entities
 {
+    /// <summary>
+    /// Optional hook to cancel or observe an incoming damage application (e.g. invulnerability).
+    /// </summary>
+    public sealed class BeforeDamageAppliedEventArgs : EventArgs
+    {
+        public BeforeDamageAppliedEventArgs(float amount, Vector3 attackerWorldPosition)
+        {
+            Amount = amount;
+            AttackerWorldPosition = attackerWorldPosition;
+        }
+
+        public float Amount { get; }
+
+        public Vector3 AttackerWorldPosition { get; }
+
+        public bool Cancel { get; set; }
+    }
+
+    /// <summary>
+    /// Raised after HP was reduced by a successful damage application.
+    /// </summary>
+    public sealed class DamagedEventArgs : EventArgs
+    {
+        public DamagedEventArgs(float amount, float newHp, Vector3 attackerWorldPosition)
+        {
+            Amount = amount;
+            NewHp = newHp;
+            AttackerWorldPosition = attackerWorldPosition;
+        }
+
+        public float Amount { get; }
+
+        public float NewHp { get; }
+
+        public Vector3 AttackerWorldPosition { get; }
+    }
+
     /// <summary>
     /// Tracks local current HP against an <see cref="Entity"/>'s max-HP attribute.
     /// Attackers resolve <see cref="Damageable"/> on the target (e.g. from collision) and call <see cref="DoDamage"/>.
@@ -20,6 +58,12 @@ namespace Madbox.Entities
 
         [SerializeField]
         private bool resetHealthInAwake = true;
+
+        public event EventHandler<BeforeDamageAppliedEventArgs> BeforeDamageApplied;
+
+        public event EventHandler<DamagedEventArgs> Damaged;
+
+        public event EventHandler Died;
 
         public Entity Entity => entity;
 
@@ -58,12 +102,34 @@ namespace Madbox.Entities
         /// </summary>
         public bool DoDamage(float amount)
         {
+            return TryApplyDamage(amount, Vector3.zero);
+        }
+
+        /// <summary>
+        /// Applies damage with an optional attacker position for knockback and presentation.
+        /// </summary>
+        public bool TryApplyDamage(float amount, Vector3 attackerWorldPosition)
+        {
             if (amount <= 0f || currentHp <= 0f)
             {
                 return false;
             }
 
-            currentHp = Mathf.Max(0f, currentHp - amount);
+            var before = new BeforeDamageAppliedEventArgs(amount, attackerWorldPosition);
+            BeforeDamageApplied?.Invoke(this, before);
+            if (before.Cancel || before.Amount <= 0f)
+            {
+                return false;
+            }
+
+            float appliedAmount = Mathf.Min(before.Amount, currentHp);
+            currentHp = Mathf.Max(0f, currentHp - before.Amount);
+            Damaged?.Invoke(this, new DamagedEventArgs(appliedAmount, currentHp, attackerWorldPosition));
+            if (currentHp <= 0f)
+            {
+                Died?.Invoke(this, EventArgs.Empty);
+            }
+
             return true;
         }
     }
