@@ -45,6 +45,12 @@ namespace GameModule.Response
                 return null;
             }
 
+            if (response != null && Responses != null && Responses.Count > 0)
+            {
+                response.Responses.AddRange(Responses);
+                Responses.Clear();
+            }
+
             NotifyRequestResolve(request);
             if (Player != null)
             {

@@ -2,6 +2,7 @@
     "name": "Madbox.Gold",
     "rootNamespace": "Madbox.Gold",
     "references": [
+        "Madbox.LiveOps",
         "Scaffold.MVVM.Base",
         "Scaffold.MVVM.Model"
     ],
@@ -13,5 +14,8 @@
     "autoReferenced": true,
     "defineConstraints": [],
     "versionDefines": [],
-    "noEngineReferences": true
+    "precompiledReferences": [
+        "Madbox.LiveOps.DTO.dll"
+    ],
+    "noEngineReferences": false
 }
