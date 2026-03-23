@@ -16,7 +16,7 @@
 | `AnimationEventDefinition` | ScriptableObject; `EventId` is the asset `name`; clips reference this asset on the animation event Object field. |
 | `AnimationEventContext` | Read-only struct: `Animator` on the router object and matching `AnimationEventDefinition`. |
 | `AnimationEventRouter` | Single Unity animation callback → multicast `Action<AnimationEventContext>` registered per `AnimationEventDefinition`. |
-| `EntityAttributeAnimatorDriver<TData>` | Maps `EntityAttribute` → `AnimationAttribute` on `AnimationController` when attribute values change (generic over `Entity` subclasses). |
+| `EntityAttributeAnimatorDriver` | Maps `EntityAttribute` → `AnimationAttribute` on `AnimationController` when attribute values change; assign the `Entity` (or resolve from parent). |
 
 ## Testing
 

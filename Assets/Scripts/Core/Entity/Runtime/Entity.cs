@@ -9,14 +9,14 @@ namespace Madbox.Entities
     /// Effective values are base + sum of <see cref="attributeModifiers"/>; recomputed when modifiers or bases change.
     /// Subclasses add typed accessors and game-specific rules.
     /// </summary>
-    public class Entity : MonoBehaviour, ISerializationCallbackReceiver
+    public class Entity : MonoBehaviour
     {
+        public IReadOnlyList<EntityAttributeModifierEntry> AttributeModifiers => attributeModifiers;
+        [SerializeField] private List<EntityAttributeModifierEntry> attributeModifiers = new List<EntityAttributeModifierEntry>();
+
         [SerializeField]
         private List<EntityAttributeEntry> attributeEntries = new List<EntityAttributeEntry>();
-
-        [SerializeField]
-        private List<EntityAttributeModifierEntry> attributeModifiers = new List<EntityAttributeModifierEntry>();
-
+   
         [NonSerialized]
         private bool modifiersDirty = true;
 
@@ -37,23 +37,6 @@ namespace Madbox.Entities
             RecalculateAttributesIfDirty();
         }
 
-        /// <summary>
-        /// Read-only view of modifier entries (attribute reference + additive delta).
-        /// </summary>
-        public IReadOnlyList<EntityAttributeModifierEntry> AttributeModifiers => attributeModifiers;
-
-        public void OnBeforeSerialize()
-        {
-        }
-
-        public void OnAfterDeserialize()
-        {
-            modifiersDirty = true;
-        }
-
-        /// <summary>
-        /// Adds a modifier and recomputes effective attribute values.
-        /// </summary>
         public void AddAttributeModifier(EntityAttribute attribute, float delta)
         {
             if (attribute == null)
@@ -65,10 +48,6 @@ namespace Madbox.Entities
             RecalculateAttributes(force: true);
         }
 
-        /// <summary>
-        /// Removes the first modifier that matches both attribute and delta; then recomputes values.
-        /// </summary>
-        /// <returns>True if a matching modifier was removed.</returns>
         public bool RemoveAttributeModifier(EntityAttribute attribute, float delta)
         {
             if (attribute == null)
@@ -97,9 +76,6 @@ namespace Madbox.Entities
             return false;
         }
 
-        /// <summary>
-        /// Clears all modifiers and recomputes effective values.
-        /// </summary>
         public void ClearAttributeModifiers()
         {
             if (attributeModifiers.Count == 0)
@@ -159,10 +135,6 @@ namespace Madbox.Entities
                 RecalculateAttributes(force: true);
                 return;
             }
-
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.LogWarning($"{nameof(Entity)}: no entry for attribute '{attribute.name}'.", this);
-#endif
         }
 
         public void SetBoolAttribute(EntityAttribute attribute, bool newValue)

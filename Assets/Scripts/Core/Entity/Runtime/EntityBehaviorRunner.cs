@@ -14,7 +14,7 @@ namespace Madbox.Entities
         [SerializeField]
         [FormerlySerializedAs("playerCore")]
         [FormerlySerializedAs("Player")]
-        private TData Entity;
+        protected TData Entity;
 
         [SerializeField]
         [FormerlySerializedAs("inputProvider")]
@@ -28,6 +28,14 @@ namespace Madbox.Entities
         private IEntityFrameInputProvider<TInput> inputProvider;
 
         private IEntityBehavior<TData, TInput> lastExecutedBehavior;
+
+        /// <summary>
+        /// When false, the runner skips the frame (e.g. entity not ready after pool get).
+        /// </summary>
+        protected virtual bool ShouldRunTick()
+        {
+            return true;
+        }
 
         private void Awake()
         {
@@ -46,6 +54,11 @@ namespace Madbox.Entities
         private void Update()
         {
             if (Entity == null)
+            {
+                return;
+            }
+
+            if (ShouldRunTick() == false)
             {
                 return;
             }

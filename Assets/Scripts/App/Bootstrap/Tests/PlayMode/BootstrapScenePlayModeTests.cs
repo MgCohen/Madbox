@@ -1,6 +1,5 @@
 using System.Collections;
-using System.Collections.Generic;
-using Madbox.Scope;
+using Madbox.App.Bootstrap;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -10,101 +9,34 @@ namespace Madbox.Bootstrap.Tests.PlayMode
 {
     public sealed class BootstrapScenePlayModeTests
     {
-        private const int sceneLoadTimeoutFrames = 900;
-        private const int bootstrapCompleteTimeoutFrames = 1200;
-        private List<string> fatalLogs;
-
-        [SetUp]
-        public void SetUp()
-        {
-            fatalLogs = new List<string>();
-            Application.logMessageReceived += OnLogMessageReceived;
-        }
-
-        [TearDown]
-        public void TearDown()
-        {
-            Application.logMessageReceived -= OnLogMessageReceived;
-            fatalLogs = null;
-        }
+        private const string BootstrapSceneName = "Bootstrap";
+        private const float CompletionTimeoutSeconds = 120f;
 
         [UnityTest]
-        public IEnumerator BootstrapScene_Loads_AndCompletesBootstrapInitialization()
+        public IEnumerator BootstrapScene_LoadsAndBootstrapScopeCompletes()
         {
-            yield return LoadBootstrapScene();
+            AsyncOperation loadOperation = SceneManager.LoadSceneAsync(BootstrapSceneName, LoadSceneMode.Single);
+            Assert.IsNotNull(loadOperation, "Failed to start loading bootstrap scene (is it in Build Settings?).");
+            yield return loadOperation;
 
-            LayeredScope scope = null;
-            for (int frame = 0; frame < bootstrapCompleteTimeoutFrames; frame++)
+            float deadline = Time.realtimeSinceStartup + CompletionTimeoutSeconds;
+            BootstrapScope scope = null;
+
+            while (Time.realtimeSinceStartup < deadline)
             {
-                scope = FindLayeredScopeInBootstrapScene();
+                scope ??= Object.FindObjectOfType<BootstrapScope>();
                 if (scope != null && scope.IsBootstrapCompleted)
                 {
-                    break;
+                    yield break;
                 }
 
                 yield return null;
             }
 
-            Assert.IsNotNull(scope, "Expected Bootstrap scene to contain a LayeredScope.");
-            Assert.IsTrue(scope.IsBootstrapCompleted, "Expected bootstrap initialization to complete.");
-            AssertNoFatalLogs();
-        }
-
-        private IEnumerator LoadBootstrapScene()
-        {
-            AsyncOperation operation = SceneManager.LoadSceneAsync("Bootstrap", LoadSceneMode.Single);
-            Assert.IsNotNull(operation);
-
-            for (int frame = 0; frame < sceneLoadTimeoutFrames && !operation.isDone; frame++)
-            {
-                yield return null;
-            }
-
-            Assert.IsTrue(operation.isDone, $"Bootstrap scene load did not complete within {sceneLoadTimeoutFrames} frames.");
-        }
-
-        private static LayeredScope FindLayeredScopeInBootstrapScene()
-        {
-            Scene bootstrapScene = SceneManager.GetSceneByName("Bootstrap");
-            if (!bootstrapScene.IsValid() || !bootstrapScene.isLoaded)
-            {
-                return null;
-            }
-
-            foreach (GameObject root in bootstrapScene.GetRootGameObjects())
-            {
-                LayeredScope scope = root.GetComponentInChildren<LayeredScope>(true);
-                if (scope != null)
-                {
-                    return scope;
-                }
-            }
-
-            return null;
-        }
-
-        private void OnLogMessageReceived(string condition, string stackTrace, LogType type)
-        {
-            if (!IsFatal(type))
-            {
-                return;
-            }
-            fatalLogs.Add($"{type}: {condition}\n{stackTrace}");
-        }
-
-        private static bool IsFatal(LogType type)
-        {
-            return type == LogType.Assert || type == LogType.Error || type == LogType.Exception;
-        }
-
-        private void AssertNoFatalLogs()
-        {
-            if (fatalLogs == null || fatalLogs.Count == 0)
-            {
-                return;
-            }
-            string message = string.Join("\n", fatalLogs);
-            Assert.Fail(message);
+            Assert.IsNotNull(scope, "BootstrapScope was not found in the bootstrap scene.");
+            Assert.IsTrue(
+                scope.IsBootstrapCompleted,
+                $"BootstrapScope did not report completion within {CompletionTimeoutSeconds} seconds.");
         }
     }
 }

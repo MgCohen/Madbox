@@ -11,7 +11,7 @@
 ## Responsibilities
 
 - Uses `AnimationEventRouter` and optional `AnimationEventDefinition` ScriptableObjects for clip event ids (string `EventId`); see `Docs/App/Animation.md`.
-- Owns player **view** behaviors that are GameView-specific (movement/attack + `PlayerAttributeAnimatorDriver`), and generic `AnimationController` (cross-fade by state name, bool/float parameters). Player **entity** types (`Player`, `PlayerAttribute`) and shared player orchestration types (`PlayerBehaviorRunner`, `IPlayerBehavior`, `PlayerInputContext`, `WeaponVisualController`, `PlayerWeaponController`) live in **`Madbox.Player`**; enemy **entity** types (`Enemy`, `EnemyAttribute`) live in **`Madbox.Enemies`**.
+- Owns player **view** behaviors that are GameView-specific (movement/attack), and generic `AnimationController` (cross-fade by state name, bool/float parameters). Attribute → animator wiring uses **`EntityAttributeAnimatorDriver`** from **`Madbox.Animation`**. Player **entity** types (`Player`, `PlayerAttribute`) and shared player orchestration types (`PlayerBehaviorRunner`, `IPlayerBehavior`, `PlayerInputContext`, `WeaponVisualController`, `PlayerWeaponController`) live in **`Madbox.Player`**; enemy **entity** types (`Enemy`, `EnemyAttribute`) live in **`Madbox.Enemies`**.
 - Owns `PlayerAttackViewBehavior` for range-based attack targeting and animator bools (not authoritative battle logic).
 - Owns `Arena` for level scenes: optional `BoxCollider` world bounds, optional enemy/player spawn `Transform`s, and `TryFindInScene` / `TryFindInLoadedScenes` helpers for code that runs after additive scene load.
 - Does not own domain simulation, damage resolution, or networking.
@@ -26,7 +26,7 @@
 | `AnimationController` | `Play` / `GetBool` / `SetBool` / `SetFloat` on an `Animator` (string or `AnimationAttribute`) | View behaviours | Cross-fade, parameters | `Play` uses state hash internally |
 | *(see `Madbox.Player`)* | `Player` / `PlayerAttribute` are defined in **`Docs/Meta/Player.md`** | | | |
 | `AnimationAttribute` | ScriptableObject id for an animator parameter name | Asset | `ParameterName` | n/a |
-| `PlayerAttributeAnimatorDriver` | Maps `PlayerAttribute` → `AnimationAttribute` | `Player.AttributeValueChanged` | `AnimationController` parameters | No-op if link or controller missing |
+| `EntityAttributeAnimatorDriver` | Maps `EntityAttribute` → `AnimationAttribute` | `Entity.AttributeValueChanged` | `AnimationController` parameters | No-op if link or controller missing |
 | `Projectile` | Optional forward motion, `ScheduleDestroyAfterSeconds`, trigger impact self-destruct; `GetComponent<Enemy>` + damage TODO | Start/Update/trigger | Moves along forward when enabled | Trigger collider + Rigidbody; targets expose `Enemy`; use **Projectile** layer |
 | *(see `Madbox.Player`)* | `PlayerBehaviorRunner`, `IPlayerBehavior`, `PlayerInputContext`, `WeaponVisualController`, `PlayerWeaponController` are defined in **`Docs/Meta/Player.md`** | | | |
 | `Arena` | Level-scene marker for bounds and spawns | Inspector: optional box collider, spawn transforms | `TryGetWorldBounds`, spawn world positions, `TryFindInScene` | Bounds false when no box collider; spawns fall back to arena transform |
@@ -39,7 +39,7 @@
 4. On the **same GameObject as the `Animator`**, add `AnimationEventRouter`.
 5. Create `AnimationEventDefinition` assets under `Assets/Data/AnimationEvents/`; set `EventId` (or rely on asset name) and use that same string as the clip event **String** parameter.
 6. In each clip (Animation window), add an event: **Function** = `OnCharacterAnimationEvent`, **Object** = the `AnimationEventDefinition` asset (not the string field).
-7. For attack speed scaling: add float parameter `AttackSpeedMultiplier` (default 1) on the Animator Controller; enable **Speed Parameter** on attack states only, set to `AttackSpeedMultiplier`. Create an `AnimationAttribute` asset with that parameter name. On the player, add a `PlayerAttribute` for attack speed, list it on `Player`, and add `PlayerAttributeAnimatorDriver` with a link from that attribute to the `AttackSpeedMultiplier` `AnimationAttribute`. For non-player animators, set the float on `AnimationController` manually or via a small view script.
+7. For attack speed scaling: add float parameter `AttackSpeedMultiplier` (default 1) on the Animator Controller; enable **Speed Parameter** on attack states only, set to `AttackSpeedMultiplier`. Create an `AnimationAttribute` asset with that parameter name. On the player, add a `PlayerAttribute` for attack speed, list it on `Player`, and add `EntityAttributeAnimatorDriver` with a link from that attribute to the `AttackSpeedMultiplier` `AnimationAttribute`. For non-player animators, set the float on `AnimationController` manually or via a small view script.
 8. Clip events: call `AnimationEventRouter.OnCharacterAnimationEvent` with the **object** parameter set to the `AnimationEventDefinition` asset. Register handlers with `Register(definition, handler)` (see examples below).
 
 Common mistakes: placing `AnimationEventRouter` on the player root while the `Animator` lives on a child (Unity will not find the callback). Wrong or missing Object reference on the clip event.
@@ -124,6 +124,6 @@ void OnRelease(AnimationEventContext context)
 
 ## Changelog
 
-- 2026-03-23: Moved safe shared player orchestration/weapon types (`PlayerBehaviorRunner`, `IPlayerBehavior`, `PlayerInputContext`, `WeaponVisualController`, `PlayerWeaponController`) to `Madbox.Player`; kept GameView-specific player view behaviors (`PlayerMovementViewBehavior`, `PlayerAttackViewBehavior`, `PlayerAttributeAnimatorDriver`) in `Madbox.GameView`.
+- 2026-03-23: Moved safe shared player orchestration/weapon types (`PlayerBehaviorRunner`, `IPlayerBehavior`, `PlayerInputContext`, `WeaponVisualController`, `PlayerWeaponController`) to `Madbox.Player`; kept GameView-specific player view behaviors (`PlayerMovementViewBehavior`, `PlayerAttackViewBehavior`) in `Madbox.GameView`. Attribute → animator uses `EntityAttributeAnimatorDriver` in `Madbox.Animation`.
 - 2026-03-23: Documented `WeaponVisualController` and pointed loadout authoring (`PlayerLoadoutDefinition` in `Madbox.Levels`) + `PlayerService` / `PlayerFactory` in bootstrap to keep `Madbox.GameView` free of Addressables references.
 - 2026-03-22: Initial module doc for animation event routing, player view behaviors, and attack speed multiplier.

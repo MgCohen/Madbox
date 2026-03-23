@@ -3,7 +3,8 @@
     "rootNamespace": "Madbox.Enemies.Tests",
     "references": [
         "Madbox.Enemies",
-        "Madbox.Entities"
+        "Madbox.Entities",
+        "Madbox.Player"
     ],
     "includePlatforms": [
         "Editor"

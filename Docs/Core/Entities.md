@@ -15,17 +15,18 @@
 | `EntityAttributeEntry` | Serialized list item: attribute reference, base float, effective = base + modifiers, optional `UnityEvent<float>`. |
 | `EntityAttributeModifierEntry` | Serializable pair: attribute reference + additive delta. |
 | `Entity` | `attributeEntries`, `attributeModifiers`, `Add/Remove/ClearAttributeModifier`, `Get/SetFloat/BoolAttribute` (set updates base), `AttributeValueChanged` (effective value). Recomputes on modifier changes, base changes, and after deserialize. Subclass for typed accessors. |
+| `IPlayerData` | Scene player contract for enemy AI: `Transform` (implemented by `Madbox.Players.Player`; not LiveOps persistence). |
 | `IEntityBehavior<TData,TInput>` | `TryAcceptControl`, `Execute`, `OnQuit` for ordered behaviors. |
 | `IEntityFrameInputProvider<TInput>` | `GetFrameInput()` for runners that need per-frame context. |
-| `EntityBehaviorRunner<TData,TInput>` | Runs behaviors in order; tracks active flow and `OnQuit` on switch. |
+| `EntityBehaviorRunner<TData,TInput>` | Runs behaviors in order; tracks active flow and `OnQuit` on switch. Override `ShouldRunTick()` to gate the frame (e.g. enemy not initialized). |
 
 ## Integration
 
-- `EntityAttributeAnimatorDriver<TData>` lives in `Madbox.Animation` (`Assets/Scripts/App/Animation/Runtime/`): maps `EntityAttribute` → `AnimationAttribute` on `AnimationController`, and depends on `Madbox.Entities`.
+- `EntityAttributeAnimatorDriver` lives in `Madbox.Animation` (`Assets/Scripts/App/Animation/Runtime/`): maps `EntityAttribute` → `AnimationAttribute` on `AnimationController`, and depends on `Madbox.Entities`.
 
 ## Testing
 
-- Assembly: `Madbox.Entities.Tests` (EditMode) for base `Entity` attribute behavior.
+- Assembly: `Madbox.Entities.Tests` (EditMode) for base `Entity` attribute behavior and `EntityBehaviorRunner` priority selection.
 
 ## Related
 

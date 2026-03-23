@@ -1,3 +1,4 @@
+using Madbox.Entities;
 using UnityEngine;
 
 namespace Madbox.Enemies
@@ -6,54 +7,60 @@ namespace Madbox.Enemies
     /// High-priority behavior: when the target is within range and attack cooldown has elapsed,
     /// performs a short dash toward the target (transform step or optional rigidbody impulse).
     /// </summary>
-    public sealed class BeeDashAttackEnemyBehavior : IEnemyActorBehavior
+    [DisallowMultipleComponent]
+    public sealed class BeeDashAttackEnemyBehavior : MonoBehaviour, IEnemyBehavior
     {
-        public BeeDashAttackEnemyBehavior(float attackRange, float attackCooldownSeconds, float dashDurationSeconds, float dashSpeed, bool useRigidbodyImpulse, float dashImpulse)
-        {
-            this.attackRange = Mathf.Max(0f, attackRange);
-            this.attackCooldownSeconds = Mathf.Max(0f, attackCooldownSeconds);
-            this.dashDurationSeconds = Mathf.Max(0f, dashDurationSeconds);
-            this.dashSpeed = Mathf.Max(0f, dashSpeed);
-            this.useRigidbodyImpulse = useRigidbodyImpulse;
-            this.dashImpulse = Mathf.Max(0f, dashImpulse);
-        }
+        [Header("Attack (dash)")]
+        [SerializeField]
+        [Min(0f)]
+        private float attackRange = 4f;
 
-        private readonly float attackRange;
-        private readonly float attackCooldownSeconds;
-        private readonly float dashDurationSeconds;
-        private readonly float dashSpeed;
-        private readonly bool useRigidbodyImpulse;
-        private readonly float dashImpulse;
+        [SerializeField]
+        [Min(0f)]
+        private float attackCooldownSeconds = 1.25f;
+
+        [SerializeField]
+        [Min(0f)]
+        private float dashDurationSeconds = 0.35f;
+
+        [SerializeField]
+        [Min(0f)]
+        private float dashSpeed = 12f;
+
+        [SerializeField]
+        private bool useRigidbodyImpulseForDash;
+
+        [SerializeField]
+        [Min(0f)]
+        private float dashImpulse = 8f;
 
         private float attackCooldownRemaining;
         private float dashTimeRemaining;
         private Vector3 dashDirectionFlat;
         private bool impulseAppliedForCurrentDash;
 
-        public bool TryExecute(ref EnemyBehaviorTickContext context, float deltaTime)
+        public bool TryAcceptControl(Enemy data, in EnemyInputContext input)
         {
-            Transform self = context.Self;
-            Transform target = context.Target;
-            if (self == null || target == null)
+            float dt = Time.deltaTime;
+            if (dashTimeRemaining <= 0f && attackCooldownRemaining > 0f)
+            {
+                attackCooldownRemaining = Mathf.Max(0f, attackCooldownRemaining - dt);
+            }
+
+            Transform self = data != null ? data.transform : null;
+            Transform target = GetPlayerTransform(in input);
+            if (self == null)
             {
                 return false;
             }
 
             if (dashTimeRemaining > 0f)
             {
-                float dashBefore = dashTimeRemaining;
-                TickDash(ref context, deltaTime);
-                if (dashBefore > 0f && dashTimeRemaining <= 0f)
-                {
-                    attackCooldownRemaining = attackCooldownSeconds;
-                }
-
                 return true;
             }
 
-            if (attackCooldownRemaining > 0f)
+            if (target == null || attackCooldownRemaining > 0f)
             {
-                attackCooldownRemaining = Mathf.Max(0f, attackCooldownRemaining - deltaTime);
                 return false;
             }
 
@@ -65,25 +72,64 @@ namespace Madbox.Enemies
                 return false;
             }
 
+            return true;
+        }
+
+        public void Execute(Enemy data, in EnemyInputContext input, float deltaTime)
+        {
+            Transform self = data != null ? data.transform : null;
+            Transform target = GetPlayerTransform(in input);
+            Rigidbody body = data != null ? data.GetComponent<Rigidbody>() : null;
+            if (self == null)
+            {
+                return;
+            }
+
+            if (dashTimeRemaining > 0f)
+            {
+                float dashBefore = dashTimeRemaining;
+                TickDash(self, body, deltaTime);
+                if (dashBefore > 0f && dashTimeRemaining <= 0f)
+                {
+                    attackCooldownRemaining = attackCooldownSeconds;
+                }
+
+                return;
+            }
+
+            if (target == null)
+            {
+                return;
+            }
+
+            Vector3 toTarget = target.position - self.position;
+            toTarget.y = 0f;
+            float distance = toTarget.magnitude;
+            if (distance > attackRange || distance <= Mathf.Epsilon)
+            {
+                return;
+            }
+
             dashDirectionFlat = toTarget / distance;
             dashTimeRemaining = dashDurationSeconds;
             impulseAppliedForCurrentDash = false;
             ApplyFacing(self, dashDirectionFlat);
-            TickDash(ref context, deltaTime);
+            TickDash(self, body, deltaTime);
             if (dashTimeRemaining <= 0f)
             {
                 attackCooldownRemaining = attackCooldownSeconds;
             }
-
-            return true;
         }
 
-        private void TickDash(ref EnemyBehaviorTickContext context, float deltaTime)
+        public void OnQuit(Enemy data)
         {
-            Transform self = context.Self;
-            Rigidbody body = context.Body;
+            dashTimeRemaining = 0f;
+            impulseAppliedForCurrentDash = false;
+        }
 
-            if (useRigidbodyImpulse && body != null && body.isKinematic == false)
+        private void TickDash(Transform self, Rigidbody body, float deltaTime)
+        {
+            if (useRigidbodyImpulseForDash && body != null && body.isKinematic == false)
             {
                 if (impulseAppliedForCurrentDash == false)
                 {
@@ -107,6 +153,11 @@ namespace Madbox.Enemies
             }
 
             self.rotation = Quaternion.LookRotation(flatForward, Vector3.up);
+        }
+
+        private static Transform GetPlayerTransform(in EnemyInputContext input)
+        {
+            return input.PlayerData != null ? input.PlayerData.Transform : null;
         }
     }
 }

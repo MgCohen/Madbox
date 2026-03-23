@@ -9,14 +9,14 @@ namespace Madbox.App.Animation
     /// <summary>
     /// Pushes <see cref="Entity"/> attribute values into animator parameters when values change and on enable.
     /// </summary>
-    public class EntityAttributeAnimatorDriver<TData> : MonoBehaviour
-        where TData : Entity
+    public class EntityAttributeAnimatorDriver : MonoBehaviour
     {
         [Serializable]
         private sealed class EntityAttributeAnimatorLink
         {
             [SerializeField]
-            private EntityAttribute playerAttribute;
+            [FormerlySerializedAs("playerAttribute")]
+            private EntityAttribute attribute;
 
             [SerializeField]
             private AnimationAttribute animatorParameter;
@@ -24,7 +24,7 @@ namespace Madbox.App.Animation
             [SerializeField]
             private bool useBoolParameter;
 
-            public EntityAttribute EntityAttribute => playerAttribute;
+            public EntityAttribute EntityAttribute => attribute;
 
             public void Apply(AnimationController controller, float value)
             {
@@ -47,7 +47,8 @@ namespace Madbox.App.Animation
         [SerializeField]
         [FormerlySerializedAs("viewData")]
         [FormerlySerializedAs("Player")]
-        private TData Entity;
+        [FormerlySerializedAs("Entity")]
+        private Entity entity;
 
         [SerializeField]
         private AnimationController animationController;
@@ -62,17 +63,17 @@ namespace Madbox.App.Animation
                 animationController = GetComponent<AnimationController>();
             }
 
-            if (Entity == null)
+            if (entity == null)
             {
-                Entity = GetComponentInParent<TData>();
+                entity = GetComponentInParent<Entity>();
             }
         }
 
         private void OnEnable()
         {
-            if (Entity != null)
+            if (entity != null)
             {
-                Entity.AttributeValueChanged += OnAttributeValueChanged;
+                entity.AttributeValueChanged += OnAttributeValueChanged;
             }
 
             PushAll();
@@ -80,9 +81,9 @@ namespace Madbox.App.Animation
 
         private void OnDisable()
         {
-            if (Entity != null)
+            if (entity != null)
             {
-                Entity.AttributeValueChanged -= OnAttributeValueChanged;
+                entity.AttributeValueChanged -= OnAttributeValueChanged;
             }
         }
 
@@ -93,7 +94,7 @@ namespace Madbox.App.Animation
 
         private void PushAll()
         {
-            if (Entity == null || animationController == null)
+            if (entity == null || animationController == null)
             {
                 return;
             }
@@ -106,7 +107,7 @@ namespace Madbox.App.Animation
                     continue;
                 }
 
-                float v = Entity.GetFloatAttribute(link.EntityAttribute);
+                float v = entity.GetFloatAttribute(link.EntityAttribute);
                 link.Apply(animationController, v);
             }
         }

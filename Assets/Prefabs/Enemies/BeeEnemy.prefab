@@ -10,8 +10,11 @@ GameObject:
   m_Component:
   - component: {fileID: 297763066410921876}
   - component: {fileID: 1985765257376077446}
-  - component: {fileID: 1985765257376077448}
   - component: {fileID: 1985765257376077449}
+  - component: {fileID: 1985765257376077460}
+  - component: {fileID: 1985765257376077463}
+  - component: {fileID: 1985765257376077461}
+  - component: {fileID: 1985765257376077462}
   m_Layer: 0
   m_Name: BeeEnemy
   m_TagString: Enemy
@@ -43,35 +46,21 @@ CapsuleCollider:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1358921057130329688}
   m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
   m_IsTrigger: 0
+  m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
   m_Radius: 0.45
   m_Height: 1.2
   m_Direction: 1
   m_Center: {x: 0, y: 0.5, z: 0}
---- !u!114 &1985765257376077448
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1358921057130329688}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f8a3c7129e4b4d6a8f1e2c3d4b5a6978, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  playerTarget: {fileID: 0}
-  playerTag: Player
-  attackRange: 4
-  attackCooldownSeconds: 1.25
-  dashDurationSeconds: 0.35
-  dashSpeed: 12
-  useRigidbodyImpulseForDash: 0
-  dashImpulse: 8
-  chaseSpeed: 2.5
-  useRigidbodyVelocityForChase: 0
 --- !u!114 &1985765257376077449
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -84,8 +73,70 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b39c096841437244935d7659e767652, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  attributeEntries: []
   attributeModifiers: []
+  attributeEntries: []
+--- !u!114 &1985765257376077460
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1358921057130329688}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playerRoot: {fileID: 0}
+--- !u!114 &1985765257376077463
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1358921057130329688}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Entity: {fileID: 1985765257376077449}
+  inputProviderBehaviour: {fileID: 1985765257376077460}
+  behaviorComponents:
+  - {fileID: 1985765257376077461}
+  - {fileID: 1985765257376077462}
+--- !u!114 &1985765257376077461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1358921057130329688}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3c5d7e9f1a24b6c8d0e2f4a6b8c0d2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  attackRange: 4
+  attackCooldownSeconds: 1.25
+  dashDurationSeconds: 0.35
+  dashSpeed: 12
+  useRigidbodyImpulseForDash: 0
+  dashImpulse: 8
+--- !u!114 &1985765257376077462
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1358921057130329688}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4d6e8f0a2b34c7d9e1f3a5b7c9d1e3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  chaseSpeed: 2.5
+  useRigidbodyVelocityForChase: 0
 --- !u!1 &6926839794863368101
 GameObject:
   m_ObjectHideFlags: 0
@@ -451,6 +502,7 @@ GameObject:
   - component: {fileID: 6926839794853975167}
   - component: {fileID: 6926839794853975172}
   - component: {fileID: 6926839794853975168}
+  - component: {fileID: 8666775760206922582}
   m_Layer: 8
   m_Name: Bee
   m_TagString: Enemy
@@ -522,6 +574,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &8666775760206922582
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6926839794863368119}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e6f708192a3b4c5d6e7f8091a2b3c4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  entity: {fileID: 1985765257376077449}
+  animationController: {fileID: 6926839794853975172}
+  bindings: []
 --- !u!1 &6926839794863368121
 GameObject:
   m_ObjectHideFlags: 0

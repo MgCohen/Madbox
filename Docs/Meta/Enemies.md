@@ -11,15 +11,18 @@ Unity-side enemy actors for the battle slice (`Enemy`, `EnemyService`, AI behavi
 | `Enemy` | `Entity` on the enemy root: hit detection, stats, and `Initialize()` after spawn/pool get; used by `EnemyService` / `EnemyFactory`. See **`Docs/Core/Entities.md`**. |
 | `EnemyService` / `EnemyFactory` | Spawn and track alive `Enemy` instances. |
 | `PrefabPool<T>` | Lightweight per-prefab pool with `WarmUp`, `Get`, `Release`, and `Unload`. |
-| `IEnemyActorBehavior` | One step of prioritized enemy logic; return `true` to claim the current frame. |
-| `EnemyBehaviorRunner` | Walks a behavior list in order and runs the first behavior that claims the frame. |
-| `BeeEnemyBrain` | Bee preset: dash-attack in range, otherwise chase toward the player tag or assigned target. |
+| `EnemyInputContext` | Carries `PlayerData` (`IPlayerData` from **`Docs/Core/Entities.md`**): fixed reference; no per-frame resolution. |
+| `EnemyFrameContextProvider` | `IEntityFrameInputProvider<EnemyInputContext>`: assign `playerRoot` once (hero `GameObject` with `Player`). Optional `SetPlayerRoot` after spawn. `GetFrameInput()` returns the same context. |
+| `IEnemyBehavior` | `IEntityBehavior<Enemy, EnemyInputContext>`: priority stack like `IPlayerBehavior`. |
+| `EnemyBehaviorRunner` | `EntityBehaviorRunner<Enemy, EnemyInputContext>`; skips ticks until `Enemy.Initialize()`. |
+| `EntityAttributeAnimatorDriver` | In **`Madbox.Animation`**: maps `EnemyAttribute` → `AnimationAttribute` on `AnimationController`; assign `Enemy` as the entity reference (same component as on the hero). |
+| `BeeDashAttackEnemyBehavior` / `BeeChaseEnemyBehavior` | Bee preset behaviors: dash when in range (then cooldown), else chase on XZ. |
 
 ## Usage
 
-1. Add `BeeEnemyBrain` to an enemy root (see `Assets/Prefabs/Enemies/BeeEnemy.prefab`).
-2. Assign `playerTarget` or rely on `Player` tag (Hero prefab is tagged `Player`).
-3. Tune `attackRange`, dash and chase speeds in the inspector. Optional `Rigidbody` on the same object enables impulse dash or velocity chase.
+1. On an enemy root: `Enemy`, `AnimationController`, `EntityAttributeAnimatorDriver` (link `Enemy` + controller; add attribute bindings as needed), `EnemyFrameContextProvider` (`playerRoot` = hero), ordered `IEnemyBehavior` components, and `EnemyBehaviorRunner`. See `Assets/Prefabs/Enemies/BeeEnemy.prefab`.
+2. Assign `playerRoot` on `EnemyFrameContextProvider` to the hero instance (or call `SetPlayerRoot` after spawn).
+3. Tune dash/chase on the bee behavior components. Optional `Rigidbody` on the same object enables impulse dash or velocity chase.
 
 Object pool example:
 

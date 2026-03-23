@@ -9,10 +9,6 @@ namespace Madbox.Enemies
     public sealed class Enemy : Entity
     {
         public bool IsInitialized { get; private set; }
-
-        /// <summary>
-        /// Call after cloning the prefab or when taking a pooled instance so spawn registration and enemy brain behaviors can run.
-        /// </summary>
         public void Initialize()
         {
             IsInitialized = true;

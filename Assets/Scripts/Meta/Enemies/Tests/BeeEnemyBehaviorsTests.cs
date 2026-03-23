@@ -1,4 +1,6 @@
+using Madbox.Players;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace Madbox.Enemies.Tests
@@ -13,17 +15,15 @@ namespace Madbox.Enemies.Tests
             enemyGo.transform.position = Vector3.zero;
             playerGo.transform.position = new Vector3(3f, 0f, 0f);
 
-            var attack = new BeeDashAttackEnemyBehavior(5f, 1f, 0.2f, 10f, false, 0f);
-            var chase = new BeeChaseEnemyBehavior(1f, false);
-            IEnemyActorBehavior[] stack = { attack, chase };
-            var context = new EnemyBehaviorTickContext
-            {
-                Self = enemyGo.transform,
-                Target = playerGo.transform,
-                Body = null
-            };
+            var enemy = enemyGo.AddComponent<Enemy>();
+            enemy.Initialize();
+            var dash = enemyGo.AddComponent<BeeDashAttackEnemyBehavior>();
+            var chase = enemyGo.AddComponent<BeeChaseEnemyBehavior>();
 
-            EnemyBehaviorRunner.RunFrame(stack, ref context, 0.05f);
+            var player = playerGo.AddComponent<Player>();
+            var input = new EnemyInputContext(player);
+
+            RunEnemyFrame(enemy, in input, 0.05f, dash, chase);
 
             Assert.Greater(enemyGo.transform.position.x, 0.01f, "Dash should advance toward the player on X.");
 
@@ -39,19 +39,26 @@ namespace Madbox.Enemies.Tests
             enemyGo.transform.position = Vector3.zero;
             playerGo.transform.position = new Vector3(3f, 0f, 0f);
 
-            var attack = new BeeDashAttackEnemyBehavior(5f, 10f, 0.15f, 15f, false, 0f);
-            var chase = new BeeChaseEnemyBehavior(4f, false);
-            IEnemyActorBehavior[] stack = { attack, chase };
-            var context = new EnemyBehaviorTickContext
-            {
-                Self = enemyGo.transform,
-                Target = playerGo.transform,
-                Body = null
-            };
+            var enemy = enemyGo.AddComponent<Enemy>();
+            enemy.Initialize();
+            var dash = enemyGo.AddComponent<BeeDashAttackEnemyBehavior>();
+            var chase = enemyGo.AddComponent<BeeChaseEnemyBehavior>();
+            SerializedObject dashSo = new SerializedObject(dash);
+            dashSo.FindProperty("attackRange").floatValue = 5f;
+            dashSo.FindProperty("attackCooldownSeconds").floatValue = 10f;
+            dashSo.FindProperty("dashDurationSeconds").floatValue = 0.15f;
+            dashSo.FindProperty("dashSpeed").floatValue = 15f;
+            dashSo.ApplyModifiedPropertiesWithoutUndo();
+            SerializedObject chaseSo = new SerializedObject(chase);
+            chaseSo.FindProperty("chaseSpeed").floatValue = 4f;
+            chaseSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var player = playerGo.AddComponent<Player>();
+            var input = new EnemyInputContext(player);
 
             for (int i = 0; i < 20; i++)
             {
-                EnemyBehaviorRunner.RunFrame(stack, ref context, 0.05f);
+                RunEnemyFrame(enemy, in input, 0.05f, dash, chase);
             }
 
             playerGo.transform.position = new Vector3(40f, 0f, 0f);
@@ -59,7 +66,7 @@ namespace Madbox.Enemies.Tests
 
             for (int i = 0; i < 15; i++)
             {
-                EnemyBehaviorRunner.RunFrame(stack, ref context, 0.05f);
+                RunEnemyFrame(enemy, in input, 0.05f, dash, chase);
             }
 
             Assert.Greater(enemyGo.transform.position.x, xBeforeChaseOnly, "Chase should advance while attack cooldown blocks a new dash.");
@@ -76,22 +83,40 @@ namespace Madbox.Enemies.Tests
             enemyGo.transform.position = Vector3.zero;
             playerGo.transform.position = new Vector3(50f, 0f, 0f);
 
-            var attack = new BeeDashAttackEnemyBehavior(4f, 0.5f, 0.2f, 10f, false, 0f);
-            var chase = new BeeChaseEnemyBehavior(3f, false);
-            IEnemyActorBehavior[] stack = { attack, chase };
-            var context = new EnemyBehaviorTickContext
-            {
-                Self = enemyGo.transform,
-                Target = playerGo.transform,
-                Body = null
-            };
+            var enemy = enemyGo.AddComponent<Enemy>();
+            enemy.Initialize();
+            var dash = enemyGo.AddComponent<BeeDashAttackEnemyBehavior>();
+            var chase = enemyGo.AddComponent<BeeChaseEnemyBehavior>();
 
-            EnemyBehaviorRunner.RunFrame(stack, ref context, 0.05f);
+            var player = playerGo.AddComponent<Player>();
+            var input = new EnemyInputContext(player);
+
+            RunEnemyFrame(enemy, in input, 0.05f, dash, chase);
 
             Assert.Greater(enemyGo.transform.position.x, 0.01f, "Chase should move when attack is out of range.");
 
             Object.DestroyImmediate(enemyGo);
             Object.DestroyImmediate(playerGo);
+        }
+
+        private static void RunEnemyFrame(
+            Enemy enemy,
+            in EnemyInputContext input,
+            float deltaTime,
+            BeeDashAttackEnemyBehavior dash,
+            BeeChaseEnemyBehavior chase)
+        {
+            IEnemyBehavior winner = null;
+            if (dash.TryAcceptControl(enemy, in input))
+            {
+                winner = dash;
+            }
+            else if (chase.TryAcceptControl(enemy, in input))
+            {
+                winner = chase;
+            }
+
+            winner?.Execute(enemy, in input, deltaTime);
         }
     }
 }

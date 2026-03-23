@@ -28,8 +28,7 @@ namespace Madbox.Battle.Tests
             ruleRegistry.Register<TimeElapsedCompleteRule, TimeElapsedCompleteRuleHandler>();
 
             EnemyService enemyService = new EnemyService(new EnemyFactory());
-            BattleGameFactory gameFactory = new BattleGameFactory();
-            BattleGame game = gameFactory.CreateGame(level, enemyService, ruleRegistry);
+            BattleGame game = new BattleGame(level, enemyService, ruleRegistry);
 
             GameEndReason? completedReason = null;
             game.OnCompleted += reason => completedReason = reason;

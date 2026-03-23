@@ -19,7 +19,7 @@
 
 | Symbol | Role |
 |--------|------|
-| `Player` | Serialized attribute entries; `IsAlive` / `CanMove` via assigned `PlayerAttribute` references. |
+| `Player` | Serialized attribute entries; `IsAlive` / `CanMove` via assigned `PlayerAttribute` references. Implements `IPlayerData` (`Transform`) for enemy targeting / `EnemyInputContext`. |
 | `PlayerAttribute` | `EntityAttribute` subclass; create via **Create > Madbox > Player > Player Attribute**. |
 | `PlayerInputContext` | Immutable per-frame player input snapshot (`MoveDirection`). |
 | `IPlayerBehavior` | Player behavior contract (`IEntityBehavior<Player, PlayerInputContext>`). |

@@ -9,10 +9,10 @@ Types **`Player`** and **`PlayerAttribute`** live in **`Madbox.Player`** (see **
 | Type | Role |
 |------|------|
 | `PlayerAttribute` | **`EntityAttribute`** subclass; `AttributeName` is the human-readable id. |
-| `AnimationAttribute` | In **`Madbox.Animation`**: `ParameterName` matches the asset name (used by `AnimationController` and `PlayerAttributeAnimatorDriver`). |
+| `AnimationAttribute` | In **`Madbox.Animation`**: `ParameterName` matches the asset name (used by `AnimationController` and `EntityAttributeAnimatorDriver`). |
 | `EntityAttributeEntry` | Base serialized list item on **`Entity`**: attribute reference, float value, optional `UnityEvent<float>` when the value changes. |
 | `Player` | Extends **`Entity`**: references `isAliveAttribute` and `canMoveAttribute`, inherits `attributeEntries`, exposes `IsAlive` / `CanMove` (via attributes) plus inherited attribute getters/setters and `AttributeValueChanged`. |
-| `PlayerAttributeAnimatorDriver` | Thin subclass of **`EntityAttributeAnimatorDriver{Player}`**; maps each `PlayerAttribute` to an `AnimationAttribute` on `AnimationController`. |
+| `EntityAttributeAnimatorDriver` | In **`Madbox.Animation`**: maps each `EntityAttribute` (including `PlayerAttribute`) to an `AnimationAttribute` on `AnimationController`; assign `Player` as the entity reference. |
 
 ## Bool convention
 
@@ -23,4 +23,4 @@ Booleans are stored as float: `> 0` is true, `0` is false. `SetBoolAttribute` wr
 1. Create `PlayerAttribute` assets under `Assets/Data/PlayerAttributes/` (or your content folder).
 2. Assign `IsAlive` and `CanMove` attribute assets on `Player`, and add one list entry per attribute (including those two) with the default float (`1` for bool true).
 3. On each behavior, assign the same `PlayerAttribute` reference used in that list.
-4. Optional: add `PlayerAttributeAnimatorDriver` bindings (attribute → `AnimationAttribute` asset, float or bool mode). Create `AnimationAttribute` assets under `Assets/Data/AnimationAttributes/` for each animator parameter you reference.
+4. Optional: add `EntityAttributeAnimatorDriver` bindings (attribute → `AnimationAttribute` asset, float or bool mode). Create `AnimationAttribute` assets under `Assets/Data/AnimationAttributes/` for each animator parameter you reference.

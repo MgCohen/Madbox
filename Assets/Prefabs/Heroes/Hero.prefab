@@ -437,6 +437,7 @@ GameObject:
   - component: {fileID: 4278100186079492270}
   - component: {fileID: 4278100186079492272}
   - component: {fileID: 4278100186079492273}
+  - component: {fileID: 4346542905899674773}
   m_Layer: 6
   m_Name: Alice
   m_TagString: Untagged
@@ -508,6 +509,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &4346542905899674773
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3137283685161607772}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e6f708192a3b4c5d6e7f8091a2b3c4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  entity: {fileID: 3206923099687242368}
+  animationController: {fileID: 4278100186079492272}
+  bindings:
+  - attribute: {fileID: 11400000, guid: 74db7c80a206d774cac4300ec8e64f50, type: 2}
+    animatorParameter: {fileID: 11400000, guid: 61e1830c61458524fbcfc88734af6acc, type: 2}
+    useBoolParameter: 0
 --- !u!1 &3206923099687242354
 GameObject:
   m_ObjectHideFlags: 0
@@ -557,6 +576,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2d3c4b5a69788796a5b4c3d2e1f0a1b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  attributeModifiers: []
   attributeEntries:
   - attribute: {fileID: 11400000, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 2}
     baseValue: 1
@@ -583,7 +603,6 @@ MonoBehaviour:
     onValueChanged:
       m_PersistentCalls:
         m_Calls: []
-  attributeModifiers: []
   isAliveAttribute: {fileID: 0}
   canMoveAttribute: {fileID: 0}
 --- !u!114 &3206923099687242372

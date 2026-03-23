@@ -5,33 +5,15 @@ using System.Collections.Generic;
 
 namespace Madbox.Players
 {
-    /// <summary>
-    /// Player entity data: <see cref="IsAlive"/> and <see cref="CanMove"/> use dedicated attributes and must have matching entries in the inherited list.
-    /// </summary>
-    public sealed class Player : Entity
+    public sealed class Player : Entity, IPlayerData
     {
-        public event Action<Weapon, Weapon> EquippedWeaponChanged;
-
-        [SerializeField]
-        private PlayerAttribute isAliveAttribute;
-
-        [SerializeField]
-        private PlayerAttribute canMoveAttribute;
+        Transform IPlayerData.Transform => transform;
 
         private readonly List<Weapon> availableWeapons = new List<Weapon>();
+
         private Weapon equippedWeapon;
 
-        public bool IsAlive
-        {
-            get => GetBoolAttribute(isAliveAttribute);
-            set => SetBoolAttribute(isAliveAttribute, value);
-        }
-
-        public bool CanMove
-        {
-            get => GetBoolAttribute(canMoveAttribute);
-            set => SetBoolAttribute(canMoveAttribute, value);
-        }
+        public event Action<Weapon, Weapon> EquippedWeaponChanged;
 
         public void SetAvailableWeapons(IReadOnlyList<GameObject> weaponInstances)
         {
@@ -44,9 +26,7 @@ namespace Madbox.Players
 
             for (int i = 0; i < weaponInstances.Count; i++)
             {
-                Weapon weapon = weaponInstances[i] != null
-                    ? weaponInstances[i].GetComponentInChildren<Weapon>(true)
-                    : null;
+                Weapon weapon = weaponInstances[i] != null ? weaponInstances[i].GetComponentInChildren<Weapon>(true) : null;
                 availableWeapons.Add(weapon);
             }
 

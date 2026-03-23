@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using Madbox.Addressables.Contracts;
 using Madbox.Enemies;
 using Madbox.Levels;
 using UnityEngine;
@@ -14,8 +15,8 @@ namespace Madbox.Battle
     {
         private readonly BattleGameFactory gameFactory;
 
-        public BattleBootstrap()
-            : this(new BattleGameFactory())
+        public BattleBootstrap(IAddressablesGateway addressablesGateway)
+            : this(new BattleGameFactory(addressablesGateway))
         {
         }
 
@@ -34,7 +35,7 @@ namespace Madbox.Battle
         {
             GuardStartBattle(level, enemyService, ruleRegistry);
 
-            AsyncOperationHandle<SceneInstance> sceneHandle = Addressables.LoadSceneAsync(level.SceneAssetReference, loadSceneMode);
+            AsyncOperationHandle<SceneInstance> sceneHandle = UnityEngine.AddressableAssets.Addressables.LoadSceneAsync(level.SceneAssetReference, loadSceneMode);
             await sceneHandle.Task;
             ThrowIfSceneLoadFailed(sceneHandle);
 
