@@ -13,19 +13,18 @@ namespace Scaffold.Navigation
             GuardConstructor(settings, viewHolder, addressables);
             this.settings = settings;
             this.viewHolder = viewHolder;
-            instanceBuffer = new NavigationViewInstanceBuffer(viewHolder);
+            assetHandleBuffer = new NavigationAssetHandleBuffer();
             FetchContextViews();
             pointStrategies = new List<INavigationPointStrategy>
             {
                 new ContextNavigationPointStrategy(contextViews),
-                new BufferNavigationPointStrategy(instanceBuffer),
-                new AddressablesNavigationPointStrategy(addressables, viewHolder, instanceBuffer)
+                new AddressablesNavigationPointStrategy(addressables, viewHolder, assetHandleBuffer)
             };
         }
 
         private readonly Transform viewHolder;
         private readonly NavigationSettings settings;
-        private readonly NavigationViewInstanceBuffer instanceBuffer;
+        private readonly NavigationAssetHandleBuffer assetHandleBuffer;
         private readonly Dictionary<Type, IView> contextViews = new Dictionary<Type, IView>();
         private readonly List<INavigationPointStrategy> pointStrategies;
 

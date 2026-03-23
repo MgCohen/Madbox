@@ -322,7 +322,8 @@ namespace Scaffold.MVVM.Tests
             source.Items.Add(3);
             source.Items.Remove(1);
             Assert.AreEqual(2, handler.AddCalls);
-            Assert.AreEqual(0, handler.RemoveCalls);
+            Assert.AreEqual(2, handler.RemoveCalls);
+            CollectionAssert.IsEmpty(handler.Values);
             Assert.DoesNotThrow(() => bindings.UpdateBind(key));
         }
 

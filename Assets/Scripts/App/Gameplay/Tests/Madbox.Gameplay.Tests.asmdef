@@ -1,0 +1,24 @@
+{
+    "name": "Madbox.Gameplay.Tests",
+    "rootNamespace": "Madbox.App.Gameplay.Tests",
+    "references": [
+        "Madbox.Gameplay",
+        "Scaffold.MVVM.View",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false,
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ]
+}

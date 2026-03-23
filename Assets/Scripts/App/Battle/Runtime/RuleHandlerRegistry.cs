@@ -17,6 +17,7 @@ namespace Madbox.Battle
         private void RegisterBuiltinMappings()
         {
             Register<TimeElapsedCompleteRule, TimeElapsedCompleteRuleHandler>();
+            Register<KillAllEnemiesCompleteRule, KillAllEnemiesCompleteRuleHandler>();
         }
 
         private void Register<TRule, THandler>() where TRule : LevelRuleDefinition where THandler : RuleHandler<TRule>

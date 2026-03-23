@@ -27,10 +27,24 @@ namespace Madbox.Players
         {
             PlayerLoadoutDefinition loadout = playerService.Loadout;
             GameObject playerInstance = null;
+            bool restoreActiveAfterSetup = false;
             try
             {
                 playerInstance = await InstantiatePlayerFromReferenceAsync(loadout.PlayerPrefab, parent, position, rotation, cancellationToken);
-                return await AttachWeaponsAsync(loadout, playerInstance, cancellationToken);
+                restoreActiveAfterSetup = playerInstance.activeSelf;
+                if (restoreActiveAfterSetup)
+                {
+                    playerInstance.SetActive(false);
+                }
+
+                Madbox.Players.Player playerData = await AttachWeaponsAsync(loadout, playerInstance, cancellationToken);
+                playerInstance.transform.SetPositionAndRotation(position, rotation);
+                if (restoreActiveAfterSetup)
+                {
+                    playerInstance.SetActive(true);
+                }
+
+                return playerData;
             }
             catch
             {

@@ -2,6 +2,7 @@ using Madbox.Levels;
 using Scaffold.MVVM;
 using TMPro;
 using UnityEngine;
+using Scaffold.MVVM.Binding;
 using UnityEngine.UI;
 
 namespace Madbox.App.MainMenu
@@ -11,6 +12,7 @@ namespace Madbox.App.MainMenu
         [SerializeField] private TextMeshProUGUI goldLabel;
         [SerializeField] private Button addGoldButton;
         [SerializeField] private LevelButtonCollectionHandlerBehaviour levelButtonCollectionHandler;
+        IBindedCollection<AvailableLevel, MainMenuLevelListItem> bindToken;
 
         protected override void OnBind()
         {
@@ -27,8 +29,17 @@ namespace Madbox.App.MainMenu
             if (levelButtonCollectionHandler != null)
             {
                 levelButtonCollectionHandler.SetLevelSelectHandler(viewModel.PlayLevel);
-                BindCollection(() => viewModel.AvailableLevels, levelButtonCollectionHandler);
+                bindToken = BindCollection(() => viewModel.AvailableLevels, levelButtonCollectionHandler);
             }
+        }
+
+        protected override void OnUnbind()
+        {
+            if (addGoldButton != null)
+            {
+                addGoldButton.onClick.RemoveListener(OnAddGoldClicked);
+            }
+            bindToken.Dispose();
         }
 
         private void BindAddGoldButton()
@@ -39,15 +50,6 @@ namespace Madbox.App.MainMenu
         private void UpdateGoldText(int value)
         {
             goldLabel.text = $"Gold: {value}";
-        }
-
-
-        protected override void OnUnbind()
-        {
-            if (addGoldButton != null)
-            {
-                addGoldButton.onClick.RemoveListener(OnAddGoldClicked);
-            }
         }
 
         public void OnAddGoldClicked()

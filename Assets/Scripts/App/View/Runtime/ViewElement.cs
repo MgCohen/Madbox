@@ -13,9 +13,9 @@ namespace Scaffold.MVVM
         protected void OnViewModelChanged(object sender, PropertyChangedEventArgs e)
         {
             if (e == null)
-{
-    return;
-}
+            {
+                return;
+            }
             var elementTypeName = GetType().Name;
             Debug.Log("View element update : " + elementTypeName + " - " + e.PropertyName);
             var bindSourceName = GetBindSourceName();
@@ -28,9 +28,9 @@ namespace Scaffold.MVVM
         public virtual void Bind(IViewController viewModel)
         {
             if (viewModel == null)
-{
-    return;
-}
+            {
+                return;
+            }
         }
 
         protected virtual void OnBind()
@@ -58,7 +58,10 @@ namespace Scaffold.MVVM
         public sealed override void Bind(IViewController viewController)
         {
             T vm = viewController switch { T typed => typed, null => default, _ => throw new Exception($"Trying to bind view {GetType()} to controller of type {viewController.GetType()}, expected: {typeof(T)}") };
-            if (!EqualityComparer<T>.Default.Equals(viewModel, default)) Unbind();
+            if (!EqualityComparer<T>.Default.Equals(viewModel, default))
+            {
+                Unbind();
+            }
             this.viewModel = vm;
             Debug.Log("Registering view model " + GetType().Name + " - " + typeof(T).Name);
             if (vm is INotifyPropertyChanged npc)
@@ -76,20 +79,20 @@ namespace Scaffold.MVVM
         }
     }
 
-    public abstract class ViewElement<T, J> : ViewElement<J> where T: ViewElement where J : IViewModel
+    public abstract class ViewElement<T, J> : ViewElement<J> where T : ViewElement where J : IViewModel
     {
         protected T parent;
 
         public void Bind(T parent, J viewModel)
         {
             if (parent == null)
-{
-    throw new System.ArgumentNullException(nameof(parent));
-}
+            {
+                throw new System.ArgumentNullException(nameof(parent));
+            }
             if (viewModel == null)
-{
-    return;
-}
+            {
+                return;
+            }
             this.parent = parent;
             Bind(viewModel);
         }

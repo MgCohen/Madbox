@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Threading;
@@ -145,15 +145,15 @@ namespace Scaffold.Navigation.Tests
         }
 
         [Test]
-        public void Open_AddressableView_ReusesBufferedInstance_WithoutAdditionalLoads()
+        public void Open_AddressableView_ReusesLoadedPrefabHandle_ButCreatesNewInstance()
         {
             using AssetNavigationFixture fixture = CreateAssetNavigationFixture();
             GameObject firstInstance = CreateAssetAndCaptureInstance(fixture);
             int firstLoadCount = fixture.Gateway.AssetReferenceLoadCalls;
             BuildReopenAssetViaContext(fixture);
             GameObject secondInstance = CreateCurrentInstance(fixture.Navigation);
-            BuildAssertLoadCountUnchanged(firstLoadCount, fixture);
-            Assert.AreSame(firstInstance, secondInstance);
+            Assert.AreEqual(firstLoadCount, fixture.Gateway.AssetReferenceLoadCalls);
+            Assert.AreNotSame(firstInstance, secondInstance);
         }
 
         [Test]
@@ -374,11 +374,6 @@ namespace Scaffold.Navigation.Tests
         private static GameObject CreateCurrentInstance(NavigationController navigation)
         {
             return navigation.CurrentPoint.View.gameObject;
-        }
-
-        private static void BuildAssertLoadCountUnchanged(int expected, AssetNavigationFixture fixture)
-        {
-            Assert.AreEqual(expected, fixture.Gateway.AssetReferenceLoadCalls);
         }
 
         private static void BuildApplyFieldValue(object target, string fieldName, object value)

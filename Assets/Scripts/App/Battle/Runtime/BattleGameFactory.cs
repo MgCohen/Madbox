@@ -84,7 +84,7 @@ namespace Madbox.Battle
         }
 
         /// <summary>
-        /// Spawns enemies from the level, starts the battle, then spawns the player and wires the arena battle camera when configured.
+        /// Spawns enemies and the player from the level, wires input/cameras, then starts the battle.
         /// </summary>
         public async Task<BattleGame> CreatePrepareStartAsync(
             LevelDefinition level,
@@ -123,7 +123,6 @@ namespace Madbox.Battle
 
             BattleGame game = new BattleGame(level, enemyService, ruleRegistry, sessionWorldRoot);
             await PrepareAndSpawnEnemiesFromLevelAsync(game, enemySpawnOrigin, enemySpacingPerIndex, cancellationToken);
-            game.Start();
 
             Player player = await playerFactory.CreateReadyPlayerAsync(sessionWorldRoot, playerPos, playerRot, cancellationToken);
             IEntityFrameInputProvider<PlayerInputContext> inputProvider =
@@ -136,13 +135,23 @@ namespace Madbox.Battle
                 runner.AssignInputProvider(inputProvider);
             }
 
-            CinemachineVirtualCamera vcam = arena?.BattleVirtualCamera;
-            if (vcam != null)
+            WireEnemyInputProviders(enemyService, player);
+
+            IReadOnlyList<CinemachineVirtualCamera> battleCameras = ResolveBattleCameras(arena, gameViewRoot, sessionWorldRoot);
+            for (int i = 0; i < battleCameras.Count; i++)
             {
-                vcam.Follow = player.transform;
-                vcam.LookAt = player.transform;
+                CinemachineVirtualCamera vcam = battleCameras[i];
+                if (vcam == null)
+                {
+                    continue;
+                }
+
+                    vcam.Follow = player.transform;
+                    vcam.LookAt = player.transform;
+                vcam.PreviousStateIsValid = false;
             }
 
+            game.Start();
             return game;
         }
 
@@ -209,6 +218,83 @@ namespace Madbox.Battle
             }
 
             return enemyPrefab;
+        }
+
+        private static IReadOnlyList<CinemachineVirtualCamera> ResolveBattleCameras(Arena arena, Transform gameViewRoot, Transform sessionWorldRoot)
+        {
+            var result = new List<CinemachineVirtualCamera>(4);
+            var seen = new HashSet<int>();
+
+            static void AddIfUnique(List<CinemachineVirtualCamera> list, HashSet<int> ids, CinemachineVirtualCamera camera)
+            {
+                if (camera == null)
+                {
+                    return;
+                }
+
+                int id = camera.GetInstanceID();
+                if (ids.Add(id))
+                {
+                    list.Add(camera);
+                }
+            }
+
+            if (arena?.BattleVirtualCamera != null)
+            {
+                AddIfUnique(result, seen, arena.BattleVirtualCamera);
+            }
+
+            CinemachineVirtualCamera[] arenaCameras = arena != null ? arena.GetComponentsInChildren<CinemachineVirtualCamera>(true) : null;
+            if (arenaCameras != null)
+            {
+                for (int i = 0; i < arenaCameras.Length; i++)
+                {
+                    AddIfUnique(result, seen, arenaCameras[i]);
+                }
+            }
+
+            CinemachineVirtualCamera[] gameViewCameras = gameViewRoot != null ? gameViewRoot.GetComponentsInChildren<CinemachineVirtualCamera>(true) : null;
+            if (gameViewCameras != null)
+            {
+                for (int i = 0; i < gameViewCameras.Length; i++)
+                {
+                    AddIfUnique(result, seen, gameViewCameras[i]);
+                }
+            }
+
+            CinemachineVirtualCamera[] sessionCameras = sessionWorldRoot != null ? sessionWorldRoot.GetComponentsInChildren<CinemachineVirtualCamera>(true) : null;
+            if (sessionCameras != null)
+            {
+                for (int i = 0; i < sessionCameras.Length; i++)
+                {
+                    AddIfUnique(result, seen, sessionCameras[i]);
+                }
+            }
+
+            return result;
+        }
+
+        private static void WireEnemyInputProviders(EnemyService enemyService, Player player)
+        {
+            if (enemyService == null || player == null)
+            {
+                return;
+            }
+
+            IReadOnlyCollection<Enemy> aliveEnemies = enemyService.GetAllAlive();
+            foreach (Enemy enemy in aliveEnemies)
+            {
+                if (enemy == null)
+                {
+                    continue;
+                }
+
+                EnemyFrameContextProvider provider = enemy.GetComponentInChildren<EnemyFrameContextProvider>(true);
+                if (provider != null)
+                {
+                    provider.SetPlayerRoot(player.gameObject);
+                }
+            }
         }
     }
 }

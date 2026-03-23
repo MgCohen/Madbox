@@ -24,5 +24,7 @@ MonoBehaviour:
       m_SubObjectName: 
       m_SubObjectType: 
       m_EditorAssetChanged: 0
-    count: 1
-  gameRules: []
+    count: 2
+  gameRules:
+  - {fileID: 11400000, guid: a37b559c6c684ff4988a8f99f536d99e, type: 2}
+  - {fileID: 11400000, guid: 75033461c939d214698895046ca7d6d0, type: 2}

@@ -4,20 +4,24 @@
     "references": [
         "Madbox.Entities",
         "Madbox.Animation",
-        "Madbox.Player"
+        "Madbox.Player",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Madbox.Enemies"
     ],
     "includePlatforms": [
         "Editor"
     ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
     "autoReferenced": false,
-    "defineConstraints": [],
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
     "versionDefines": [],
-    "noEngineReferences": false,
-    "optionalUnityReferences": [
-        "TestAssemblies"
-    ]
+    "noEngineReferences": false
 }

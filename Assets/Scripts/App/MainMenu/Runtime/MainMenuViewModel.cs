@@ -16,7 +16,6 @@ namespace Madbox.App.MainMenu
 
         [Inject] private IGoldService goldService;
         [Inject] private ILevelService levelService;
-        [Inject] private IGameFlowService gameFlowService;
 
         protected override void Initialize()
         {
@@ -44,7 +43,12 @@ namespace Madbox.App.MainMenu
 
         public void PlayLevel(AvailableLevel entry)
         {
-            gameFlowService?.PlayLevel(entry);
+            if (entry?.Definition == null || navigation == null)
+            {
+                return;
+            }
+
+            navigation.Open(new GameViewModel(entry.Definition), closeCurrent: false);
         }
     }
 }

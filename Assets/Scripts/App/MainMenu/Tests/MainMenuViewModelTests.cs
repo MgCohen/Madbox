@@ -76,8 +76,8 @@ namespace Madbox.App.MainMenu.Tests
             LevelDefinition def = ScriptableObject.CreateInstance<LevelDefinition>();
             AvailableLevel entry = new AvailableLevel(def, GameModuleDTO.Modules.Level.LevelAvailabilityState.Unlocked);
             FakeLevelMenu menu = new FakeLevelMenu(entry);
-            FakeGameFlowService flow = new FakeGameFlowService();
-            MainMenuViewModel viewModel = CreateBoundViewModel(gold, menu, flow);
+            FakeNavigation navigation = new FakeNavigation();
+            MainMenuViewModel viewModel = CreateBoundViewModel(gold, menu, navigation);
             using ViewFixture fixture = CreateViewFixture(viewModel);
             Transform levelList = fixture.Root.transform.Find("LevelButtonCollectionHandler/LevelList");
             MainMenuLevelListItem item = levelList.GetComponentInChildren<MainMenuLevelListItem>(true);
@@ -95,7 +95,10 @@ namespace Madbox.App.MainMenu.Tests
             handleClicked.Invoke(
                 levelHandler,
                 new object[] { new LevelClickedViewEvent(viewModel.AvailableLevels[0]) });
-            Assert.AreSame(def, flow.LastDefinition);
+            GameViewModel opened = navigation.LastOpenedController as GameViewModel;
+            Assert.IsNotNull(opened);
+            Assert.IsFalse(navigation.LastCloseCurrent);
+            Assert.AreSame(def, ReadSelectedLevel(opened));
             UnityEngine.Object.DestroyImmediate(def);
         }
 
@@ -106,27 +109,30 @@ namespace Madbox.App.MainMenu.Tests
             AvailableLevel entry = new AvailableLevel(ScriptableObject.CreateInstance<LevelDefinition>(), GameModuleDTO.Modules.Level.LevelAvailabilityState.Unlocked);
             FakeLevelMenu menu = new FakeLevelMenu(entry);
             MainMenuViewModel viewModel = new MainMenuViewModel();
-            InjectMainMenuServices(viewModel, gold, menu, new FakeGameFlowService());
+            InjectMainMenuServices(viewModel, gold, menu);
             viewModel.Bind(new FakeNavigation());
             Assert.AreEqual(1, viewModel.AvailableLevels.Count);
             Assert.AreSame(entry, viewModel.AvailableLevels[0]);
         }
 
         [Test]
-        public void PlayLevel_WhenInvoked_DelegatesToGameFlowService()
+        public void PlayLevel_WhenInvoked_OpensGameplayViewModel()
         {
             FakeGoldService gold = new FakeGoldService(0);
             FakeLevelMenu menu = new FakeLevelMenu();
-            FakeGameFlowService flow = new FakeGameFlowService();
+            FakeNavigation navigation = new FakeNavigation();
             MainMenuViewModel viewModel = new MainMenuViewModel();
-            InjectMainMenuServices(viewModel, gold, menu, flow);
-            viewModel.Bind(new FakeNavigation());
+            InjectMainMenuServices(viewModel, gold, menu);
+            viewModel.Bind(navigation);
             LevelDefinition def = ScriptableObject.CreateInstance<LevelDefinition>();
             AvailableLevel entry = new AvailableLevel(def, GameModuleDTO.Modules.Level.LevelAvailabilityState.Unlocked);
             try
             {
                 viewModel.PlayLevel(entry);
-                Assert.AreSame(def, flow.LastDefinition);
+                GameViewModel opened = navigation.LastOpenedController as GameViewModel;
+                Assert.IsNotNull(opened);
+                Assert.IsFalse(navigation.LastCloseCurrent);
+                Assert.AreSame(def, ReadSelectedLevel(opened));
             }
             finally
             {
@@ -134,23 +140,28 @@ namespace Madbox.App.MainMenu.Tests
             }
         }
 
-        private static MainMenuViewModel CreateBoundViewModel(FakeGoldService service, FakeLevelMenu levelMenu = null, FakeGameFlowService gameFlow = null)
+        private static MainMenuViewModel CreateBoundViewModel(FakeGoldService service, FakeLevelMenu levelMenu = null, FakeNavigation navigation = null)
         {
             MainMenuViewModel viewModel = new MainMenuViewModel();
-            InjectMainMenuServices(viewModel, service, levelMenu ?? new FakeLevelMenu(), gameFlow ?? new FakeGameFlowService());
-            viewModel.Bind(new FakeNavigation());
+            InjectMainMenuServices(viewModel, service, levelMenu ?? new FakeLevelMenu());
+            viewModel.Bind(navigation ?? new FakeNavigation());
             return viewModel;
         }
 
-        private static void InjectMainMenuServices(MainMenuViewModel viewModel, IGoldService goldService, ILevelService levelService, IGameFlowService gameFlowService)
+        private static void InjectMainMenuServices(MainMenuViewModel viewModel, IGoldService goldService, ILevelService levelService)
         {
             Type type = typeof(MainMenuViewModel);
             FieldInfo goldField = type.GetField("goldService", BindingFlags.Instance | BindingFlags.NonPublic);
             FieldInfo levelField = type.GetField("levelService", BindingFlags.Instance | BindingFlags.NonPublic);
-            FieldInfo flowField = type.GetField("gameFlowService", BindingFlags.Instance | BindingFlags.NonPublic);
             goldField.SetValue(viewModel, goldService);
             levelField.SetValue(viewModel, levelService);
-            flowField.SetValue(viewModel, gameFlowService);
+        }
+
+        private static LevelDefinition ReadSelectedLevel(GameViewModel viewModel)
+        {
+            FieldInfo field = typeof(GameViewModel).GetField("selectedLevel", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(field);
+            return field.GetValue(viewModel) as LevelDefinition;
         }
 
         private static ViewFixture CreateViewFixture(MainMenuViewModel viewModel)
@@ -314,16 +325,6 @@ namespace Madbox.App.MainMenu.Tests
             }
         }
 
-        private sealed class FakeGameFlowService : IGameFlowService
-        {
-            public LevelDefinition LastDefinition { get; private set; }
-
-            public void PlayLevel(AvailableLevel entry)
-            {
-                LastDefinition = entry?.Definition;
-            }
-        }
-
         private sealed class FakeGoldService : IGoldService
         {
             public FakeGoldService(int initialGold)
@@ -347,10 +348,14 @@ namespace Madbox.App.MainMenu.Tests
         private sealed class FakeNavigation : INavigation
         {
             public IViewController CurrentController => null;
+            public IViewController LastOpenedController { get; private set; }
+            public bool LastCloseCurrent { get; private set; }
 
             public void Open<TViewController>(TViewController controller, bool closeCurrent = false, NavigationOptions options = null)
                 where TViewController : IViewController
             {
+                LastOpenedController = controller;
+                LastCloseCurrent = closeCurrent;
             }
 
             public void Close<TViewController>(TViewController controller) where TViewController : IViewController

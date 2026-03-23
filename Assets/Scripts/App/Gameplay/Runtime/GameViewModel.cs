@@ -2,6 +2,7 @@ using System.Collections;
 using System.Threading;
 using System.Threading.Tasks;
 using Madbox.Levels;
+using Madbox.Levels.Rules;
 using Madbox.Scope.Contracts;
 using Scaffold.MVVM;
 using UnityEngine;
@@ -20,12 +21,22 @@ namespace Madbox.App.Gameplay
 
         [Inject]
         private GameSessionCoordinator sessionCoordinator;
-        [Inject]
-        private IMainMenuLauncher mainMenuLauncher;
+
+        public event System.Action<GameEndReason> SessionCompleted;
 
         public void BeginSessionLoad(MonoBehaviour coroutineHost)
         {
+            if (sessionCoordinator != null)
+            {
+                sessionCoordinator.SessionCompleted -= HandleSessionCompleted;
+                sessionCoordinator.SessionCompleted += HandleSessionCompleted;
+            }
             coroutineHost.StartCoroutine(LoadSessionRoutine(coroutineHost, coroutineHost != null ? coroutineHost.transform : null));
+        }
+
+        public void Tick(float deltaTime)
+        {
+            sessionCoordinator?.Tick(deltaTime);
         }
 
         private IEnumerator LoadSessionRoutine(MonoBehaviour host, Transform gameViewRoot)
@@ -45,6 +56,11 @@ namespace Madbox.App.Gameplay
                 return;
             }
 
+            if (sessionCoordinator != null)
+            {
+                sessionCoordinator.SessionCompleted -= HandleSessionCompleted;
+            }
+
             coroutineHost.StartCoroutine(ExitRoutine());
         }
 
@@ -56,7 +72,12 @@ namespace Madbox.App.Gameplay
                 yield return new WaitUntil(() => teardown.IsCompleted);
             }
 
-            mainMenuLauncher?.OpenMainMenu(navigation);
+            navigation.Return();
+        }
+
+        private void HandleSessionCompleted(GameEndReason reason)
+        {
+            SessionCompleted?.Invoke(reason);
         }
 
     }

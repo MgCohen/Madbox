@@ -8,21 +8,33 @@ namespace Scaffold.Navigation
 {
     internal sealed class AddressablesNavigationPointStrategy : INavigationPointStrategy
     {
-        public AddressablesNavigationPointStrategy(IAddressablesGateway addressables, Transform viewHolder, NavigationViewInstanceBuffer instanceBuffer)
+        public AddressablesNavigationPointStrategy(IAddressablesGateway addressables, Transform viewHolder, NavigationAssetHandleBuffer assetHandleBuffer)
         {
             this.addressables = addressables;
             this.viewHolder = viewHolder;
-            this.instanceBuffer = instanceBuffer;
+            this.assetHandleBuffer = assetHandleBuffer;
         }
 
         private readonly IAddressablesGateway addressables;
         private readonly Transform viewHolder;
-        private readonly NavigationViewInstanceBuffer instanceBuffer;
+        private readonly NavigationAssetHandleBuffer assetHandleBuffer;
 
         public bool TryCreate(ViewConfig config, IViewController controller, NavigationOptions options, out NavigationPoint point)
         {
-            IAssetHandle<GameObject>[] handleSlot = { addressables.Load<GameObject>(config.Asset) };
-            point = new NavigationPoint(controller, config, false, options, disposed => { if (handleSlot[0] != null) handleSlot[0].Release(); handleSlot[0] = null; if (disposed == null || disposed.IsSceneView || disposed.View == null) return; instanceBuffer.Return(disposed.Config, disposed.View); });
+            IAssetHandle<GameObject> handle = TryGetBufferedHandle(config);
+            handle ??= addressables.Load<GameObject>(config.Asset);
+            IAssetHandle<GameObject>[] handleSlot = { handle };
+            point = new NavigationPoint(
+                controller,
+                config,
+                false,
+                options,
+                disposed =>
+                {
+                    ReleaseOrBufferHandle(config, handleSlot);
+                    if (disposed == null || disposed.IsSceneView || disposed.View == null) return;
+                    UnityEngine.Object.Destroy(disposed.View.gameObject);
+                });
             _ = MaterializePointAsync(point, () => handleSlot[0], () => handleSlot[0] = null);
             return true;
         }
@@ -36,12 +48,15 @@ namespace Scaffold.Navigation
             catch (Exception exception)
             {
                 point?.FailReady(exception);
+                IAssetHandle<GameObject> handle = getHandle();
+                if (handle != null) handle.Release();
+                clearHandle();
             }
+        }
 
-            IAssetHandle<GameObject> handle = getHandle();
-            if (handle == null) return;
-            handle.Release();
-            clearHandle();
+        private IAssetHandle<GameObject> TryGetBufferedHandle(ViewConfig config)
+        {
+            return assetHandleBuffer.TryTake(config, out IAssetHandle<GameObject> cached) ? cached : null;
         }
 
         private async Task CompletePointAsync(NavigationPoint point, Func<IAssetHandle<GameObject>> getHandle)
@@ -66,6 +81,15 @@ namespace Scaffold.Navigation
 
             instance.SetActive(false);
             point.CompleteReady(view);
+        }
+
+        private void ReleaseOrBufferHandle(ViewConfig config, IAssetHandle<GameObject>[] handleSlot)
+        {
+            IAssetHandle<GameObject> handle = handleSlot[0];
+            if (handle == null) return;
+            handleSlot[0] = null;
+            if (assetHandleBuffer.Return(config, handle)) return;
+            handle.Release();
         }
     }
 }

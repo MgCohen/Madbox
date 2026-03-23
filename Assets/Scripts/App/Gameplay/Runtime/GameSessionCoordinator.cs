@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Madbox.Battle;
+using Madbox.Levels.Rules;
 using Madbox.SceneFlow;
 using UnityEngine;
 
@@ -23,6 +24,14 @@ namespace Madbox.App.Gameplay
 
         private bool sceneLoadActive;
 
+        private BattleGame activeGame;
+
+        public GameEndReason LastEndReason { get; private set; } = GameEndReason.None;
+
+        public bool IsSessionCompleted => LastEndReason != GameEndReason.None;
+
+        public event Action<GameEndReason> SessionCompleted;
+
         public async Task RunSessionAsync(
             Madbox.Levels.LevelDefinition level,
             Transform gameViewRoot = null,
@@ -39,10 +48,15 @@ namespace Madbox.App.Gameplay
 
             activeSceneLoad = loadResult;
             sceneLoadActive = true;
+            LastEndReason = GameEndReason.None;
 
             try
             {
-                await battleGameFactory.CreatePrepareStartAfterAdditiveSceneLoadAsync(loadResult, level, gameViewRoot, cancellationToken);
+                activeGame = await battleGameFactory.CreatePrepareStartAfterAdditiveSceneLoadAsync(loadResult, level, gameViewRoot, cancellationToken);
+                if (activeGame != null)
+                {
+                    activeGame.OnCompleted += HandleGameCompleted;
+                }
             }
             catch
             {
@@ -51,8 +65,20 @@ namespace Madbox.App.Gameplay
             }
         }
 
+        public void Tick(float deltaTime)
+        {
+            activeGame?.Tick(deltaTime);
+        }
+
         public async Task TeardownSessionAsync(CancellationToken cancellationToken = default)
         {
+            if (activeGame != null)
+            {
+                activeGame.OnCompleted -= HandleGameCompleted;
+                activeGame = null;
+            }
+
+            LastEndReason = GameEndReason.None;
             if (!sceneLoadActive)
             {
                 return;
@@ -60,6 +86,12 @@ namespace Madbox.App.Gameplay
 
             await sceneFlowService.UnloadAsync(activeSceneLoad, cancellationToken);
             sceneLoadActive = false;
+        }
+
+        private void HandleGameCompleted(GameEndReason reason)
+        {
+            LastEndReason = reason;
+            SessionCompleted?.Invoke(reason);
         }
     }
 }

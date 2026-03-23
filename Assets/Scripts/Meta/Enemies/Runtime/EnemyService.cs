@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Madbox.Entities;
 using UnityEngine;
 
 namespace Madbox.Enemies
@@ -19,7 +20,14 @@ namespace Madbox.Enemies
             this.factory = factory;
         }
 
-        public int AliveEnemies => alive.Count;
+        public int AliveEnemies
+        {
+            get
+            {
+                PruneDeadEnemies();
+                return alive.Count;
+            }
+        }
 
         private readonly EnemyFactory factory;
 
@@ -59,7 +67,57 @@ namespace Madbox.Enemies
 
         public IReadOnlyCollection<Enemy> GetAllAlive()
         {
+            PruneDeadEnemies();
             return alive;
+        }
+
+        private void PruneDeadEnemies()
+        {
+            if (alive.Count == 0)
+            {
+                return;
+            }
+
+            List<Enemy> deadEnemies = null;
+            foreach (Enemy enemy in alive)
+            {
+                if (!IsAliveEnemy(enemy))
+                {
+                    deadEnemies ??= new List<Enemy>();
+                    deadEnemies.Add(enemy);
+                }
+            }
+
+            if (deadEnemies == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < deadEnemies.Count; i++)
+            {
+                Enemy dead = deadEnemies[i];
+                alive.Remove(dead);
+                if (dead != null)
+                {
+                    UnityEngine.Object.Destroy(dead.gameObject);
+                }
+            }
+        }
+
+        private static bool IsAliveEnemy(Enemy enemy)
+        {
+            if (enemy == null)
+            {
+                return false;
+            }
+
+            Damageable damageable = enemy.GetComponentInChildren<Damageable>(true);
+            if (damageable == null)
+            {
+                return true;
+            }
+
+            return damageable.IsAlive;
         }
     }
 }

@@ -1,5 +1,6 @@
 using System.Reflection;
 using Madbox.App.Animation;
+using Madbox.Enemies;
 using Madbox.Entities;
 using Madbox.Players;
 using NUnit.Framework;
@@ -10,7 +11,40 @@ namespace Madbox.Players.Tests
 {
     public sealed class PlayerAttackViewBehaviorAnimationHitTests
     {
-       
+        [Test]
+        public void TryAcceptControl_WhenEnemyHasOnlyTriggerCollider_FindsEnemyTarget()
+        {
+            GameObject playerRoot = new GameObject("PlayerRoot");
+            Player player = playerRoot.AddComponent<Player>();
+            PlayerAttackViewBehavior behavior = playerRoot.AddComponent<PlayerAttackViewBehavior>();
+
+            EntityAttribute attackRangeAttribute = ScriptableObject.CreateInstance<EntityAttribute>();
+            SetEntityAttributeBase(player, attackRangeAttribute, 3f);
+
+            SerializedObject behaviorSo = new SerializedObject(behavior);
+            behaviorSo.FindProperty("attackRangeAttribute").objectReferenceValue = attackRangeAttribute;
+            behaviorSo.FindProperty("isAliveAttribute").objectReferenceValue = null;
+            behaviorSo.FindProperty("rayOriginHeight").floatValue = 0.5f;
+            behaviorSo.FindProperty("enemyLayers").intValue = ~0;
+            behaviorSo.ApplyModifiedPropertiesWithoutUndo();
+
+            GameObject enemyRoot = new GameObject("EnemyRoot");
+            enemyRoot.transform.position = new Vector3(1f, 0f, 0f);
+            enemyRoot.AddComponent<Enemy>();
+            GameObject triggerChild = new GameObject("EnemyTrigger");
+            triggerChild.transform.SetParent(enemyRoot.transform, false);
+            SphereCollider trigger = triggerChild.AddComponent<SphereCollider>();
+            trigger.isTrigger = true;
+            trigger.radius = 0.5f;
+
+            bool accepted = behavior.TryAcceptControl(player, default);
+
+            Assert.IsTrue(accepted, "Enemy trigger colliders should be detected as valid attack targets.");
+
+            Object.DestroyImmediate(playerRoot);
+            Object.DestroyImmediate(enemyRoot);
+        }
+
         private static void AssignPlayerAttackBehaviorFields(
             PlayerAttackViewBehavior behavior,
             AnimationEventRouter router,

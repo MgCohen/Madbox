@@ -30,6 +30,7 @@ namespace Scaffold.MVVM.Binding
         }
 
         private Dictionary<TSource, List<TTarget>> lookup = new Dictionary<TSource, List<TTarget>>();
+        private readonly List<TTarget> trackedTargets = new List<TTarget>();
         private ICollectionHandler<TSource, TTarget> handler;
         private Action detach;
         private ICollection<TSource> source;
@@ -72,6 +73,7 @@ namespace Scaffold.MVVM.Binding
                 }
                 TTarget target = handler.Add(item);
                 list.Add(target);
+                trackedTargets.Add(target);
             }
         }
 
@@ -99,6 +101,7 @@ namespace Scaffold.MVVM.Binding
                 List<TTarget> list = GetOrCreateTargets(sourceItem);
                 TTarget target = handler.Add(sourceItem);
                 list.Add(target);
+                trackedTargets.Add(target);
                 return;
             }
 
@@ -106,6 +109,7 @@ namespace Scaffold.MVVM.Binding
             int lastIndex = existing.Count - 1;
             TTarget removed = existing[lastIndex];
             existing.RemoveAt(lastIndex);
+            trackedTargets.Remove(removed);
             handler.Remove(removed);
         }
 
@@ -138,19 +142,18 @@ namespace Scaffold.MVVM.Binding
 
         private void ClearTrackedTargets()
         {
-            if (lookup.Count == 0)
+            if (trackedTargets.Count == 0)
             {
+                lookup.Clear();
                 return;
             }
 
-            foreach (List<TTarget> targets in lookup.Values)
+            for (int i = trackedTargets.Count - 1; i >= 0; i--)
             {
-                for (int i = targets.Count - 1; i >= 0; i--)
-                {
-                    handler.Remove(targets[i]);
-                }
+                handler.Remove(trackedTargets[i]);
             }
 
+            trackedTargets.Clear();
             lookup.Clear();
         }
 

@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-- Purpose: In-game navigation screen (`GameView` / `GameViewModel`) that loads the selected level additively, starts `BattleGame`, and spawns the player.
+- Purpose: In-game navigation screen (`GameView` / `GameViewModel`) that loads the selected level additively, starts `BattleGame`, spawns the player, and shows a simple internal win/lose popup when the session completes.
 - Location: `Assets/Scripts/App/Gameplay/Runtime/` (`Madbox.Gameplay`), composition in `Madbox.Bootstrap.Runtime` (`BattleGameplayInstaller`, `PlayerSpawnBridge`, `BootstrapMainMenuLauncher`).
 - Depends on: `Scaffold.MVVM.*`, `Scaffold.Navigation`, `Madbox.Battle`, `Madbox.SceneFlow`, `Madbox.GameView` (Arena), `Madbox.Levels`, VContainer.
 - Used by: `MainMenuViewModel` via `IGameFlowService`; `LevelButtonCollectionHandlerBehaviour` forwards clicks to `MainMenuViewModel.PlayLevel`.
@@ -11,6 +11,7 @@
 
 - `IGameFlowService` opens `GameViewModel` with the selected `LevelDefinition` (`closeCurrent: true`).
 - `GameSessionCoordinator` uses `ISceneFlowService` for additive loads and unload on teardown; `BattleGameFactory.CreatePrepareStartAfterAdditiveSceneLoadAsync` resolves `Arena`, creates the session world root, runs `CreatePrepareStartAsync`, and spawns the player through `PlayerFactory`.
+- `GameView` ticks the active session and toggles an internal popup (`endStatePopupRoot`) with `You Win` / `You Lose` when `SessionCompleted` is raised.
 - `IMainMenuLauncher` returns to the main menu without a Gameplay→MainMenu assembly cycle.
 
 ## Setup / Integration

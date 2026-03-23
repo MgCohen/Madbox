@@ -219,16 +219,22 @@ namespace Madbox.Players
         {
             enemy = null;
             Vector3 origin = RayOrigin;
-            Collider[] hits = Physics.OverlapSphere(origin, range, enemyLayers, QueryTriggerInteraction.Ignore);
+            Collider[] hits = Physics.OverlapSphere(origin, range, enemyLayers, QueryTriggerInteraction.Collide);
             for (int i = 0; i < hits.Length; i++)
             {
                 Collider c = hits[i];
-                if (c == null || c.GetComponent<Enemy>() == null)
+                if (c == null)
                 {
                     continue;
                 }
 
-                enemy = c.transform;
+                Enemy enemyData = c.GetComponentInParent<Enemy>();
+                if (enemyData == null)
+                {
+                    continue;
+                }
+
+                enemy = enemyData.transform;
                 return true;
             }
 
