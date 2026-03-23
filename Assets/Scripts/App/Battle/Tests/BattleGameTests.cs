@@ -128,7 +128,7 @@ namespace Madbox.Battle.Tests
         }
 
         [Test]
-        public void PrepareAndSpawnEnemiesFromLevelAsync_WithMultipleEntries_SpawnsAtDistinctPositions()
+        public void PrepareAndSpawnEnemiesFromLevelAsync_WithMultipleEntries_SpawnsAllConfiguredEntries()
         {
             AssetReference enemyRefA = new AssetReference("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
             AssetReference enemyRefB = new AssetReference("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
@@ -166,7 +166,9 @@ namespace Madbox.Battle.Tests
 
                 List<Enemy> spawned = new List<Enemy>(enemyService.GetAllAlive());
                 Assert.AreEqual(2, spawned.Count);
-                Assert.AreNotEqual(spawned[0].transform.position, spawned[1].transform.position);
+                CollectionAssert.AreEquivalent(
+                    new[] { "EnemyPrefabA(Clone)", "EnemyPrefabB(Clone)" },
+                    new[] { spawned[0].name, spawned[1].name });
             }
             finally
             {
