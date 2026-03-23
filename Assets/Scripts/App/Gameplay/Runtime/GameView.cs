@@ -1,3 +1,4 @@
+using System;
 using Scaffold.MVVM;
 using TMPro;
 using Madbox.Levels.Rules;
@@ -12,6 +13,7 @@ namespace Madbox.App.Gameplay
         [SerializeField] private GameObject endStatePopupRoot;
         [SerializeField] private TMP_Text endStateLabel;
         [SerializeField] private Button endStateCloseButton;
+        [SerializeField] private Button[] weaponSlotButtons;
 
         protected override void OnBind()
         {
@@ -24,6 +26,8 @@ namespace Madbox.App.Gameplay
             {
                 endStateCloseButton.onClick.AddListener(OnBackClicked);
             }
+
+            BindWeaponSlotButtons();
 
             if (endStatePopupRoot != null)
             {
@@ -49,6 +53,8 @@ namespace Madbox.App.Gameplay
             {
                 endStateCloseButton.onClick.RemoveListener(OnBackClicked);
             }
+
+            UnbindWeaponSlotButtons();
 
             if (viewModel != null)
             {
@@ -79,6 +85,46 @@ namespace Madbox.App.Gameplay
             }
 
             endStateLabel.text = reason == GameEndReason.Win ? "You Win" : "You Lose";
+        }
+
+        private void BindWeaponSlotButtons()
+        {
+            if (weaponSlotButtons == null || viewModel == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < weaponSlotButtons.Length; i++)
+            {
+                Button button = weaponSlotButtons[i];
+                if (button == null)
+                {
+                    continue;
+                }
+
+                int slotIndex = i;
+                Action onWeaponSlotClicked = () => viewModel.TryEquipWeaponSlot(slotIndex);
+                button.onClick.AddListener(onWeaponSlotClicked.Invoke);
+            }
+        }
+
+        private void UnbindWeaponSlotButtons()
+        {
+            if (weaponSlotButtons == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < weaponSlotButtons.Length; i++)
+            {
+                Button button = weaponSlotButtons[i];
+                if (button == null)
+                {
+                    continue;
+                }
+
+                button.onClick.RemoveAllListeners();
+            }
         }
     }
 }
