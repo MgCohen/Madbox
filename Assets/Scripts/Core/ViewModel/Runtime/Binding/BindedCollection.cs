@@ -44,6 +44,7 @@ namespace Scaffold.MVVM.Binding
                 oldObservable.CollectionChanged -= HandleCollectionChanges;
             }
 
+            ClearTrackedTargets();
             AttachAndSeed(value);
             source = value;
         }
@@ -129,9 +130,28 @@ namespace Scaffold.MVVM.Binding
                 observable.CollectionChanged -= HandleCollectionChanges;
             }
 
+            ClearTrackedTargets();
             source = null;
             detach?.Invoke();
             detach = null;
+        }
+
+        private void ClearTrackedTargets()
+        {
+            if (lookup.Count == 0)
+            {
+                return;
+            }
+
+            foreach (List<TTarget> targets in lookup.Values)
+            {
+                for (int i = targets.Count - 1; i >= 0; i--)
+                {
+                    handler.Remove(targets[i]);
+                }
+            }
+
+            lookup.Clear();
         }
 
         public void Update()

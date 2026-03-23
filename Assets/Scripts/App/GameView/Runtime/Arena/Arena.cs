@@ -16,7 +16,7 @@ namespace Madbox.App.GameView.Arenas
         [SerializeField] private Transform playerSpawnPoint;
         [SerializeField] private CinemachineVirtualCamera battleVirtualCamera;
 
-        /// <summary>Optional; when set, session spawn assigns <see cref="CinemachineVirtualCamera.Follow"/> to the spawned player.</summary>
+        /// <summary>Optional; when set, session spawn assigns <see cref="CinemachineVirtualCamera.Follow"/> and <see cref="CinemachineVirtualCamera.LookAt"/> to the spawned player.</summary>
         public CinemachineVirtualCamera BattleVirtualCamera => battleVirtualCamera;
 
         /// <summary>World-space position used for enemy line spawns when no <see cref="enemySpawnPoint"/> is set.</summary>

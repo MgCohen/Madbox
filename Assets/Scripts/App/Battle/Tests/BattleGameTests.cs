@@ -5,11 +5,14 @@ using System.Threading;
 using System.Threading.Tasks;
 using Madbox.Addressables.Contracts;
 using Madbox.Battle;
+using Madbox.Entities;
 using Madbox.Enemies;
 using Madbox.Levels;
 using Madbox.Levels.Rules;
+using Madbox.Players;
 using Madbox.SceneFlow;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
@@ -151,6 +154,7 @@ namespace Madbox.Battle.Tests
                             ruleRegistry,
                             null,
                             root.transform,
+                            null,
                             2f,
                             CancellationToken.None
                         });
@@ -186,14 +190,14 @@ namespace Madbox.Battle.Tests
                 }
 
                 ParameterInfo[] parameters = method.GetParameters();
-                if (parameters.Length == 7)
+                if (parameters.Length == 8)
                 {
                     return method;
                 }
             }
 
             throw new InvalidOperationException(
-                "Expected BattleGameFactory.CreatePrepareStartAsync(LevelDefinition, EnemyService, RuleHandlerRegistry, Arena, Transform, float, CancellationToken).");
+                "Expected BattleGameFactory.CreatePrepareStartAsync(LevelDefinition, EnemyService, RuleHandlerRegistry, Arena, Transform, Transform, float, CancellationToken).");
         }
 
         private sealed class NullAddressablesGateway : IAddressablesGateway
@@ -233,5 +237,95 @@ namespace Madbox.Battle.Tests
                 throw new System.NotSupportedException();
             }
         }
+
+        private sealed class FakeAddressablesGateway : IAddressablesGateway
+        {
+            private readonly Dictionary<string, GameObject> prefabs = new Dictionary<string, GameObject>();
+
+            public Task InitializeAsync(CancellationToken cancellationToken = default)
+            {
+                return Task.CompletedTask;
+            }
+
+            public Task<IAssetGroupHandle<T>> LoadAsync<T>(AssetLabelReference label, CancellationToken cancellationToken = default) where T : UnityEngine.Object
+            {
+                throw new NotSupportedException();
+            }
+
+            public Task<IAssetHandle<T>> LoadAsync<T>(AssetReference reference, CancellationToken cancellationToken = default) where T : UnityEngine.Object
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (typeof(T) != typeof(GameObject))
+                {
+                    throw new NotSupportedException();
+                }
+
+                string key = reference.RuntimeKey.ToString();
+                if (!prefabs.TryGetValue(key, out GameObject prefab))
+                {
+                    throw new InvalidOperationException("Missing fake prefab for key '" + key + "'.");
+                }
+
+                IAssetHandle<T> handle = (IAssetHandle<T>)(object)new ImmediateHandle<GameObject>(prefab);
+                return Task.FromResult(handle);
+            }
+
+            public Task<IAssetHandle<T>> LoadAsync<T>(AssetReferenceT<T> reference, CancellationToken cancellationToken = default) where T : UnityEngine.Object
+            {
+                return LoadAsync<T>((AssetReference)reference, cancellationToken);
+            }
+
+            public IAssetGroupHandle<T> Load<T>(AssetLabelReference label, CancellationToken cancellationToken = default) where T : UnityEngine.Object
+            {
+                throw new NotSupportedException();
+            }
+
+            public IAssetHandle<T> Load<T>(AssetReference reference, CancellationToken cancellationToken = default) where T : UnityEngine.Object
+            {
+                throw new NotSupportedException();
+            }
+
+            public IAssetHandle<T> Load<T>(AssetReferenceT<T> reference, CancellationToken cancellationToken = default) where T : UnityEngine.Object
+            {
+                throw new NotSupportedException();
+            }
+
+            public void Register(AssetReference reference, GameObject prefab)
+            {
+                string key = reference.RuntimeKey.ToString();
+                prefabs[key] = prefab;
+            }
+        }
+
+        private sealed class ImmediateHandle<T> : IAssetHandle<T> where T : UnityEngine.Object
+        {
+            public ImmediateHandle(T assetValue)
+            {
+                asset = assetValue;
+            }
+
+            private readonly T asset;
+            private bool released;
+
+            public Type AssetType => typeof(T);
+
+            public UnityEngine.Object UntypedAsset => asset;
+
+            public bool IsReleased => released;
+
+            public AssetHandleState State => released ? AssetHandleState.Released : AssetHandleState.Ready;
+
+            public bool IsReady => true;
+
+            public Task WhenReady => Task.CompletedTask;
+
+            public T Asset => asset;
+
+            public void Release()
+            {
+                released = true;
+            }
+        }
+
     }
 }

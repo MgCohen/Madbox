@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Madbox.Addressables.Contracts;
+using Madbox.Entities;
 using Madbox.App.GameView.Arenas;
+using Madbox.App.GameView.Input;
 using Madbox.Enemies;
 using Madbox.Levels;
 using Madbox.Players;
@@ -24,12 +26,7 @@ namespace Madbox.Battle
             EnemyService enemyService = null,
             RuleHandlerRegistry ruleRegistry = null)
         {
-            if (addressablesGateway == null)
-            {
-                throw new ArgumentNullException(nameof(addressablesGateway));
-            }
-
-            this.addressablesGateway = addressablesGateway;
+            this.addressablesGateway = addressablesGateway ?? throw new ArgumentNullException(nameof(addressablesGateway));
             this.playerFactory = playerFactory;
             this.enemyService = enemyService;
             this.ruleRegistry = ruleRegistry;
@@ -43,39 +40,47 @@ namespace Madbox.Battle
 
         private readonly RuleHandlerRegistry ruleRegistry;
 
-        public BattleGame CreateGame(LevelDefinition level, EnemyService enemyService, RuleHandlerRegistry ruleHandlers)
-        {
-            if (level == null)
-            {
-                throw new ArgumentNullException(nameof(level));
-            }
-
-            return new BattleGame(level, enemyService, ruleHandlers);
-        }
+        public BattleGame CreateGame(LevelDefinition level, EnemyService enemyService, RuleHandlerRegistry ruleHandlers) =>
+            new BattleGame(level ?? throw new ArgumentNullException(nameof(level)), enemyService, ruleHandlers);
 
         /// <summary>
         /// After an additive level scene load, creates session world root, resolves arena spawn data, then runs
         /// <see cref="CreatePrepareStartAsync"/>.
         /// </summary>
-        public async Task<BattleGame> CreatePrepareStartAfterAdditiveSceneLoadAsync(SceneFlowLoadResult loadResult, LevelDefinition level, CancellationToken cancellationToken = default)
+        public async Task<BattleGame> CreatePrepareStartAfterAdditiveSceneLoadAsync(
+            SceneFlowLoadResult loadResult,
+            LevelDefinition level,
+            Transform gameViewRoot = null,
+            CancellationToken cancellationToken = default)
         {
-            GuardSessionCollaborators();
+            if (enemyService == null || ruleRegistry == null)
+            {
+                throw new InvalidOperationException($"{nameof(BattleGameFactory)} requires {nameof(enemyService)} and {nameof(ruleRegistry)} for additive session setup.");
+            }
+
             if (level == null)
             {
                 throw new ArgumentNullException(nameof(level));
             }
 
-            Scene levelScene = ResolveLoadedSceneOrThrow(loadResult.SceneName);
-            Arena.TryFindInScene(levelScene, out Arena arena);
-            GameObject worldRoot = CreateSessionWorldRootInScene(levelScene);
-            return await CreatePrepareStartAsync(level, enemyService, ruleRegistry, arena, worldRoot.transform, DefaultEnemySpacingPerIndex, cancellationToken);
-        }
+            Scene levelScene = SceneManager.GetSceneByName(loadResult.SceneName);
+            if (!levelScene.IsValid() || !levelScene.isLoaded)
+            {
+                throw new InvalidOperationException($"Loaded scene '{loadResult.SceneName}' is not available on SceneManager.");
+            }
 
-        private static GameObject CreateSessionWorldRootInScene(Scene levelScene)
-        {
+            Arena.TryFindInScene(levelScene, out Arena arena);
             GameObject worldRoot = new GameObject("SessionWorld");
             SceneManager.MoveGameObjectToScene(worldRoot, levelScene);
-            return worldRoot;
+            return await CreatePrepareStartAsync(
+                level,
+                enemyService,
+                ruleRegistry,
+                arena,
+                worldRoot.transform,
+                gameViewRoot,
+                DefaultEnemySpacingPerIndex,
+                cancellationToken);
         }
 
         /// <summary>
@@ -87,6 +92,7 @@ namespace Madbox.Battle
             RuleHandlerRegistry ruleRegistry,
             Arena arena,
             Transform sessionWorldRoot,
+            Transform gameViewRoot,
             float enemySpacingPerIndex,
             CancellationToken cancellationToken = default)
         {
@@ -120,48 +126,24 @@ namespace Madbox.Battle
             game.Start();
 
             Player player = await playerFactory.CreateReadyPlayerAsync(sessionWorldRoot, playerPos, playerRot, cancellationToken);
-            TryWireBattleCamera(arena, player.transform);
+            IEntityFrameInputProvider<PlayerInputContext> inputProvider =
+                gameViewRoot?.GetComponentInChildren<PlayerInputProvider>(true)
+                ?? arena?.GetComponentInChildren<PlayerInputProvider>(true)
+                ?? sessionWorldRoot.GetComponentInChildren<PlayerInputProvider>(true);
+            PlayerBehaviorRunner runner = player.GetComponentInChildren<PlayerBehaviorRunner>(true);
+            if (runner != null && inputProvider != null)
+            {
+                runner.AssignInputProvider(inputProvider);
+            }
+
+            CinemachineVirtualCamera vcam = arena?.BattleVirtualCamera;
+            if (vcam != null)
+            {
+                vcam.Follow = player.transform;
+                vcam.LookAt = player.transform;
+            }
+
             return game;
-        }
-
-        private void GuardSessionCollaborators()
-        {
-            if (enemyService == null)
-            {
-                throw new InvalidOperationException($"{nameof(BattleGameFactory)} requires {nameof(enemyService)} for additive session setup.");
-            }
-
-            if (ruleRegistry == null)
-            {
-                throw new InvalidOperationException($"{nameof(BattleGameFactory)} requires {nameof(ruleRegistry)} for additive session setup.");
-            }
-        }
-
-        private Scene ResolveLoadedSceneOrThrow(string sceneName)
-        {
-            Scene levelScene = SceneManager.GetSceneByName(sceneName);
-            if (!levelScene.IsValid() || !levelScene.isLoaded)
-            {
-                throw new InvalidOperationException($"Loaded scene '{sceneName}' is not available on SceneManager.");
-            }
-
-            return levelScene;
-        }
-
-        private static void TryWireBattleCamera(Arena arena, Transform playerFollowTarget)
-        {
-            if (arena == null || playerFollowTarget == null)
-            {
-                return;
-            }
-
-            CinemachineVirtualCamera vcam = arena.BattleVirtualCamera;
-            if (vcam == null)
-            {
-                return;
-            }
-
-            vcam.Follow = playerFollowTarget;
         }
 
         public async Task PrepareAndSpawnEnemiesFromLevelAsync(BattleGame game, Vector3 origin, float spacingPerIndex, CancellationToken cancellationToken = default)
@@ -213,7 +195,7 @@ namespace Madbox.Battle
             }
         }
 
-        private static Enemy FromEnemyPrefab(GameObject prefabRoot, int entryIndex)
+        private Enemy FromEnemyPrefab(GameObject prefabRoot, int entryIndex)
         {
             if (prefabRoot == null)
             {

@@ -3,6 +3,7 @@
     "rootNamespace": "Madbox.Players.Tests",
     "references": [
         "Madbox.Entities",
+        "Madbox.Animation",
         "Madbox.Player"
     ],
     "includePlatforms": [

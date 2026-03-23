@@ -18,7 +18,16 @@ namespace Madbox.Players
         private AnimationAttribute attackingParameter;
 
         [SerializeField]
+        private AnimationEventRouter animationEventRouter;
+
+        [SerializeField]
+        private AnimationEventDefinition attackHitEvent;
+
+        [SerializeField]
         private EntityAttribute attackRangeAttribute;
+
+        [SerializeField]
+        private EntityAttribute attackDamageAttribute;
 
         [SerializeField]
         private EntityAttribute isAliveAttribute;
@@ -29,6 +38,11 @@ namespace Madbox.Players
         [SerializeField]
         private float rayOriginHeight = 0.5f;
 
+        [SerializeField]
+        [Min(0f)]
+        private float attackDamageWhenAttributeMissing = 1f;
+
+        private Player currentPlayerData;
         private Transform currentAttackTarget;
 
         private void Awake()
@@ -37,14 +51,42 @@ namespace Madbox.Players
             {
                 animationController = GetComponentInChildren<AnimationController>(true);
             }
+
+            if (animationEventRouter == null)
+            {
+                animationEventRouter = GetComponentInChildren<AnimationEventRouter>(true);
+            }
+        }
+
+        private void OnEnable()
+        {
+            if (animationEventRouter != null && attackHitEvent != null)
+            {
+                animationEventRouter.Register(attackHitEvent, OnAttackHitEvent);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (animationEventRouter != null && attackHitEvent != null)
+            {
+                animationEventRouter.Unregister(attackHitEvent, OnAttackHitEvent);
+            }
+
+            currentPlayerData = null;
+            currentAttackTarget = null;
+            SetAttacking(false);
         }
 
         public bool TryAcceptControl(Player data, in PlayerInputContext _)
         {
             if (data == null || !IsEnabled(data, isAliveAttribute))
             {
+                currentPlayerData = null;
                 return false;
             }
+
+            currentPlayerData = data;
 
             float range = data.GetFloatAttribute(attackRangeAttribute);
             if (range <= 0f)
@@ -96,8 +138,47 @@ namespace Madbox.Players
 
         public void OnQuit(Player data)
         {
+            currentPlayerData = null;
             currentAttackTarget = null;
             SetAttacking(false);
+        }
+
+        private void OnAttackHitEvent(AnimationEventContext _)
+        {
+            if (currentPlayerData == null || currentAttackTarget == null)
+            {
+                return;
+            }
+
+            float range = currentPlayerData.GetFloatAttribute(attackRangeAttribute);
+            if (!IsInHorizontalRange(currentAttackTarget, range))
+            {
+                return;
+            }
+
+            Damageable damageable = currentAttackTarget.GetComponentInParent<Damageable>();
+            if (damageable == null || !damageable.IsAlive)
+            {
+                return;
+            }
+
+            float damage = ResolveAttackDamage(currentPlayerData);
+            if (damage <= 0f)
+            {
+                return;
+            }
+
+            damageable.DoDamage(damage);
+        }
+
+        private float ResolveAttackDamage(Player data)
+        {
+            if (data == null || attackDamageAttribute == null)
+            {
+                return attackDamageWhenAttributeMissing;
+            }
+
+            return data.GetFloatAttribute(attackDamageAttribute);
         }
 
         private void SetAttacking(bool value)

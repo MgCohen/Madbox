@@ -25,12 +25,12 @@ namespace Madbox.App.Gameplay
 
         public void BeginSessionLoad(MonoBehaviour coroutineHost)
         {
-            coroutineHost.StartCoroutine(LoadSessionRoutine(coroutineHost));
+            coroutineHost.StartCoroutine(LoadSessionRoutine(coroutineHost, coroutineHost != null ? coroutineHost.transform : null));
         }
 
-        private IEnumerator LoadSessionRoutine(MonoBehaviour host)
+        private IEnumerator LoadSessionRoutine(MonoBehaviour host, Transform gameViewRoot)
         {
-            Task sessionTask = sessionCoordinator.RunSessionAsync(selectedLevel, CancellationToken.None);
+            Task sessionTask = sessionCoordinator.RunSessionAsync(selectedLevel, gameViewRoot, CancellationToken.None);
             yield return new WaitUntil(() => sessionTask.IsCompleted);
             if (sessionTask.IsFaulted && sessionTask.Exception != null)
             {

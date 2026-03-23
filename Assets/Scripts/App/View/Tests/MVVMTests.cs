@@ -218,6 +218,28 @@ namespace Scaffold.MVVM.Tests
         }
 
         [Test]
+        public void TreeBinding_RegisterBindCollection_WhenSourceCollectionReplaced_ClearsOldTargetsBeforeSeedingNewOnes()
+        {
+            RebindableCollectionBindingState source = new RebindableCollectionBindingState();
+            source.Items.Add(1);
+            source.Items.Add(2);
+            TrackingCollectionHandler handler = new TrackingCollectionHandler();
+            TreeBinding bindings = new TreeBinding();
+            bindings.RegisterBindCollection(() => source.Items, handler);
+
+            Assert.AreEqual(2, handler.AddCalls);
+            CollectionAssert.AreEquivalent(new[] { "1", "2" }, handler.Values);
+
+            source.Items = new ObservableCollection<int> { 9, 10 };
+            string key = ExpressionsUtility.GetPropertyName(() => source.Items);
+            bindings.UpdateBind(key);
+
+            Assert.AreEqual(4, handler.AddCalls);
+            Assert.AreEqual(2, handler.RemoveCalls);
+            CollectionAssert.AreEquivalent(new[] { "9", "10" }, handler.Values);
+        }
+
+        [Test]
         public void TreeBinding_RegisterBind_DefaultStrictMode_ThrowsForUnresolvedDeferredChain()
         {
             DeferredBindingState source = new DeferredBindingState();
@@ -883,6 +905,11 @@ namespace Scaffold.MVVM.Tests
     public class CollectionBindingState
     {
         public ObservableCollection<int> Items { get; } = new ObservableCollection<int>();
+    }
+
+    public class RebindableCollectionBindingState
+    {
+        public ObservableCollection<int> Items { get; set; } = new ObservableCollection<int>();
     }
 
     public class AdaptableBindingState

@@ -11,7 +11,7 @@ Provides a Unity-native battle slice that runs from `LevelDefinition`: Addressab
 | Type | Role |
 |------|------|
 | `BattleGame` | Mutable battle session: spawn enemies, tick time, evaluate rules, raise `OnCompleted`. |
-| `BattleGameFactory` | Constructs `BattleGame`, loads/spawns enemies from level entries, and (for gameplay sessions) creates session world root in the loaded scene, resolves `Arena` spawn data, spawns the player, and assigns the arena `CinemachineVirtualCamera.Follow` when configured. |
+| `BattleGameFactory` | Constructs `BattleGame`, loads/spawns enemies from level entries, and (for gameplay sessions) creates session world root in the loaded scene, resolves `Arena` spawn data, spawns the player, and assigns arena `CinemachineVirtualCamera.Follow` and `CinemachineVirtualCamera.LookAt` when configured. |
 | `RuleHandlerRegistry` | Maps `LevelRuleDefinition` asset types to `RuleHandler<TRule>` implementations. |
 
 ## Usage

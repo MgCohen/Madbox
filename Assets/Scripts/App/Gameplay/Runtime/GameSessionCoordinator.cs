@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Madbox.Battle;
 using Madbox.SceneFlow;
+using UnityEngine;
 
 namespace Madbox.App.Gameplay
 {
@@ -22,7 +23,10 @@ namespace Madbox.App.Gameplay
 
         private bool sceneLoadActive;
 
-        public async Task RunSessionAsync(Madbox.Levels.LevelDefinition level, CancellationToken cancellationToken = default)
+        public async Task RunSessionAsync(
+            Madbox.Levels.LevelDefinition level,
+            Transform gameViewRoot = null,
+            CancellationToken cancellationToken = default)
         {
             if (level == null)
             {
@@ -38,7 +42,7 @@ namespace Madbox.App.Gameplay
 
             try
             {
-                await battleGameFactory.CreatePrepareStartAfterAdditiveSceneLoadAsync(loadResult, level, cancellationToken);
+                await battleGameFactory.CreatePrepareStartAfterAdditiveSceneLoadAsync(loadResult, level, gameViewRoot, cancellationToken);
             }
             catch
             {
