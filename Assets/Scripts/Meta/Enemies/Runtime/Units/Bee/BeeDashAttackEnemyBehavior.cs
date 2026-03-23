@@ -160,7 +160,7 @@ namespace Madbox.Enemies
             float amount = data.GetFloatAttribute(dashDamageAttribute);
             if (amount > 0f)
             {
-                damageable.DoDamage(amount);
+                damageable.TryApplyDamage(amount, data.transform.position);
             }
         }
 

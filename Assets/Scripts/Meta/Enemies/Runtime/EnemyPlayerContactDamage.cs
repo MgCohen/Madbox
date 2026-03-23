@@ -54,7 +54,7 @@ namespace Madbox.Enemies
             float amount = enemy.GetFloatAttribute(damageAttribute);
             if (amount > 0f)
             {
-                damageable.DoDamage(amount);
+                damageable.TryApplyDamage(amount, enemy.transform.position);
             }
         }
     }

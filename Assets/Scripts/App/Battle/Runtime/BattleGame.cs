@@ -89,6 +89,7 @@ namespace Madbox.Battle
             }
 
             ElapsedTimeSeconds += deltaTime;
+            enemyService.Tick(deltaTime);
             TryCompleteFromRules();
         }
 
