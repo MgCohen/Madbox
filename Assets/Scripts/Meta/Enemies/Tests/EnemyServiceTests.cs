@@ -46,23 +46,26 @@ namespace Madbox.Enemies.Tests
         }
 
         [Test]
-        public void AliveEnemies_WhenEnemyDamageableIsDead_PrunesEnemyFromTracking()
+        public void AliveEnemies_WhenEnemyDiesWithDelayedDestroy_IsZeroBeforeTick()
         {
             EnemyFactory factory = new EnemyFactory();
             EnemyService service = new EnemyService(factory);
-            Enemy prefab = CreateEnemyPrefabWithDamageable(maxHp: 3f);
+            Enemy prefab = CreateEnemyPrefabWithDamageable(maxHp: 2f);
             Enemy enemy = service.Spawn(prefab, Vector3.zero, Quaternion.identity);
-            Damageable damageable = enemy.GetComponentInChildren<Damageable>(true);
-            Assert.IsNotNull(damageable);
+            EnemyDeathLifecycle lifecycle = enemy.gameObject.AddComponent<EnemyDeathLifecycle>();
+            SerializedObject lifecycleSo = new SerializedObject(lifecycle);
+            lifecycleSo.FindProperty("destroyDelaySeconds").floatValue = 30f;
+            lifecycleSo.ApplyModifiedPropertiesWithoutUndo();
 
-            damageable.DoDamage(3f);
+            Damageable damageable = enemy.GetComponentInChildren<Damageable>(true);
+            damageable.DoDamage(2f);
 
             Assert.AreEqual(0, service.AliveEnemies);
+            Assert.IsNotNull(enemy);
             AssertContainsEnemy(service, enemy, expectPresent: false);
-            if (prefab != null)
-            {
-                Object.DestroyImmediate(prefab.gameObject);
-            }
+
+            Object.DestroyImmediate(enemy.gameObject);
+            Object.DestroyImmediate(prefab.gameObject);
         }
 
         [Test]

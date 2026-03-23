@@ -249,6 +249,7 @@ Architecture controls and policy files:
 
 ## Change Log
 
+- 2026-03-23: Removed orphan `*Read.md` navigation files under `LiveOps/` (they were not referenced by code; use `Docs/` and Cloud Code sources instead).
 - 2026-03-22: Moved `Madbox.Battle` from Core to App (`Assets/Scripts/App/Battle/`); updated module diagram and runtime source path.
 - 2026-03-18: Reorganized the document to match architecture documentation standard; added system context, module dependency, startup/battle/runtime state diagrams, invariants, and quality-tradeoff sections.
 - 2026-03-18: Synced docs map with current module docs and aligned startup/runtime language with research flow documents.

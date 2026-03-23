@@ -20,7 +20,7 @@ namespace Madbox.Ads
             }
 
             WatchAdRequest request = new WatchAdRequest();
-            WatchAdResponse response = await liveOps.CallAsync(request, cancellationToken).ConfigureAwait(false);
+            WatchAdResponse response = await liveOps.CallAsync(request, cancellationToken);
             if (response?.Data != null)
             {
                 data = response.Data;

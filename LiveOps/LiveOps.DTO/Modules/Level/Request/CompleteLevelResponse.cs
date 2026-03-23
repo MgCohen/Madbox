@@ -8,6 +8,12 @@ namespace GameModuleDTO.ModuleRequests
     /// </summary>
     public class CompleteLevelResponse : ModuleResponse
     {
+        /// <summary>Newtonsoft deserialization (Cloud Code payloads use camelCase keys).</summary>
+        [JsonConstructor]
+        public CompleteLevelResponse()
+        {
+        }
+
         public CompleteLevelResponse(bool succeeded, int? completedLevelId = null)
             : this(succeeded, null, completedLevelId)
         {
@@ -20,17 +26,17 @@ namespace GameModuleDTO.ModuleRequests
             CompletedLevelId = completedLevelId;
         }
 
-        [JsonProperty]
+        [JsonProperty("succeeded")]
         public bool Succeeded { get; protected set; }
 
         /// <summary>Level ID that was persisted as completed when <see cref="Succeeded"/> is true.</summary>
-        [JsonProperty]
+        [JsonProperty("completedLevelId")]
         public int? CompletedLevelId { get; protected set; }
 
         /// <summary>
-        /// Level progression snapshot after this request (matches server persistence). When present, clients should replace cached <see cref="LevelGameData"/>.
+        /// Optional embedded level payload (e.g. for debugging or future use). The client applies progression via <see cref="CompletedLevelId"/> and <see cref="LevelGameData.ApplyCompletedLevel"/>.
         /// </summary>
-        [JsonProperty]
+        [JsonProperty("data")]
         public LevelGameData Data { get; protected set; }
     }
 }

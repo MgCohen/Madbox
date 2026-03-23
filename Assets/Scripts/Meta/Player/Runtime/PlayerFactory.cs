@@ -79,6 +79,10 @@ namespace Madbox.Players
             }
 
             PlayerWeaponController playerWeaponController = playerInstance.GetComponentInChildren<PlayerWeaponController>(true);
+            if (playerWeaponController == null)
+            {
+                playerWeaponController = playerData.gameObject.AddComponent<PlayerWeaponController>();
+            }
             IReadOnlyList<AssetReference> weaponRefs = loadout.WeaponPrefabs;
             int count = weaponRefs.Count;
             var spawned = new List<GameObject>(count);
@@ -89,10 +93,7 @@ namespace Madbox.Players
 
             visual.SetWeaponInstances(spawned);
 
-            if (playerWeaponController != null)
-            {
-                playerWeaponController.Bind(playerData, visual);
-            }
+            playerWeaponController.Bind(playerData, visual);
 
             playerData.SetAvailableWeapons(spawned);
             return playerData;

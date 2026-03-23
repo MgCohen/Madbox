@@ -1,8 +1,10 @@
-using System.Collections;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Madbox.Players;
 using Madbox.Levels;
 using Madbox.Levels.Rules;
+using Madbox.Gold.Contracts;
 using Madbox.Scope.Contracts;
 using Scaffold.MVVM;
 using UnityEngine;
@@ -21,7 +23,12 @@ namespace Madbox.App.Gameplay
 
         [Inject]
         private GameSessionCoordinator sessionCoordinator;
+        [Inject]
+        private ILevelService levelService;
+        [Inject]
+        private IGoldService goldService;
 
+        public event System.Action SessionReady;
         public event System.Action<GameEndReason> SessionCompleted;
 
         public void BeginSessionLoad(MonoBehaviour coroutineHost)
@@ -30,8 +37,8 @@ namespace Madbox.App.Gameplay
             {
                 sessionCoordinator.SessionCompleted -= HandleSessionCompleted;
                 sessionCoordinator.SessionCompleted += HandleSessionCompleted;
+                _ = StartSessionAsync(coroutineHost);
             }
-            coroutineHost.StartCoroutine(LoadSessionRoutine(coroutineHost, coroutineHost != null ? coroutineHost.transform : null));
         }
 
         public void Tick(float deltaTime)
@@ -44,19 +51,11 @@ namespace Madbox.App.Gameplay
             sessionCoordinator?.TryEquipWeaponSlot(weaponSlotIndex);
         }
 
-        private IEnumerator LoadSessionRoutine(MonoBehaviour host, Transform gameViewRoot)
-        {
-            Task sessionTask = sessionCoordinator.RunSessionAsync(selectedLevel, gameViewRoot, CancellationToken.None);
-            yield return new WaitUntil(() => sessionTask.IsCompleted);
-            if (sessionTask.IsFaulted && sessionTask.Exception != null)
-            {
-                Debug.LogException(sessionTask.Exception.GetBaseException(), host);
-            }
-        }
+        public Player TryGetSessionPlayer() => sessionCoordinator?.SessionPlayer;
 
-        public void ExitToMenu(MonoBehaviour coroutineHost)
+        public void ExitToMenu()
         {
-            if (coroutineHost == null || navigation == null)
+            if (navigation == null)
             {
                 return;
             }
@@ -64,17 +63,7 @@ namespace Madbox.App.Gameplay
             if (sessionCoordinator != null)
             {
                 sessionCoordinator.SessionCompleted -= HandleSessionCompleted;
-            }
-
-            coroutineHost.StartCoroutine(ExitRoutine());
-        }
-
-        private IEnumerator ExitRoutine()
-        {
-            if (sessionCoordinator != null)
-            {
-                Task teardown = sessionCoordinator.TeardownSessionAsync(CancellationToken.None);
-                yield return new WaitUntil(() => teardown.IsCompleted);
+                _ = sessionCoordinator.TeardownSessionAsync(CancellationToken.None);
             }
 
             navigation.Return();
@@ -82,7 +71,47 @@ namespace Madbox.App.Gameplay
 
         private void HandleSessionCompleted(GameEndReason reason)
         {
+            if (reason == GameEndReason.Win && levelService != null && selectedLevel != null && selectedLevel.LevelId > 0)
+            {
+                int optimisticGold = 0;
+                if (levelService.TryApplyOptimisticCompletion(selectedLevel, out int goldRewardGranted))
+                {
+                    optimisticGold = goldRewardGranted;
+                    if (optimisticGold > 0 && goldService != null)
+                    {
+                        goldService.ApplyOptimisticCompletionReward(optimisticGold);
+                    }
+                }
+
+                _ = CompleteLevelAfterWinAsync();
+            }
+
             SessionCompleted?.Invoke(reason);
+        }
+
+        private async Task CompleteLevelAfterWinAsync()
+        {
+            try
+            {
+                await levelService.CompleteLevelAsync(selectedLevel, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogException(ex);
+            }
+        }
+
+        private async Task StartSessionAsync(MonoBehaviour logContext)
+        {
+            try
+            {
+                await sessionCoordinator.RunSessionAsync(selectedLevel, CancellationToken.None);
+                SessionReady?.Invoke();
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogException(ex, logContext);
+            }
         }
 
     }
