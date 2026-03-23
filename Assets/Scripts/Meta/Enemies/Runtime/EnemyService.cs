@@ -7,6 +7,8 @@ namespace Madbox.Enemies
 {
     /// <summary>
     /// Orchestrates enemy lifecycle: spawns via <see cref="EnemyFactory"/> and tracks alive instances.
+    /// Dead enemies are removed from the alive set immediately so win rules see the correct count,
+    /// while optional <see cref="EnemyDeathLifecycle"/> delays <see cref="Object.Destroy"/> for death presentation.
     /// </summary>
     public sealed class EnemyService
     {
@@ -24,7 +26,7 @@ namespace Madbox.Enemies
         {
             get
             {
-                PruneDeadEnemies();
+                PruneDestroyedFromTracking();
                 return alive.Count;
             }
         }
@@ -32,6 +34,11 @@ namespace Madbox.Enemies
         private readonly EnemyFactory factory;
 
         private readonly HashSet<Enemy> alive = new HashSet<Enemy>();
+
+        private readonly List<PendingEnemyDestroy> pendingDestroys = new List<PendingEnemyDestroy>(8);
+
+        private readonly Dictionary<Enemy, (Damageable damageable, EventHandler handler)> deathSubscriptions =
+            new Dictionary<Enemy, (Damageable damageable, EventHandler handler)>(32);
 
         public Enemy Spawn(Enemy prefab, Vector3 position, Quaternion rotation, Transform parent = null)
         {
@@ -45,6 +52,38 @@ namespace Madbox.Enemies
             return enemy;
         }
 
+        /// <summary>
+        /// Advances delayed destroys for death animations. Call from the battle tick while running.
+        /// </summary>
+        public void Tick(float deltaTime)
+        {
+            if (deltaTime <= 0f || pendingDestroys.Count == 0)
+            {
+                return;
+            }
+
+            for (int i = pendingDestroys.Count - 1; i >= 0; i--)
+            {
+                PendingEnemyDestroy pending = pendingDestroys[i];
+                if (pending.Enemy == null)
+                {
+                    pendingDestroys.RemoveAt(i);
+                    continue;
+                }
+
+                pending.SecondsLeft -= deltaTime;
+                if (pending.SecondsLeft <= 0f)
+                {
+                    UnityEngine.Object.Destroy(pending.Enemy.gameObject);
+                    pendingDestroys.RemoveAt(i);
+                }
+                else
+                {
+                    pendingDestroys[i] = pending;
+                }
+            }
+        }
+
         public bool Register(Enemy enemy)
         {
             if (enemy == null || enemy.IsInitialized == false)
@@ -52,7 +91,13 @@ namespace Madbox.Enemies
                 return false;
             }
 
-            return alive.Add(enemy);
+            if (!alive.Add(enemy))
+            {
+                return false;
+            }
+
+            TrySubscribeToDeath(enemy);
+            return true;
         }
 
         public bool Unregister(Enemy enemy)
@@ -62,69 +107,110 @@ namespace Madbox.Enemies
                 return false;
             }
 
+            UnsubscribeDeath(enemy);
             return alive.Remove(enemy);
         }
 
         public IReadOnlyCollection<Enemy> GetAllAlive()
         {
-            PruneDeadEnemies();
+            PruneDestroyedFromTracking();
             return alive;
         }
 
-        private void PruneDeadEnemies()
+        private void PruneDestroyedFromTracking()
         {
             if (alive.Count == 0)
             {
                 return;
             }
 
-            List<Enemy> deadEnemies = null;
+            List<Enemy> toRemove = null;
             foreach (Enemy enemy in alive)
             {
-                if (!IsAliveEnemy(enemy))
+                if (enemy == null)
                 {
-                    deadEnemies ??= new List<Enemy>();
-                    deadEnemies.Add(enemy);
+                    toRemove ??= new List<Enemy>();
+                    toRemove.Add(enemy);
                 }
             }
 
-            if (deadEnemies == null)
+            if (toRemove == null)
             {
                 return;
             }
 
-            for (int i = 0; i < deadEnemies.Count; i++)
+            for (int i = 0; i < toRemove.Count; i++)
             {
-                Enemy dead = deadEnemies[i];
-                alive.Remove(dead);
-                if (dead != null)
-                {
-                    if (Application.isPlaying)
-                    {
-                        UnityEngine.Object.Destroy(dead.gameObject);
-                    }
-                    else
-                    {
-                        UnityEngine.Object.DestroyImmediate(dead.gameObject);
-                    }
-                }
+                Enemy gone = toRemove[i];
+                alive.Remove(gone);
+                UnsubscribeDeath(gone);
             }
         }
 
-        private static bool IsAliveEnemy(Enemy enemy)
+        private void TrySubscribeToDeath(Enemy enemy)
         {
-            if (enemy == null)
-            {
-                return false;
-            }
-
             Damageable damageable = enemy.GetComponentInChildren<Damageable>(true);
             if (damageable == null)
             {
-                return true;
+                return;
             }
 
-            return damageable.IsAlive;
+            if (deathSubscriptions.ContainsKey(enemy))
+            {
+                return;
+            }
+
+            EventHandler handler = (_, __) => HandleEnemyDied(enemy);
+            damageable.Died += handler;
+            deathSubscriptions[enemy] = (damageable, handler);
+        }
+
+        private void UnsubscribeDeath(Enemy enemy)
+        {
+            if (!deathSubscriptions.TryGetValue(enemy, out (Damageable damageable, EventHandler handler) sub))
+            {
+                return;
+            }
+
+            if (sub.damageable != null)
+            {
+                sub.damageable.Died -= sub.handler;
+            }
+
+            deathSubscriptions.Remove(enemy);
+        }
+
+        private void HandleEnemyDied(Enemy enemy)
+        {
+            if (enemy == null)
+            {
+                return;
+            }
+
+            alive.Remove(enemy);
+            UnsubscribeDeath(enemy);
+
+            float delaySeconds = 0f;
+            EnemyDeathLifecycle lifecycle = enemy.GetComponent<EnemyDeathLifecycle>();
+            if (lifecycle != null)
+            {
+                delaySeconds = Mathf.Max(0f, lifecycle.DestroyDelaySeconds);
+            }
+
+            if (delaySeconds <= 0f)
+            {
+                UnityEngine.Object.Destroy(enemy.gameObject);
+                return;
+            }
+
+            pendingDestroys.Add(new PendingEnemyDestroy { Enemy = enemy, SecondsLeft = delaySeconds });
+        }
+
+        private struct PendingEnemyDestroy
+        {
+            public Enemy Enemy;
+
+            public float SecondsLeft;
         }
     }
 }

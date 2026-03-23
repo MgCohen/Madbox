@@ -537,6 +537,9 @@ GameObject:
   m_Component:
   - component: {fileID: 3206923099687242365}
   - component: {fileID: 3206923099687242368}
+  - component: {fileID: 9102222002002002001}
+  - component: {fileID: 9102222002002002002}
+  - component: {fileID: 9102222002002002003}
   - component: {fileID: 3206923099687242370}
   - component: {fileID: 3206923099687242367}
   - component: {fileID: 3206923099687242371}
@@ -613,6 +616,51 @@ MonoBehaviour:
     onValueChanged:
       m_PersistentCalls:
         m_Calls: []
+--- !u!114 &9102222002002002001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3206923099687242354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8e7d6c5b4a392817061554433221100, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  entity: {fileID: 3206923099687242368}
+  maxHpAttribute: {fileID: 11400000, guid: 23d78d73fff8ffa41b5936c42ef22575, type: 2}
+  currentHp: 0
+  resetHealthInAwake: 1
+--- !u!114 &9102222002002002002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3206923099687242354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 196cdf508e8649e8bf156893290b022b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  damageable: {fileID: 9102222002002002001}
+  invulnerabilityFramesAfterHit: 12
+--- !u!114 &9102222002002002003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3206923099687242354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a70ef5c084a44e83a455a93ddf1dba9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  damageable: {fileID: 9102222002002002001}
+  hudRoot: {fileID: 0}
+  healthLabel: {fileID: 0}
 --- !u!114 &3206923099687242370
 MonoBehaviour:
   m_ObjectHideFlags: 0

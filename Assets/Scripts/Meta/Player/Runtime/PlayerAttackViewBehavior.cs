@@ -96,8 +96,7 @@ namespace Madbox.Players
 
             if (currentAttackTarget != null)
             {
-                // TODO: When enemy health/death exists, reject dead targets here.
-                if (!IsInHorizontalRange(currentAttackTarget, range))
+                if (!IsViableAttackTarget(currentAttackTarget) || !IsInHorizontalRange(currentAttackTarget, range))
                 {
                     currentAttackTarget = null;
                 }
@@ -168,7 +167,7 @@ namespace Madbox.Players
                 return;
             }
 
-            damageable.DoDamage(damage);
+            damageable.TryApplyDamage(damage, transform.position);
         }
 
         private float ResolveAttackDamage(Player data)
@@ -213,6 +212,17 @@ namespace Madbox.Players
             return delta.sqrMagnitude <= range * range;
         }
 
+        private static bool IsViableAttackTarget(Transform target)
+        {
+            if (target == null)
+            {
+                return false;
+            }
+
+            Damageable d = target.GetComponentInParent<Damageable>();
+            return d == null || d.IsAlive;
+        }
+
         private Vector3 RayOrigin => transform.position + Vector3.up * rayOriginHeight;
 
         private bool TryAcquireEnemyByOverlapSphere(float range, out Transform enemy)
@@ -230,6 +240,11 @@ namespace Madbox.Players
 
                 Enemy enemyData = c.GetComponentInParent<Enemy>();
                 if (enemyData == null)
+                {
+                    continue;
+                }
+
+                if (!IsViableAttackTarget(enemyData.transform))
                 {
                     continue;
                 }

@@ -17,6 +17,12 @@ Unity-side enemy actors for the battle slice (`Enemy`, `EnemyService`, AI behavi
 | `EnemyBehaviorRunner` | `EntityBehaviorRunner<Enemy, EnemyInputContext>`; skips ticks until `Enemy.Initialize()`. |
 | `EntityAttributeAnimatorDriver` | In **`Madbox.Animation`**: maps `EntityAttribute` → `AnimationAttribute` on `AnimationController`; assign `Enemy` as the entity reference (same component as on the hero). |
 | `BeeDashAttackEnemyBehavior` / `BeeChaseEnemyBehavior` | Bee preset behaviors: dash when in range (then cooldown), else chase on XZ. Located under `Assets/Scripts/Meta/Enemies/Runtime/Units/Bee/` to keep unit-specific logic grouped. |
+| `EnemyCombatFeedback` | Subscribes to `Damageable` hit/death: horizontal knockback away from attacker, plays animator states (default `Damage` / `Die` via `AnimationController`), invokes `EnemyDeathLifecycle` on death. |
+| `EnemyDeathLifecycle` | After death: disables colliders and enemy AI behaviours; `EnemyService` delays `Destroy` by `destroyDelaySeconds` so the death clip can finish. |
+| `EnemyWorldHealthBarView` | Optional world-space UI bar bound to `Damageable`; builds a minimal bar at runtime if unassigned. |
+| `EnemyPlayerContactDamage` | Trigger contact damage to the player; passes attacker position into `TryApplyDamage` for knockback on the player side if used. |
+
+`EnemyService.Tick(deltaTime)` must run each frame while a battle is active so delayed enemy destroys complete after the death presentation.
 
 ## Usage
 

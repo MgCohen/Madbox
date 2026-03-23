@@ -26,6 +26,8 @@
 | `PlayerBehaviorRunner` | Ordered behavior runner for `IPlayerBehavior` components. |
 | `WeaponVisualController` | Maintains weapon sockets, active slot, and selection change event. |
 | `PlayerWeaponController` | Subscribes to `Player.EquippedWeaponChanged` and updates `WeaponVisualController`. |
+| `DamageInvulnerabilityFrames` | Listens to `Damageable.BeforeDamageApplied` and blocks extra hits for `invulnerabilityFramesAfterHit` Unity frames after each successful damage (mitigates `OnTriggerStay` multi-hit). |
+| `PlayerWorldHealthHudBinder` | World-space TMP label showing current/max HP from `Damageable`; creates a small canvas child at runtime if unassigned. |
 
 ## Related
 

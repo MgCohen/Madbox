@@ -66,6 +66,29 @@ namespace Madbox.Enemies.Tests
         }
 
         [Test]
+        public void AliveEnemies_WhenEnemyDiesWithDelayedDestroy_IsZeroBeforeTick()
+        {
+            EnemyFactory factory = new EnemyFactory();
+            EnemyService service = new EnemyService(factory);
+            Enemy prefab = CreateEnemyPrefabWithDamageable(maxHp: 2f);
+            Enemy enemy = service.Spawn(prefab, Vector3.zero, Quaternion.identity);
+            EnemyDeathLifecycle lifecycle = enemy.gameObject.AddComponent<EnemyDeathLifecycle>();
+            SerializedObject lifecycleSo = new SerializedObject(lifecycle);
+            lifecycleSo.FindProperty("destroyDelaySeconds").floatValue = 30f;
+            lifecycleSo.ApplyModifiedPropertiesWithoutUndo();
+
+            Damageable damageable = enemy.GetComponentInChildren<Damageable>(true);
+            damageable.DoDamage(2f);
+
+            Assert.AreEqual(0, service.AliveEnemies);
+            Assert.IsNotNull(enemy);
+            AssertContainsEnemy(service, enemy, expectPresent: false);
+
+            Object.DestroyImmediate(enemy.gameObject);
+            Object.DestroyImmediate(prefab.gameObject);
+        }
+
+        [Test]
         public void BeePrefab_HasTriggerColliderAndDamageableWiring()
         {
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BeePrefabPath);
