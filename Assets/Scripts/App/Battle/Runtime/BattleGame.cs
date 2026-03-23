@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Madbox.Enemies;
 using Madbox.Levels;
 using Madbox.Levels.Rules;
+using Madbox.Players;
 using UnityEngine;
 
 namespace Madbox.Battle
@@ -33,6 +34,11 @@ namespace Madbox.Battle
 
         public EnemyService EnemyService => enemyService;
 
+        /// <summary>
+        /// Session player spawned for this battle, when available.
+        /// </summary>
+        public Player SessionPlayer { get; private set; }
+
         private readonly EnemyService enemyService;
 
         private readonly Transform enemySpawnParent;
@@ -40,6 +46,11 @@ namespace Madbox.Battle
         private readonly IReadOnlyList<IRuleHandler> ruleHandlers;
 
         public event Action<GameEndReason> OnCompleted;
+
+        public void SetSessionPlayer(Player player)
+        {
+            SessionPlayer = player;
+        }
 
         public void SpawnEnemyCopies(Enemy prefab, int count, Vector3 origin, float spacingPerIndex)
         {

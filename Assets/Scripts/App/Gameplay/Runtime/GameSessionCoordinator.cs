@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Madbox.Battle;
 using Madbox.Levels.Rules;
+using Madbox.Players;
 using Madbox.SceneFlow;
 using UnityEngine;
 
@@ -68,6 +69,25 @@ namespace Madbox.App.Gameplay
         public void Tick(float deltaTime)
         {
             activeGame?.Tick(deltaTime);
+        }
+
+        /// <summary>
+        /// Equips the weapon at the given loadout index for the session player, if a running session exists.
+        /// </summary>
+        public void TryEquipWeaponSlot(int weaponSlotIndex)
+        {
+            if (activeGame == null || !activeGame.IsRunning)
+            {
+                return;
+            }
+
+            Player sessionPlayer = activeGame.SessionPlayer;
+            if (sessionPlayer == null)
+            {
+                return;
+            }
+
+            sessionPlayer.EquipWeaponAtIndex(weaponSlotIndex);
         }
 
         public async Task TeardownSessionAsync(CancellationToken cancellationToken = default)

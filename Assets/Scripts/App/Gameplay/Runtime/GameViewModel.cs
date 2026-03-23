@@ -39,6 +39,11 @@ namespace Madbox.App.Gameplay
             sessionCoordinator?.Tick(deltaTime);
         }
 
+        public void TryEquipWeaponSlot(int weaponSlotIndex)
+        {
+            sessionCoordinator?.TryEquipWeaponSlot(weaponSlotIndex);
+        }
+
         private IEnumerator LoadSessionRoutine(MonoBehaviour host, Transform gameViewRoot)
         {
             Task sessionTask = sessionCoordinator.RunSessionAsync(selectedLevel, gameViewRoot, CancellationToken.None);
