@@ -45,6 +45,8 @@ namespace GameModule.Response
                 return null;
             }
 
+            // Merge nested responses queued via AddResponse (e.g. GoldChangedResponse) onto the root
+            // payload returned to the client; the handler list is not serialized by itself.
             if (response != null && Responses != null && Responses.Count > 0)
             {
                 response.Responses.AddRange(Responses);

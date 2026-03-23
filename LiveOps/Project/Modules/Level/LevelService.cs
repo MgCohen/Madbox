@@ -70,7 +70,7 @@ namespace GameModule.Modules.Level
             persistence.AddCompletedLevel(request.LevelId);
             Player.AddToCache(persistence);
 
-            long reward = config.GetGoldRewardForLevelIndex(index);
+            int reward = config.RewardPerLevel;
             if (reward > 0)
             {
                 await _goldModule.AddGoldToPlayer(context, Player, remoteConfig, reward);

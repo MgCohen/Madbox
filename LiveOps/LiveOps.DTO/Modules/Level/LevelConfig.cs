@@ -16,27 +16,16 @@ namespace GameModuleDTO.Modules.Level
         [JsonProperty]
         private List<int> _levels = new List<int>();
 
-        /// <summary>Optional gold reward per level by index (same order as <see cref="Levels"/>; missing entries default to 0).</summary>
+        /// <summary>Gold granted on every successful level completion (same amount for all levels).</summary>
         [JsonProperty]
-        private List<long> _levelGoldRewards = new List<long>();
+        private int _rewardPerLevel;
 
         /// <summary>Level IDs in remote-config order (index defines progression, not numeric id).</summary>
         [JsonIgnore]
         public IReadOnlyList<int> Levels => _levels ?? (IReadOnlyList<int>)Array.Empty<int>();
 
-        /// <summary>Gold granted on successful completion for each level index in <see cref="Levels"/>.</summary>
+        /// <summary>Gold granted on every successful level completion (same for all levels in <see cref="Levels"/>).</summary>
         [JsonIgnore]
-        public IReadOnlyList<long> LevelGoldRewards => _levelGoldRewards ?? (IReadOnlyList<long>)Array.Empty<long>();
-
-        /// <summary>Gold reward for the level at <paramref name="levelIndex"/> in config order, or 0 if unset.</summary>
-        public long GetGoldRewardForLevelIndex(int levelIndex)
-        {
-            if (levelIndex < 0 || _levelGoldRewards == null || levelIndex >= _levelGoldRewards.Count)
-            {
-                return 0;
-            }
-
-            return _levelGoldRewards[levelIndex];
-        }
+        public int RewardPerLevel => _rewardPerLevel;
     }
 }
