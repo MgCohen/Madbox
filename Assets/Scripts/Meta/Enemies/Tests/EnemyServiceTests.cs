@@ -46,38 +46,18 @@ namespace Madbox.Enemies.Tests
         }
 
         [Test]
-        public void AliveEnemies_WhenEnemyDamageableIsDead_PrunesEnemyFromTracking()
-        {
-            EnemyFactory factory = new EnemyFactory();
-            EnemyService service = new EnemyService(factory);
-            Enemy prefab = CreateEnemyPrefabWithDamageable(maxHp: 3f);
-            Enemy enemy = service.Spawn(prefab, Vector3.zero, Quaternion.identity);
-            Damageable damageable = enemy.GetComponentInChildren<Damageable>(true);
-            Assert.IsNotNull(damageable);
-
-            damageable.DoDamage(3f);
-
-            Assert.AreEqual(0, service.AliveEnemies);
-            AssertContainsEnemy(service, enemy, expectPresent: false);
-            if (prefab != null)
-            {
-                Object.DestroyImmediate(prefab.gameObject);
-            }
-        }
-
-        [Test]
         public void AliveEnemies_WhenEnemyDiesWithDelayedDestroy_IsZeroBeforeTick()
         {
             EnemyFactory factory = new EnemyFactory();
             EnemyService service = new EnemyService(factory);
             Enemy prefab = CreateEnemyPrefabWithDamageable(maxHp: 2f);
             Enemy enemy = service.Spawn(prefab, Vector3.zero, Quaternion.identity);
-            EnemyDeathLifecycle lifecycle = enemy.gameObject.AddComponent<EnemyDeathLifecycle>();
-            SerializedObject lifecycleSo = new SerializedObject(lifecycle);
-            lifecycleSo.FindProperty("destroyDelaySeconds").floatValue = 30f;
-            lifecycleSo.ApplyModifiedPropertiesWithoutUndo();
-
             Damageable damageable = enemy.GetComponentInChildren<Damageable>(true);
+            Assert.IsNotNull(damageable);
+            SerializedObject damageableSo = new SerializedObject(damageable);
+            damageableSo.FindProperty("destroyDelayAfterDeathSeconds").floatValue = 30f;
+            damageableSo.ApplyModifiedPropertiesWithoutUndo();
+
             damageable.DoDamage(2f);
 
             Assert.AreEqual(0, service.AliveEnemies);
@@ -98,8 +78,8 @@ namespace Madbox.Enemies.Tests
             Assert.IsNotNull(collider, "Bee prefab requires a capsule collider on the root.");
             Assert.IsTrue(collider.isTrigger, "Bee collider must be a trigger for overlap-based hit detection.");
 
-            Damageable damageable = prefab.GetComponent<Damageable>();
-            Assert.IsNotNull(damageable, "Bee prefab requires a Damageable component on the root.");
+            Damageable damageable = prefab.GetComponentInChildren<Damageable>(true);
+            Assert.IsNotNull(damageable, "Bee prefab requires a Damageable component (root or child).");
 
             SerializedObject so = new SerializedObject(damageable);
             Assert.IsNotNull(so.FindProperty("entity").objectReferenceValue, "Damageable must reference the bee Enemy entity.");

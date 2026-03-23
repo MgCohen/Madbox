@@ -1,8 +1,10 @@
-using System;
 using Scaffold.MVVM;
+using Scaffold.Navigation.Contracts;
 using TMPro;
 using Madbox.Levels.Rules;
+using Madbox.Players;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace Madbox.App.Gameplay
@@ -12,8 +14,14 @@ namespace Madbox.App.Gameplay
         [SerializeField] private Button backToMenuButton;
         [SerializeField] private GameObject endStatePopupRoot;
         [SerializeField] private TMP_Text endStateLabel;
+        [SerializeField] private PlayerHealthHudView playerHealthHudView;
+        [SerializeField] private GameObject loadingViewRoot;
         [SerializeField] private Button endStateCloseButton;
         [SerializeField] private Button[] weaponSlotButtons;
+
+        private PlayerViewModel lastBoundPlayerHud;
+
+        private UnityAction[] weaponSlotClickActions;
 
         protected override void OnBind()
         {
@@ -37,8 +45,18 @@ namespace Madbox.App.Gameplay
             if (viewModel != null)
             {
                 viewModel.SessionCompleted += HandleSessionCompleted;
+                viewModel.SessionReady += HandleSessionReady;
             }
 
+            lastBoundPlayerHud = null;
+            viewModel?.SyncSessionPlayer(null);
+            if (playerHealthHudView != null && viewModel != null)
+            {
+                playerHealthHudView.Bind(this, viewModel.Player);
+                lastBoundPlayerHud = viewModel.Player;
+            }
+
+            SetLoadingVisible(true);
             viewModel?.BeginSessionLoad(this);
         }
 
@@ -59,17 +77,26 @@ namespace Madbox.App.Gameplay
             if (viewModel != null)
             {
                 viewModel.SessionCompleted -= HandleSessionCompleted;
+                viewModel.SessionReady -= HandleSessionReady;
+            }
+
+            lastBoundPlayerHud = null;
+            viewModel?.SyncSessionPlayer(null);
+            if (playerHealthHudView != null)
+            {
+                playerHealthHudView.Bind((IViewController)null);
             }
         }
 
         private void Update()
         {
+            TrySyncPlayerViewModel();
             viewModel?.Tick(Time.deltaTime);
         }
 
         private void OnBackClicked()
         {
-            viewModel?.ExitToMenu(this);
+            viewModel?.ExitToMenu();
         }
 
         private void HandleSessionCompleted(GameEndReason reason)
@@ -87,13 +114,19 @@ namespace Madbox.App.Gameplay
             endStateLabel.text = reason == GameEndReason.Win ? "You Win" : "You Lose";
         }
 
+        private void HandleSessionReady()
+        {
+            SetLoadingVisible(false);
+        }
+
         private void BindWeaponSlotButtons()
         {
-            if (weaponSlotButtons == null || viewModel == null)
+            if (weaponSlotButtons == null)
             {
                 return;
             }
 
+            weaponSlotClickActions = new UnityAction[weaponSlotButtons.Length];
             for (int i = 0; i < weaponSlotButtons.Length; i++)
             {
                 Button button = weaponSlotButtons[i];
@@ -103,8 +136,9 @@ namespace Madbox.App.Gameplay
                 }
 
                 int slotIndex = i;
-                Action onWeaponSlotClicked = () => viewModel.TryEquipWeaponSlot(slotIndex);
-                button.onClick.AddListener(onWeaponSlotClicked.Invoke);
+                UnityAction onWeaponSlotClicked = () => viewModel?.TryEquipWeaponSlot(slotIndex);
+                weaponSlotClickActions[i] = onWeaponSlotClicked;
+                button.onClick.AddListener(onWeaponSlotClicked);
             }
         }
 
@@ -115,15 +149,54 @@ namespace Madbox.App.Gameplay
                 return;
             }
 
+            if (weaponSlotClickActions == null)
+            {
+                return;
+            }
+
             for (int i = 0; i < weaponSlotButtons.Length; i++)
             {
                 Button button = weaponSlotButtons[i];
-                if (button == null)
+                UnityAction action = i < weaponSlotClickActions.Length ? weaponSlotClickActions[i] : null;
+                if (button == null || action == null)
                 {
                     continue;
                 }
 
-                button.onClick.RemoveAllListeners();
+                button.onClick.RemoveListener(action);
+            }
+
+            weaponSlotClickActions = null;
+        }
+
+        private void TrySyncPlayerViewModel()
+        {
+            if (viewModel == null)
+            {
+                return;
+            }
+
+            Player nextPlayer = viewModel.TryGetSessionPlayer();
+            viewModel.SyncSessionPlayer(nextPlayer);
+
+            if (playerHealthHudView == null)
+            {
+                return;
+            }
+
+            PlayerViewModel hudVm = viewModel.Player;
+            if (!ReferenceEquals(hudVm, lastBoundPlayerHud))
+            {
+                lastBoundPlayerHud = hudVm;
+                playerHealthHudView.Bind(this, hudVm);
+            }
+        }
+
+        private void SetLoadingVisible(bool isVisible)
+        {
+            if (loadingViewRoot != null)
+            {
+                loadingViewRoot.SetActive(isVisible);
             }
         }
     }

@@ -1,6 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using GameModuleDTO.GameModule;
+using GameModuleDTO.ModuleRequests;
 using GameModuleDTO.Modules.Gold;
 using Madbox.LiveOps;
 using Madbox.Scope.Contracts;
@@ -12,32 +13,10 @@ namespace Madbox.Gold.Tests
 {
     public class GoldServiceTests
     {
-        private const string GoldPrefsKey = "Madbox.Meta.Gold.Current";
-
-        [SetUp]
-        public void SetUp()
-        {
-            UnityEngine.PlayerPrefs.DeleteKey(GoldPrefsKey);
-        }
-
-        [TearDown]
-        public void TearDown()
-        {
-            UnityEngine.PlayerPrefs.DeleteKey(GoldPrefsKey);
-        }
-
-        [Test]
-        public void Add_WhenCalled_UpdatesCurrentGold()
-        {
-            GoldService service = new GoldService();
-            service.Add(1);
-            Assert.AreEqual(1, service.GetWallet().CurrentGold);
-        }
-
         [Test]
         public void GetWallet_WhenCalled_ReturnsStableModelInstance()
         {
-            GoldService service = new GoldService();
+            GoldService service = new GoldService(new StubLiveOps(null));
             GoldWallet first = service.GetWallet();
             GoldWallet second = service.GetWallet();
             Assert.AreSame(first, second);
@@ -46,7 +25,7 @@ namespace Madbox.Gold.Tests
         [Test]
         public void Handle_GoldChangedResponse_AddsDiffToWallet()
         {
-            GoldService service = new GoldService();
+            GoldService service = new GoldService(new StubLiveOps(null));
             service.Handle(new GoldChangedResponse(10, 10));
             Assert.AreEqual(10, service.GetWallet().CurrentGold);
         }
@@ -54,20 +33,10 @@ namespace Madbox.Gold.Tests
         [Test]
         public void Handle_GoldChangedResponse_WhenDiffZero_DoesNotChangeWallet()
         {
-            GoldService service = new GoldService();
-            service.Add(5);
+            GoldService service = new GoldService(new StubLiveOps(null));
+            service.Handle(new GoldChangedResponse(5, 5));
             service.Handle(new GoldChangedResponse(5, 0));
             Assert.AreEqual(5, service.GetWallet().CurrentGold);
-        }
-
-        [Test]
-        public void Constructor_WhenGoldWasPersisted_RestoresPersistedValue()
-        {
-            GoldService first = new GoldService();
-            first.Add(9);
-
-            GoldService second = new GoldService();
-            Assert.AreEqual(9, second.GetWallet().CurrentGold);
         }
 
         [Test]
@@ -89,12 +58,9 @@ namespace Madbox.Gold.Tests
         }
 
         [Test]
-        public void InitializeAsync_WhenPersistedGoldIsHigherThanLiveOps_KeepsPersistedGold()
+        public void InitializeAsync_WhenCalled_UsesLiveOpsCurrentGold()
         {
-            GoldService first = new GoldService();
-            first.Add(9);
-
-            const string json = "{\"_current\":0,\"_min\":0,\"_max\":999999,\"_defaultRewardAmount\":50}";
+            const string json = "{\"_current\":9,\"_min\":0,\"_max\":999999,\"_defaultRewardAmount\":50}";
             GoldGameData data = JsonConvert.DeserializeObject<GoldGameData>(json);
 
             ContainerBuilder builder = new ContainerBuilder();
@@ -117,6 +83,13 @@ namespace Madbox.Gold.Tests
             }
 
             private readonly GoldGameData data;
+            private readonly System.Collections.Generic.Queue<ModuleResponse> queuedResponses = new System.Collections.Generic.Queue<ModuleResponse>();
+            public int CallCount { get; private set; }
+
+            public void EnqueueResponse(ModuleResponse response)
+            {
+                queuedResponses.Enqueue(response);
+            }
 
             public T GetModuleData<T>() where T : class, IGameModuleData
             {
@@ -125,6 +98,12 @@ namespace Madbox.Gold.Tests
 
             public Task<TResponse> CallAsync<TResponse>(GameModuleDTO.ModuleRequests.ModuleRequest<TResponse> request, CancellationToken cancellationToken = default) where TResponse : GameModuleDTO.ModuleRequests.ModuleResponse
             {
+                CallCount++;
+                if (queuedResponses.Count > 0)
+                {
+                    return Task.FromResult((TResponse)queuedResponses.Dequeue());
+                }
+
                 return Task.FromResult(default(TResponse));
             }
         }

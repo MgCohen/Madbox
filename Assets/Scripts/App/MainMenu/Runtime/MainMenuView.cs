@@ -12,7 +12,6 @@ namespace Madbox.App.MainMenu
         [SerializeField] private TextMeshProUGUI goldLabel;
         [SerializeField] private Button addGoldButton;
         [SerializeField] private LevelButtonCollectionHandlerBehaviour levelButtonCollectionHandler;
-        IBindedCollection<AvailableLevel, MainMenuLevelListItem> bindToken;
 
         protected override void OnBind()
         {
@@ -29,7 +28,7 @@ namespace Madbox.App.MainMenu
             if (levelButtonCollectionHandler != null)
             {
                 levelButtonCollectionHandler.SetLevelSelectHandler(viewModel.PlayLevel);
-                bindToken = BindCollection(() => viewModel.AvailableLevels, levelButtonCollectionHandler);
+                BindCollection(() => viewModel.AvailableLevels, levelButtonCollectionHandler);
             }
         }
 
@@ -39,7 +38,6 @@ namespace Madbox.App.MainMenu
             {
                 addGoldButton.onClick.RemoveListener(OnAddGoldClicked);
             }
-            bindToken.Dispose();
         }
 
         private void BindAddGoldButton()
@@ -49,7 +47,7 @@ namespace Madbox.App.MainMenu
 
         private void UpdateGoldText(int value)
         {
-            goldLabel.text = $"Gold: {value}";
+            goldLabel.text = value.ToString();
         }
 
         public void OnAddGoldClicked()

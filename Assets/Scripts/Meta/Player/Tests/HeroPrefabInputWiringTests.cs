@@ -15,8 +15,8 @@ namespace Madbox.Players.Tests
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HeroPrefabPath);
             Assert.IsNotNull(prefab, $"Missing prefab at {HeroPrefabPath}");
 
-            PlayerBehaviorRunner runner = prefab.GetComponent<PlayerBehaviorRunner>();
-            Assert.IsNotNull(runner, "Hero prefab must have PlayerBehaviorRunner on the root.");
+            PlayerBehaviorRunner runner = prefab.GetComponentInChildren<PlayerBehaviorRunner>(true);
+            Assert.IsNotNull(runner, "Hero prefab must include PlayerBehaviorRunner (root or child).");
 
             SerializedObject so = new SerializedObject(runner);
             SerializedProperty prop = so.FindProperty("inputProviderBehaviour");

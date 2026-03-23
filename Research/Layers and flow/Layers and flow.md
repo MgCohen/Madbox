@@ -90,7 +90,7 @@ Hard rules:
 1. Compile-time references follow architecture boundaries, not diagram arrows.
 2. `Game Logic (C#)` may define contracts consumed by App/Presentation adapters.
 3. App/Presentation may call into `Game Logic` through contracts/use-cases; never the reverse.
-4. No UnityEngine types in Core/Game/Meta domain logic assemblies.
+4. UnityEngine use is per-assembly: some modules under `Core/` (for example `Madbox.Entities`) intentionally reference `UnityEngine`; others may use `noEngineReferences: true`. Do not assume “Core” means engine-free—check the `.asmdef`.
 5. Infra SDK wrappers (UGS/Cloud/Ads/Addressables) are adapters behind interfaces/contracts.
 6. Bootstrap is the only place where concrete implementations are wired together.
 7. Every cross-layer interaction must have:
@@ -108,7 +108,7 @@ Use this startup composition pattern:
    - Register logging/diagnostics and startup telemetry.
 2. `InstallCore`
    - Register domain services and use-cases (movement, targeting, combat, spawning, weapons).
-   - Register pure C# state and policies.
+   - Register shared state and policies (plain C# where modules are agnostic; engine-facing Core modules as needed).
 3. `InstallMeta`
    - Register progression/reward/session-level services using infra abstractions.
 4. `InstallGame`
@@ -177,5 +177,5 @@ Responsibilities:
 
 1. Convert this flow into explicit module installer interfaces/contracts (one per phase).
 2. Add a startup order test that asserts the registration phases execute in the intended sequence.
-3. Add an architecture test/analyzer check preventing UnityEngine references in Core/Game/Meta assemblies.
+3. Optional: per-assembly policy checks (for example assemblies that declare `noEngineReferences: true` stay free of `UnityEngine`); do not treat all of Core as Unity-free.
 4. Create the first version of `IAssetLoader` + key catalog and migrate one feature path (for example weapon prefab load) through it.

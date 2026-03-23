@@ -18,7 +18,7 @@ namespace Madbox.Battle
 {
     public sealed class BattleGameFactory
     {
-        private const float DefaultEnemySpacingPerIndex = 2f;
+        private const float DefaultEnemySpacingPerIndex = 4f;
 
         public BattleGameFactory(
             IAddressablesGateway addressablesGateway,
@@ -114,29 +114,32 @@ namespace Madbox.Battle
             Vector3 enemySpawnOrigin = Vector3.zero;
             Vector3 playerPos = Vector3.zero;
             Quaternion playerRot = Quaternion.identity;
+            Bounds? enemySpawnBounds = null;
             if (arena != null)
             {
                 enemySpawnOrigin = arena.EnemySpawnWorldPosition;
                 playerPos = arena.PlayerSpawnWorldPosition;
                 playerRot = arena.transform.rotation;
+                if (arena.TryGetWorldBounds(out Bounds arenaBounds))
+                {
+                    enemySpawnBounds = arenaBounds;
+                }
             }
 
-            BattleGame game = new BattleGame(level, enemyService, ruleRegistry, sessionWorldRoot);
+            BattleGame game = new BattleGame(level, enemyService, ruleRegistry, sessionWorldRoot, enemySpawnBounds);
+            EnemyFrameContextProvider sharedEnemyFrameContext = new EnemyFrameContextProvider();
             await PrepareAndSpawnEnemiesFromLevelAsync(game, enemySpawnOrigin, enemySpacingPerIndex, cancellationToken);
 
             Player player = await playerFactory.CreateReadyPlayerAsync(sessionWorldRoot, playerPos, playerRot, cancellationToken);
             game.SetSessionPlayer(player);
-            IEntityFrameInputProvider<PlayerInputContext> inputProvider =
-                gameViewRoot?.GetComponentInChildren<PlayerInputProvider>(true)
-                ?? arena?.GetComponentInChildren<PlayerInputProvider>(true)
-                ?? sessionWorldRoot.GetComponentInChildren<PlayerInputProvider>(true);
+            IEntityFrameInputProvider<PlayerInputContext> inputProvider = ResolvePlayerInputProvider(arena, gameViewRoot, sessionWorldRoot);
             PlayerBehaviorRunner runner = player.GetComponentInChildren<PlayerBehaviorRunner>(true);
             if (runner != null && inputProvider != null)
             {
                 runner.AssignInputProvider(inputProvider);
             }
 
-            WireEnemyInputProviders(enemyService, player);
+            WireEnemyInputProviders(enemyService, player, sharedEnemyFrameContext);
 
             IReadOnlyList<CinemachineVirtualCamera> battleCameras = ResolveBattleCameras(arena, gameViewRoot, sessionWorldRoot);
             for (int i = 0; i < battleCameras.Count; i++)
@@ -275,12 +278,24 @@ namespace Madbox.Battle
             return result;
         }
 
-        private static void WireEnemyInputProviders(EnemyService enemyService, Player player)
+        private static IEntityFrameInputProvider<PlayerInputContext> ResolvePlayerInputProvider(Arena arena, Transform gameViewRoot, Transform sessionWorldRoot)
         {
-            if (enemyService == null || player == null)
+            PlayerInputProvider inputProvider =
+                gameViewRoot?.GetComponentInChildren<PlayerInputProvider>(true)
+                ?? arena?.GetComponentInChildren<PlayerInputProvider>(true)
+                ?? sessionWorldRoot?.GetComponentInChildren<PlayerInputProvider>(true)
+                ?? UnityEngine.Object.FindAnyObjectByType<PlayerInputProvider>(FindObjectsInactive.Include);
+            return inputProvider;
+        }
+
+        private static void WireEnemyInputProviders(EnemyService enemyService, Player player, EnemyFrameContextProvider sharedContext)
+        {
+            if (enemyService == null || player == null || sharedContext == null)
             {
                 return;
             }
+
+            sharedContext.SetPlayerRoot(player.gameObject);
 
             IReadOnlyCollection<Enemy> aliveEnemies = enemyService.GetAllAlive();
             foreach (Enemy enemy in aliveEnemies)
@@ -290,10 +305,10 @@ namespace Madbox.Battle
                     continue;
                 }
 
-                EnemyFrameContextProvider provider = enemy.GetComponentInChildren<EnemyFrameContextProvider>(true);
-                if (provider != null)
+                EnemyBehaviorRunner behaviorRunner = enemy.GetComponentInChildren<EnemyBehaviorRunner>(true);
+                if (behaviorRunner != null)
                 {
-                    provider.SetPlayerRoot(player.gameObject);
+                    behaviorRunner.AssignInputProvider(sharedContext);
                 }
             }
         }

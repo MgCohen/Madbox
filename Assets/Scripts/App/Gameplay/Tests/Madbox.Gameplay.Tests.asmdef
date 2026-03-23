@@ -5,6 +5,8 @@
         "Madbox.Gameplay",
         "Madbox.Levels",
         "Madbox.Battle",
+        "Madbox.Player",
+        "Madbox.Entities",
         "Scaffold.MVVM.View",
         "Unity.TextMeshPro",
         "UnityEngine.UI",

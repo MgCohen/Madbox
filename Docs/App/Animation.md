@@ -17,6 +17,7 @@
 | `AnimationEventContext` | Read-only struct: `Animator` on the router object and matching `AnimationEventDefinition`. |
 | `AnimationEventRouter` | Single Unity animation callback → multicast `Action<AnimationEventContext>` registered per `AnimationEventDefinition`. |
 | `EntityAttributeAnimatorDriver` | Maps `EntityAttribute` → `AnimationAttribute` on `AnimationController` when attribute values change; assign the `Entity` (or resolve from parent). |
+| `DamageReactor` | Subscribes to `Damageable.Damaged` only; after each hit, plays `damagedStateName` if still alive, otherwise `deathStateName`. |
 
 ## Testing
 

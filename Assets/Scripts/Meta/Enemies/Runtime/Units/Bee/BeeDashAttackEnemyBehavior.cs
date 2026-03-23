@@ -183,12 +183,15 @@ namespace Madbox.Enemies
             {
                 ApplyDashImpulseIfNeeded(body, dashImpulse);
             }
-            else
+            else if (body != null && body.isKinematic == false && dashSpeed > 0f)
             {
-                if (dashSpeed > 0f)
-                {
-                    self.position += dashDirectionFlat * (dashSpeed * deltaTime);
-                }
+                Vector3 v = body.velocity;
+                Vector3 planar = dashDirectionFlat * dashSpeed;
+                body.velocity = new Vector3(planar.x, v.y, planar.z);
+            }
+            else if (dashSpeed > 0f)
+            {
+                self.position += dashDirectionFlat * (dashSpeed * deltaTime);
             }
 
             dashTimeRemaining = Mathf.Max(0f, dashTimeRemaining - deltaTime);

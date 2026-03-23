@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Scaffold.Navigation.Contracts;
 using Scaffold.MVVM.Binding;
 using System.Collections.Generic;

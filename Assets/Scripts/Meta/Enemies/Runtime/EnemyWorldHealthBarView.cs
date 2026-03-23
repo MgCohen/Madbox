@@ -11,7 +11,7 @@ namespace Madbox.Enemies
     [DisallowMultipleComponent]
     public sealed class EnemyWorldHealthBarView : MonoBehaviour
     {
-        private const float BarWorldWidth = 0.9f;
+        private const float BarWorldWidth = 1.0f;
 
         private const float BarWorldHeight = 0.12f;
 

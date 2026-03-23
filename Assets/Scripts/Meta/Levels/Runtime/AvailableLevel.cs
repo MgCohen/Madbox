@@ -16,5 +16,7 @@ namespace Madbox.Levels
         public LevelDefinition Definition { get; }
 
         public LevelAvailabilityState AvailabilityState { get; }
+
+        public bool IsBlocked => AvailabilityState == LevelAvailabilityState.Blocked;
     }
 }

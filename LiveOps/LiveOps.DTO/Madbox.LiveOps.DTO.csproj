@@ -8,4 +8,12 @@
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
+
+  <PropertyGroup>
+    <UnityPluginsDir>$(MSBuildThisFileDirectory)..\..\Assets\Plugins\Madbox.LiveOps.DTO\</UnityPluginsDir>
+  </PropertyGroup>
+  <Target Name="CopyDtoToUnityPlugins" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(UnityPluginsDir)$(TargetFileName)" SkipUnchangedFiles="false" />
+    <Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFiles="$(UnityPluginsDir)$(TargetName).pdb" SkipUnchangedFiles="true" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
+  </Target>
 </Project>

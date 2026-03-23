@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 814b6547148aad0489c3cd8f9121f827, type: 3}
   m_Name: 30 Seconds - Lose
   m_EditorClassIdentifier: 
-  elapsedSeconds: 5
+  elapsedSeconds: 30
   endReason: 1

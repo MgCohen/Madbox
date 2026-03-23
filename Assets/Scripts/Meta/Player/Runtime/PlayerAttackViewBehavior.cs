@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Madbox.Players
 {
     /// <summary>
-    /// Overlap sphere using attack range for colliders with <see cref="Enemy"/>; drives the attack animator bool while a target is held.
+    /// Uses <see cref="Physics.OverlapSphere"/> at attack range to find enemy colliders, then filters by the same horizontal distance as retention and hit validation; drives the attack animator bool while a target is held.
     /// Facing runs in <see cref="Execute"/> while a target is held.
     /// </summary>
     public sealed class PlayerAttackViewBehavior : MonoBehaviour, IPlayerBehavior
@@ -42,8 +42,14 @@ namespace Madbox.Players
         [Min(0f)]
         private float attackDamageWhenAttributeMissing = 1f;
 
+        [SerializeField]
+        [Tooltip("When set, this transform is rotated toward the attack target. When null, uses the Player component on a parent (typically the hero root), matching movement facing. Assign when the behavior lives on a child object (e.g. Behaviours).")]
+        private Transform facingRoot;
+
         private Player currentPlayerData;
         private Transform currentAttackTarget;
+
+        private Transform facingTarget;
 
         private void Awake()
         {
@@ -55,6 +61,16 @@ namespace Madbox.Players
             if (animationEventRouter == null)
             {
                 animationEventRouter = GetComponentInChildren<AnimationEventRouter>(true);
+            }
+
+            if (facingRoot != null)
+            {
+                facingTarget = facingRoot;
+            }
+            else
+            {
+                Player player = GetComponentInParent<Player>();
+                facingTarget = player != null ? player.transform : transform;
             }
         }
 
@@ -129,10 +145,20 @@ namespace Madbox.Players
 
         public void Execute(Player data, in PlayerInputContext _, float deltaTime)
         {
-            if (currentAttackTarget != null)
+            if (currentAttackTarget == null)
             {
-                FaceToward(currentAttackTarget);
+                return;
             }
+
+            float range = data != null ? data.GetFloatAttribute(attackRangeAttribute) : 0f;
+            if (range <= 0f || !IsViableAttackTarget(currentAttackTarget) || !IsInHorizontalRange(currentAttackTarget, range))
+            {
+                currentAttackTarget = null;
+                SetAttacking(false);
+                return;
+            }
+
+            FaceToward(currentAttackTarget);
         }
 
         public void OnQuit(Player data)
@@ -155,7 +181,7 @@ namespace Madbox.Players
                 return;
             }
 
-            Damageable damageable = currentAttackTarget.GetComponentInParent<Damageable>();
+            Damageable damageable = TryResolveEnemyDamageable(currentAttackTarget);
             if (damageable == null || !damageable.IsAlive)
             {
                 return;
@@ -167,7 +193,7 @@ namespace Madbox.Players
                 return;
             }
 
-            damageable.TryApplyDamage(damage, transform.position);
+            damageable.TryApplyDamage(damage, facingTarget.position);
         }
 
         private float ResolveAttackDamage(Player data)
@@ -190,14 +216,15 @@ namespace Madbox.Players
 
         private void FaceToward(Transform target)
         {
-            Vector3 dir = target.position - transform.position;
+            Transform origin = facingTarget != null ? facingTarget : transform;
+            Vector3 dir = target.position - origin.position;
             dir.y = 0f;
             if (dir.sqrMagnitude < 0.0001f)
             {
                 return;
             }
 
-            transform.rotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
+            origin.rotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
         }
 
         private bool IsInHorizontalRange(Transform target, float range)
@@ -207,7 +234,8 @@ namespace Madbox.Players
                 return false;
             }
 
-            Vector3 delta = target.position - transform.position;
+            Transform origin = facingTarget != null ? facingTarget : transform;
+            Vector3 delta = target.position - origin.position;
             delta.y = 0f;
             return delta.sqrMagnitude <= range * range;
         }
@@ -219,11 +247,31 @@ namespace Madbox.Players
                 return false;
             }
 
-            Damageable d = target.GetComponentInParent<Damageable>();
+            if (target.GetComponentInParent<Enemy>() == null)
+            {
+                return false;
+            }
+
+            Damageable d = TryResolveEnemyDamageable(target);
             return d == null || d.IsAlive;
         }
 
-        private Vector3 RayOrigin => transform.position + Vector3.up * rayOriginHeight;
+        /// <summary>
+        /// Attack targeting uses the enemy root (see <see cref="TryAcquireEnemyByOverlapSphere"/>). Damageable may live on a child (e.g. a "reactors" sub-object), so we resolve from descendants, not parents.
+        /// </summary>
+        private static Damageable TryResolveEnemyDamageable(Transform enemyRoot)
+        {
+            return enemyRoot != null ? enemyRoot.GetComponentInChildren<Damageable>(true) : null;
+        }
+
+        private Vector3 RayOrigin
+        {
+            get
+            {
+                Transform t = facingTarget != null ? facingTarget : transform;
+                return t.position + Vector3.up * rayOriginHeight;
+            }
+        }
 
         private bool TryAcquireEnemyByOverlapSphere(float range, out Transform enemy)
         {
@@ -245,6 +293,12 @@ namespace Madbox.Players
                 }
 
                 if (!IsViableAttackTarget(enemyData.transform))
+                {
+                    continue;
+                }
+
+                // Same horizontal limit as retention and hit validation; overlap alone can still hit large colliders when the enemy root is past range.
+                if (!IsInHorizontalRange(enemyData.transform, range))
                 {
                     continue;
                 }

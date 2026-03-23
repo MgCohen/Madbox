@@ -8,7 +8,7 @@ namespace Madbox.Enemies
     /// <summary>
     /// Orchestrates enemy lifecycle: spawns via <see cref="EnemyFactory"/> and tracks alive instances.
     /// Dead enemies are removed from the alive set immediately so win rules see the correct count,
-    /// while optional <see cref="EnemyDeathLifecycle"/> delays <see cref="Object.Destroy"/> for death presentation.
+    /// while <see cref="Damageable.DestroyDelayAfterDeathSeconds"/> on that enemy <see cref="Damageable"/> can delay <see cref="Object.Destroy"/> after death.
     /// </summary>
     public sealed class EnemyService
     {
@@ -191,10 +191,10 @@ namespace Madbox.Enemies
             UnsubscribeDeath(enemy);
 
             float delaySeconds = 0f;
-            EnemyDeathLifecycle lifecycle = enemy.GetComponent<EnemyDeathLifecycle>();
-            if (lifecycle != null)
+            Damageable damageable = enemy.GetComponentInChildren<Damageable>(true);
+            if (damageable != null)
             {
-                delaySeconds = Mathf.Max(0f, lifecycle.DestroyDelaySeconds);
+                delaySeconds = Mathf.Max(0f, damageable.DestroyDelayAfterDeathSeconds);
             }
 
             if (delaySeconds <= 0f)

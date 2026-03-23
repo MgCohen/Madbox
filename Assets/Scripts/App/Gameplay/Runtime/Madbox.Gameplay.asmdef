@@ -7,6 +7,7 @@
         "Scaffold.MVVM.Base",
         "Scaffold.Navigation",
         "Madbox.Levels",
+        "Madbox.Gold",
         "Madbox.Battle",
         "Madbox.SceneFlow",
         "Madbox.GameView",
@@ -15,7 +16,9 @@
         "VContainer",
         "Unity.TextMeshPro",
         "UnityEngine.UI",
-        "Madbox.Scope"
+        "Madbox.Scope",
+        "Madbox.Player",
+        "Madbox.Entities"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

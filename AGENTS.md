@@ -22,9 +22,9 @@ Directory layout, module relationships, and architectural structure are document
 ## Code Rules (Non-Negotiable)
 
 1. **English-Only Outputs**: All generated content (code comments, docs, plans, commit messages, test names, UI placeholder text, and agent replies) must be in English, regardless of the input language (typed or voice).
-2. **Separation of Concerns**: Never couple core logic with Unity-specific presentation.
+2. **Separation of Concerns**: Keep App/UI and scene-specific presentation separate from unrelated modules. The `Core/` folder is not “Unity-free by definition”—assemblies such as **`Madbox.Entities`** intentionally use `UnityEngine` (for example `MonoBehaviour` components for health and lifecycle). Do not treat “under Core” as a ban on engine APIs.
 3. **Modular Integrity**: Declare all dependencies explicitly via `.asmdef`/`.csproj`. Never bypass architectural boundaries.
-4. **No MonoBehaviours in Core**: MonoBehaviours are restricted to bootstrap and presentation layers only.
+4. **MonoBehaviours**: Use them in bootstrap, App/Infra presentation, and in Core modules that own engine-facing gameplay building blocks (for example **`Madbox.Entities`**). Do not add MonoBehaviours to assemblies that are intentionally Unity-free (`noEngineReferences: true` in their `.asmdef`).
 5. **Mandatory Tests**: Every module must have tests.
 6. **Documentation**: Every module needs a `.md` file or folder under `Docs/`.
 7. **Plans go in `Plans/`**: All planning documents belong there.

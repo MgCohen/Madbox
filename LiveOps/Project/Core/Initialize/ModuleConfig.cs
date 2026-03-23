@@ -1,6 +1,5 @@
 using GameModule.GameModule;
 using GameModule.Response;
-using GameModule.Sample;
 using GameModule.ModuleFetchData;
 using GameModule.ModuleFetchData.Unity;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,10 +34,6 @@ public partial class ModuleConfig : ICloudCodeSetup
 
         RegisterScoped<SignalModule>(config);
         RegisterScoped<ModuleRequestHandler>(config);
-
-        RegisterModuleScoped<SimpleModule>(config);
-        RegisterModuleScoped<ReactiveModule>(config);
-        RegisterModuleScoped<CounterModule>(config);
 
         RegisterModuleScoped<AdsService>(config);
         RegisterModuleScoped<GoldModule>(config);

@@ -4,27 +4,15 @@ using UnityEngine;
 namespace Madbox.Enemies
 {
     /// <summary>
-    /// Supplies <see cref="EnemyInputContext"/> with a serialized player root; resolves <see cref="IPlayerData"/> once.
-    /// Wire as the behavior runner's input provider.
+    /// Supplies <see cref="EnemyInputContext"/> with a player root; resolves <see cref="IPlayerData"/> once per <see cref="SetPlayerRoot"/>.
+    /// The battle session creates one instance and wires every <see cref="EnemyBehaviorRunner"/> to it, then calls <see cref="SetPlayerRoot"/> with the spawned hero.
     /// </summary>
-    [DisallowMultipleComponent]
-    [RequireComponent(typeof(Enemy))]
-    public sealed class EnemyFrameContextProvider : MonoBehaviour, IEntityFrameInputProvider<EnemyInputContext>
+    public sealed class EnemyFrameContextProvider : IEntityFrameInputProvider<EnemyInputContext>
     {
-        [SerializeField]
-        [Tooltip("Root GameObject that has a component implementing IPlayerData (typically the hero).")]
         private GameObject playerRoot;
 
         private IPlayerData playerData;
 
-        private void Awake()
-        {
-            ResolvePlayerData();
-        }
-
-        /// <summary>
-        /// Call after instantiating if <see cref="playerRoot"/> is assigned at runtime.
-        /// </summary>
         public void SetPlayerRoot(GameObject root)
         {
             playerRoot = root;

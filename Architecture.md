@@ -5,15 +5,16 @@ This document is the architecture entrypoint for Madbox. It describes the curren
 ## TL;DR
 
 - Madbox is a modular Unity project with explicit assembly boundaries under `Assets/Scripts/`.
-- Core gameplay logic is kept in pure C# modules; Unity-specific behavior stays in app/presentation layers.
+- The **`Core/`** script folder groups shared gameplay foundations; it is **not** a guarantee that every assembly under it is Unity-free. Some Core assemblies use `UnityEngine` on purpose (for example **`Madbox.Entities`**: ScriptableObjects, `MonoBehaviour` health and lifecycle hooks). Other modules may set `noEngineReferences: true` in `.asmdef` when they are intentionally engine-agnostic.
+- UI and app-specific presentation stay in App/Infra; keep cross-module dependencies explicit and avoid leaking view concerns into unrelated modules.
 - Architecture enforcement is layered: docs standards, `.asmdef` dependency boundaries, and custom Roslyn analyzers.
 - Startup composition follows deterministic phases (`Infra -> Core -> Meta -> Game -> App`) aligned with research flows.
-- Current state updated on 2026-03-18.
+- Current state updated on 2026-03-23.
 
 ## Architectural Drivers
 
 - Keep module boundaries explicit and mechanically enforceable.
-- Preserve testability by isolating domain logic from Unity runtime concerns.
+- Preserve testability: prefer plain C# and narrow surfaces where it helps; use EditMode tests without scenes when possible.
 - Keep startup predictable and diagnosable with deterministic scope initialization.
 - Make quality checks repeatable through repository scripts and analyzer diagnostics.
 
@@ -28,8 +29,8 @@ Madbox is a modular Unity project with architecture controls enforced through:
 
 ## Constraints and Invariants
 
-- Core/domain assemblies must not depend on `UnityEngine` APIs.
-- MonoBehaviour usage is restricted to bootstrap/app/presentation integrations.
+- **`Assets/Scripts/Core/` is a physical grouping, not “Unity-free by definition.”** Whether an assembly references `UnityEngine` is determined per `.asmdef` (for example `Madbox.Entities` uses the engine; some other assemblies use `noEngineReferences: true` where they stay agnostic).
+- MonoBehaviour usage is allowed in Core when the module owns engine-facing gameplay building blocks (again, `Madbox.Entities` is the canonical example). Prefer keeping UI-specific MonoBehaviours in App/Infra presentation layers.
 - All cross-module dependencies must be declared in `.asmdef` files; no hidden references.
 - Bootstrap/composition root owns concrete wiring; runtime modules consume contracts/interfaces.
 - Any bug fix must include or update a regression test before completion.
@@ -63,7 +64,7 @@ flowchart LR
     subgraph Client[Madbox Unity Client]
       Bootstrap[Bootstrap Scope + DI]
       AppFlow[App Navigation and Views]
-      Domain[Core Domain Simulation]
+      Domain[Core and Meta Gameplay]
       Bootstrap --> AppFlow
       AppFlow --> Domain
     end
@@ -192,13 +193,13 @@ stateDiagram-v2
 Allowed:
 
 - Explicit `.asmdef` references between modules.
-- Pure C# domain logic in Core/Meta modules.
+- Domain and gameplay logic in Core/Meta modules, with or without `UnityEngine` per assembly choice.
 - Framework dependencies (`VContainer`, navigation/event adapters) in infra/bootstrap modules.
 
 Forbidden:
 
 - Hidden dependencies that bypass declared assembly references.
-- Unity-facing runtime behavior inside pure domain modules.
+- Putting App/UI or scene-specific presentation concerns into modules that are not meant to own them (keep boundaries intentional).
 - Direct production runtime coupling to analyzer implementation projects.
 
 ## Quality Attributes and Tradeoffs
@@ -209,9 +210,9 @@ Forbidden:
 - Deterministic startup over implicit registration:
   - Pros: predictable initialization and easier fault isolation.
   - Tradeoff: phase ordering must be maintained intentionally.
-- Domain authority over view authority:
-  - Pros: testable and replayable game rules.
-  - Tradeoff: adapter translation layers are required for Unity events/physics.
+- Clear module ownership over ad-hoc coupling:
+  - Pros: testable contracts and predictable dependencies.
+  - Tradeoff: adapter layers and explicit `.asmdef` edges when mixing engine and non-engine code.
 - Scripted validation over ad-hoc checks:
   - Pros: repeatable quality gate for contributors and agents.
   - Tradeoff: longer feedback loop than compile-only checks.
@@ -249,6 +250,7 @@ Architecture controls and policy files:
 
 ## Change Log
 
+- 2026-03-23: Documented that Core script folders may include Unity-engine references (notably `Madbox.Entities`); removed the outdated invariant that all Core/domain assemblies must be Unity-free.
 - 2026-03-22: Moved `Madbox.Battle` from Core to App (`Assets/Scripts/App/Battle/`); updated module diagram and runtime source path.
 - 2026-03-18: Reorganized the document to match architecture documentation standard; added system context, module dependency, startup/battle/runtime state diagrams, invariants, and quality-tradeoff sections.
 - 2026-03-18: Synced docs map with current module docs and aligned startup/runtime language with research flow documents.

@@ -20,7 +20,6 @@ namespace Madbox.Gold.Tests
             Assert.AreEqual(100, data.Current);
             Assert.AreEqual(0, data.Min);
             Assert.AreEqual(999999, data.Max);
-            Assert.AreEqual(50, data.DefaultRewardAmount);
         }
     }
 }

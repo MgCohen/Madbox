@@ -1,9 +1,11 @@
-using System.Collections;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
-using GameModuleDTO.Modules.Level;
+using CommunityToolkit.Mvvm.ComponentModel;
+using Madbox.Players;
 using Madbox.Levels;
 using Madbox.Levels.Rules;
+using Madbox.Gold.Contracts;
 using Madbox.Scope.Contracts;
 using Scaffold.MVVM;
 using UnityEngine;
@@ -11,12 +13,17 @@ using VContainer;
 
 namespace Madbox.App.Gameplay
 {
-    public sealed class GameViewModel : ViewModel
+    public sealed partial class GameViewModel : ViewModel
     {
         public GameViewModel(LevelDefinition selectedLevel)
         {
             this.selectedLevel = selectedLevel ?? throw new System.ArgumentNullException(nameof(selectedLevel));
         }
+
+        [ObservableProperty]
+        private PlayerViewModel player;
+
+        private Player syncedSessionPlayer;
 
         private readonly LevelDefinition selectedLevel;
 
@@ -24,8 +31,43 @@ namespace Madbox.App.Gameplay
         private GameSessionCoordinator sessionCoordinator;
         [Inject]
         private ILevelService levelService;
+        [Inject]
+        private IGoldService goldService;
 
+        public event System.Action SessionReady;
         public event System.Action<GameEndReason> SessionCompleted;
+
+        protected override void Initialize()
+        {
+            base.Initialize();
+        }
+
+        /// <summary>
+        /// Keeps <see cref="Player"/> in sync with the running session's <see cref="Player"/> instance.
+        /// Creates and binds a new <see cref="PlayerViewModel"/> when the session player reference changes.
+        /// </summary>
+        public void SyncSessionPlayer(Player nextPlayer)
+        {
+            if (ReferenceEquals(nextPlayer, syncedSessionPlayer))
+            {
+                return;
+            }
+
+            syncedSessionPlayer = nextPlayer;
+
+            if (Player != null)
+            {
+                Player.TearDown();
+                Player = null;
+            }
+
+            if (nextPlayer == null)
+            {
+                return;
+            }
+
+            Player = BindChildViewModel(new PlayerViewModel(nextPlayer));
+        }
 
         public void BeginSessionLoad(MonoBehaviour coroutineHost)
         {
@@ -33,8 +75,8 @@ namespace Madbox.App.Gameplay
             {
                 sessionCoordinator.SessionCompleted -= HandleSessionCompleted;
                 sessionCoordinator.SessionCompleted += HandleSessionCompleted;
+                _ = StartSessionAsync(coroutineHost);
             }
-            coroutineHost.StartCoroutine(LoadSessionRoutine(coroutineHost, coroutineHost != null ? coroutineHost.transform : null));
         }
 
         public void Tick(float deltaTime)
@@ -47,86 +89,69 @@ namespace Madbox.App.Gameplay
             sessionCoordinator?.TryEquipWeaponSlot(weaponSlotIndex);
         }
 
-        private IEnumerator LoadSessionRoutine(MonoBehaviour host, Transform gameViewRoot)
-        {
-            Task sessionTask = sessionCoordinator.RunSessionAsync(selectedLevel, gameViewRoot, CancellationToken.None);
-            yield return new WaitUntil(() => sessionTask.IsCompleted);
-            if (sessionTask.IsFaulted && sessionTask.Exception != null)
-            {
-                Debug.LogException(sessionTask.Exception.GetBaseException(), host);
-            }
-        }
+        public Player TryGetSessionPlayer() => sessionCoordinator?.SessionPlayer;
 
-        public void ExitToMenu(MonoBehaviour coroutineHost)
+        public void ExitToMenu()
         {
-            if (coroutineHost == null || navigation == null)
+            if (navigation == null)
             {
                 return;
             }
 
+            SyncSessionPlayer(null);
+
             if (sessionCoordinator != null)
             {
                 sessionCoordinator.SessionCompleted -= HandleSessionCompleted;
-            }
-
-            coroutineHost.StartCoroutine(ExitRoutine());
-        }
-
-        private IEnumerator ExitRoutine()
-        {
-            if (sessionCoordinator != null)
-            {
-                Task teardown = sessionCoordinator.TeardownSessionAsync(CancellationToken.None);
-                yield return new WaitUntil(() => teardown.IsCompleted);
+                _ = sessionCoordinator.TeardownSessionAsync(CancellationToken.None);
             }
 
             navigation.Return();
         }
 
-        private async void HandleSessionCompleted(GameEndReason reason)
+        private void HandleSessionCompleted(GameEndReason reason)
         {
-            if (reason == GameEndReason.Win && levelService != null)
+            if (reason == GameEndReason.Win && levelService != null && selectedLevel != null && selectedLevel.LevelId > 0)
             {
-                try
+                int optimisticGold = 0;
+                if (levelService.TryApplyOptimisticCompletion(selectedLevel, out int goldRewardGranted))
                 {
-                    AvailableLevel selectedAvailableLevel = FindSelectedAvailableLevel();
-                    if (selectedAvailableLevel != null)
+                    optimisticGold = goldRewardGranted;
+                    if (optimisticGold > 0 && goldService != null)
                     {
-                        await levelService.CompleteLevelAsync(selectedAvailableLevel, CancellationToken.None);
+                        goldService.ApplyOptimisticCompletionReward(optimisticGold);
                     }
                 }
-                catch (System.Exception ex)
-                {
-                    UnityEngine.Debug.LogException(ex);
-                }
+
+                _ = CompleteLevelAfterWinAsync();
             }
 
             SessionCompleted?.Invoke(reason);
         }
 
-        private AvailableLevel FindSelectedAvailableLevel()
+        private async Task CompleteLevelAfterWinAsync()
         {
-            var levels = levelService.GetAvailableLevels();
-            if (levels == null)
+            try
             {
-                return null;
+                await levelService.CompleteLevelAsync(selectedLevel, CancellationToken.None);
             }
-
-            for (int i = 0; i < levels.Count; i++)
+            catch (Exception ex)
             {
-                AvailableLevel level = levels[i];
-                if (level?.Definition == null)
-                {
-                    continue;
-                }
-
-                if (ReferenceEquals(level.Definition, selectedLevel) || level.Definition.LevelId == selectedLevel.LevelId)
-                {
-                    return level;
-                }
+                Debug.LogException(ex);
             }
+        }
 
-            return new AvailableLevel(selectedLevel, LevelAvailabilityState.Unlocked);
+        private async Task StartSessionAsync(MonoBehaviour logContext)
+        {
+            try
+            {
+                await sessionCoordinator.RunSessionAsync(selectedLevel, CancellationToken.None);
+                SessionReady?.Invoke();
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogException(ex, logContext);
+            }
         }
 
     }

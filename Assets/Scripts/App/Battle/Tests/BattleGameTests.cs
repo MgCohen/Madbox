@@ -332,7 +332,7 @@ namespace Madbox.Battle.Tests
             try
             {
                 Enemy enemy = enemyGo.AddComponent<Enemy>();
-                EnemyFrameContextProvider provider = enemyGo.AddComponent<EnemyFrameContextProvider>();
+                EnemyFrameContextProvider provider = new EnemyFrameContextProvider();
                 enemy.Initialize();
 
                 EnemyService enemyService = new EnemyService(new EnemyFactory());
@@ -344,7 +344,7 @@ namespace Madbox.Battle.Tests
                 MethodInfo wire = typeof(BattleGameFactory).GetMethod("WireEnemyInputProviders", BindingFlags.NonPublic | BindingFlags.Static);
                 Assert.IsNotNull(wire, "Expected private WireEnemyInputProviders helper.");
 
-                wire.Invoke(null, new object[] { enemyService, player });
+                wire.Invoke(null, new object[] { enemyService, player, provider });
 
                 EnemyInputContext input = provider.GetFrameInput();
                 Assert.AreSame(player, input.PlayerData);

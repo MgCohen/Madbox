@@ -73,7 +73,7 @@ namespace GameModule.Modules.Level
             int reward = config.RewardPerLevel;
             if (reward > 0)
             {
-                await _goldModule.AddGoldToPlayer(context, Player, remoteConfig, reward);
+                await _goldModule.AddGoldToPlayer(context, Player, remoteConfig, reward, enqueueNestedResponse: true);
             }
 
             _logger.LogInformation("[LevelService] Level {LevelId} completed successfully for player {PlayerId}", request.LevelId, context.PlayerId);

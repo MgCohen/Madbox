@@ -24,9 +24,7 @@ namespace Madbox.Levels.Tests
             EmptyGroupProvider provider = new EmptyGroupProvider();
             LevelService sut = new LevelService(stub, provider);
             LevelDefinition def = CreateLevelDefinition(3);
-            AvailableLevel level = new AvailableLevel(def, LevelAvailabilityState.Unlocked);
-
-            CompleteLevelResponse result = sut.CompleteLevelAsync(level, CancellationToken.None).GetAwaiter().GetResult();
+            CompleteLevelResponse result = sut.CompleteLevelAsync(def, CancellationToken.None).GetAwaiter().GetResult();
 
             Assert.That(result, Is.SameAs(expected));
             Assert.That(stub.LastLevelId, Is.EqualTo(3));
@@ -53,7 +51,7 @@ namespace Madbox.Levels.Tests
                 LevelService sut = container.Resolve<LevelService>();
                 ((IAsyncLayerInitializable)sut).InitializeAsync(container, CancellationToken.None).GetAwaiter().GetResult();
 
-                _ = sut.CompleteLevelAsync(new AvailableLevel(levelOne, LevelAvailabilityState.Unlocked), CancellationToken.None).GetAwaiter().GetResult();
+                _ = sut.CompleteLevelAsync(levelOne, CancellationToken.None).GetAwaiter().GetResult();
 
                 IReadOnlyList<AvailableLevel> levels = sut.GetAvailableLevels();
                 Assert.That(levels.Count, Is.EqualTo(2));
@@ -111,9 +109,16 @@ namespace Madbox.Levels.Tests
 
         private static LevelConfig CreateConfig(params int[] ids)
         {
+            return CreateConfig(ids, rewardPerLevel: 0);
+        }
+
+        private static LevelConfig CreateConfig(int[] ids, int rewardPerLevel)
+        {
             LevelConfig config = new LevelConfig();
-            FieldInfo field = typeof(LevelConfig).GetField("_levels", BindingFlags.NonPublic | BindingFlags.Instance);
-            field.SetValue(config, new List<int>(ids));
+            FieldInfo levelsField = typeof(LevelConfig).GetField("_levels", BindingFlags.NonPublic | BindingFlags.Instance);
+            levelsField.SetValue(config, new List<int>(ids));
+            FieldInfo rewardField = typeof(LevelConfig).GetField("_rewardPerLevel", BindingFlags.NonPublic | BindingFlags.Instance);
+            rewardField.SetValue(config, rewardPerLevel);
             return config;
         }
 
@@ -208,5 +213,33 @@ namespace Madbox.Levels.Tests
                 return Task.FromResult((TResponse)(object)response);
             }
         }
+
+        private sealed class DelayedStubLiveOpsForComplete : ILiveOpsService
+        {
+            private readonly TaskCompletionSource<CompleteLevelResponse> responseTcs = new TaskCompletionSource<CompleteLevelResponse>();
+
+            public T GetModuleData<T>() where T : class, IGameModuleData
+            {
+                return default(T);
+            }
+
+            public Task<TResponse> CallAsync<TResponse>(ModuleRequest<TResponse> request, CancellationToken cancellationToken = default) where TResponse : ModuleResponse
+            {
+                return AwaitResponse<TResponse>(cancellationToken);
+            }
+
+            private async Task<TResponse> AwaitResponse<TResponse>(CancellationToken cancellationToken) where TResponse : ModuleResponse
+            {
+                CompleteLevelResponse response = await responseTcs.Task;
+                cancellationToken.ThrowIfCancellationRequested();
+                return (TResponse)(object)response;
+            }
+
+            public void Complete(CompleteLevelResponse response)
+            {
+                responseTcs.TrySetResult(response);
+            }
+        }
+
     }
 }

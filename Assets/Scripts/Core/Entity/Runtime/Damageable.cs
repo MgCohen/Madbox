@@ -47,6 +47,8 @@ namespace Madbox.Entities
     /// </summary>
     public sealed class Damageable : MonoBehaviour
     {
+        private static readonly Func<float> DefaultNowProvider = () => Time.time;
+
         [SerializeField]
         private Entity entity;
 
@@ -58,6 +60,19 @@ namespace Madbox.Entities
 
         [SerializeField]
         private bool resetHealthInAwake = true;
+
+        [SerializeField]
+        [Min(0f)]
+        private float damageDelaySeconds;
+
+        [SerializeField]
+        [Min(0f)]
+        [Tooltip("Optional delay before the owning hierarchy root is destroyed after death (e.g. enemy death animation). Read by orchestration such as EnemyService.")]
+        private float destroyDelayAfterDeathSeconds;
+
+        private float nextDamageAllowedAt;
+
+        private Func<float> nowProvider = DefaultNowProvider;
 
         public event EventHandler<BeforeDamageAppliedEventArgs> BeforeDamageApplied;
 
@@ -72,6 +87,10 @@ namespace Madbox.Entities
         public bool IsAlive => currentHp > 0f;
 
         public float MaxHp => ComputeMaxHp();
+
+        public float DamageDelaySeconds => damageDelaySeconds;
+
+        public float DestroyDelayAfterDeathSeconds => destroyDelayAfterDeathSeconds;
 
         private float ComputeMaxHp()
         {
@@ -115,6 +134,11 @@ namespace Madbox.Entities
                 return false;
             }
 
+            if (damageDelaySeconds > 0f && nowProvider() < nextDamageAllowedAt)
+            {
+                return false;
+            }
+
             var before = new BeforeDamageAppliedEventArgs(amount, attackerWorldPosition);
             BeforeDamageApplied?.Invoke(this, before);
             if (before.Cancel || before.Amount <= 0f)
@@ -130,7 +154,28 @@ namespace Madbox.Entities
                 Died?.Invoke(this, EventArgs.Empty);
             }
 
+            if (damageDelaySeconds > 0f)
+            {
+                nextDamageAllowedAt = nowProvider() + damageDelaySeconds;
+            }
+
             return true;
+        }
+
+        private void OnDisable()
+        {
+            nextDamageAllowedAt = 0f;
+        }
+
+        private void OnValidate()
+        {
+            damageDelaySeconds = Mathf.Max(0f, damageDelaySeconds);
+            destroyDelayAfterDeathSeconds = Mathf.Max(0f, destroyDelayAfterDeathSeconds);
+        }
+
+        internal void SetNowProviderForTests(Func<float> provider)
+        {
+            nowProvider = provider ?? DefaultNowProvider;
         }
     }
 }

@@ -103,6 +103,29 @@ namespace Madbox.LiveOps.Tests
         }
 
         [Test]
+        public void CallAsync_CompleteLevelResponse_WithNestedGoldChangedResponse_DispatchesGoldChangedHandler()
+        {
+            GoldChangedResponse nested = new GoldChangedResponse(100, 25);
+            CompleteLevelResponse root = new CompleteLevelResponse(true, null, 1);
+            root.Responses.Add(nested);
+            TypedResponseCloudStub<CompleteLevelResponse> cloudCode = new TypedResponseCloudStub<CompleteLevelResponse>(root);
+            CountingGoldChangedHandler handler = new CountingGoldChangedHandler();
+            ContainerBuilder builder = new ContainerBuilder();
+            builder.RegisterInstance(cloudCode).As<ICloudCodeModuleService>();
+            builder.RegisterInstance(handler).AsImplementedInterfaces();
+            builder.Register<LiveOpsService>(Lifetime.Singleton);
+            using (IObjectResolver container = builder.Build())
+            {
+                LiveOpsService sut = container.Resolve<LiveOpsService>();
+                CompleteLevelRequest request = new CompleteLevelRequest(1);
+                sut.CallAsync(request).GetAwaiter().GetResult();
+            }
+
+            Assert.That(handler.InvocationCount, Is.EqualTo(1));
+            Assert.That(handler.LastDiff, Is.EqualTo(25));
+        }
+
+        [Test]
         public void CallAsync_DispatchesHandlersOnlyForRootLevelResponses()
         {
             GoldResponse inner = new GoldResponse(2);
@@ -142,6 +165,39 @@ namespace Madbox.LiveOps.Tests
                 }
 
                 return Task.FromResult(default(T));
+            }
+        }
+
+        private sealed class TypedResponseCloudStub<TExpected> : ICloudCodeModuleService where TExpected : ModuleResponse
+        {
+            private readonly TExpected response;
+
+            public TypedResponseCloudStub(TExpected response)
+            {
+                this.response = response;
+            }
+
+            public Task<T> CallEndpointAsync<T>(string module, string endpoint, int maxRetries = 2, int retryCall = 2, Dictionary<string, object> payload = null, CancellationToken cancellationToken = default)
+            {
+                if (typeof(T) == typeof(TExpected))
+                {
+                    return Task.FromResult((T)(object)response);
+                }
+
+                return Task.FromResult(default(T));
+            }
+        }
+
+        private sealed class CountingGoldChangedHandler : IResponseHandler<GoldChangedResponse>
+        {
+            public int InvocationCount { get; private set; }
+
+            public long LastDiff { get; private set; }
+
+            public void Handle(GoldChangedResponse response)
+            {
+                InvocationCount++;
+                LastDiff = response.Diff;
             }
         }
 

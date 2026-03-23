@@ -10,13 +10,13 @@ For test execution commands and CI/local quality gate behavior, see [Testing.md]
 
 Use a practical test pyramid:
 
-- Many fast EditMode tests for pure C# domain/module behavior.
+- Many fast EditMode tests for domain and module behavior (plain C# where the code under test is agnostic; otherwise minimal Unity setup).
 - Fewer integration-style EditMode tests for wiring between modules.
 - Small, targeted PlayMode tests for scene/bootstrap/runtime behavior.
 
 Prioritize coverage in this order:
 
-1. Core game rules and state transitions (`Core`, `Meta`, pure C# services).
+1. Core game rules and state transitions (`Core`, `Meta`, and services that are testable without heavy scene setup).
 2. Public module contracts and invariants (constructor guards, domain events, value objects).
 3. App wiring and composition boundaries (DI/bootstrap/navigation flow).
 4. Critical runtime scene behavior (smoke path and fatal-log detection).

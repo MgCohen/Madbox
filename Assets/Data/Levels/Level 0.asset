@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 474954aea6b02bd40a1b09571e59e93c, type: 3}
   m_Name: Level 0
   m_EditorClassIdentifier: 
-  levelId: 0
+  levelId: 1
   sceneAssetReference:
     m_AssetGUID: 497bc75c48d5d474bb15705b9a89a449
     m_SubObjectName: 
@@ -24,7 +24,7 @@ MonoBehaviour:
       m_SubObjectName: 
       m_SubObjectType: 
       m_EditorAssetChanged: 0
-    count: 2
+    count: 1
   gameRules:
-  - {fileID: 11400000, guid: a37b559c6c684ff4988a8f99f536d99e, type: 2}
+  - {fileID: 11400000, guid: b2c3d4e5f6a748596a7b8c9d0e1f2a3b, type: 2}
   - {fileID: 11400000, guid: 75033461c939d214698895046ca7d6d0, type: 2}

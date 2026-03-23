@@ -5,7 +5,6 @@ using Madbox.Battle;
 using Madbox.Levels.Rules;
 using Madbox.Players;
 using Madbox.SceneFlow;
-using UnityEngine;
 
 namespace Madbox.App.Gameplay
 {
@@ -27,15 +26,12 @@ namespace Madbox.App.Gameplay
 
         private BattleGame activeGame;
 
-        public GameEndReason LastEndReason { get; private set; } = GameEndReason.None;
-
-        public bool IsSessionCompleted => LastEndReason != GameEndReason.None;
+        public Player SessionPlayer => activeGame?.SessionPlayer;
 
         public event Action<GameEndReason> SessionCompleted;
 
         public async Task RunSessionAsync(
             Madbox.Levels.LevelDefinition level,
-            Transform gameViewRoot = null,
             CancellationToken cancellationToken = default)
         {
             if (level == null)
@@ -49,11 +45,9 @@ namespace Madbox.App.Gameplay
 
             activeSceneLoad = loadResult;
             sceneLoadActive = true;
-            LastEndReason = GameEndReason.None;
-
             try
             {
-                activeGame = await battleGameFactory.CreatePrepareStartAfterAdditiveSceneLoadAsync(loadResult, level, gameViewRoot, cancellationToken);
+                activeGame = await battleGameFactory.CreatePrepareStartAfterAdditiveSceneLoadAsync(loadResult, level, cancellationToken: cancellationToken);
                 if (activeGame != null)
                 {
                     activeGame.OnCompleted += HandleGameCompleted;
@@ -98,7 +92,6 @@ namespace Madbox.App.Gameplay
                 activeGame = null;
             }
 
-            LastEndReason = GameEndReason.None;
             if (!sceneLoadActive)
             {
                 return;
@@ -110,7 +103,6 @@ namespace Madbox.App.Gameplay
 
         private void HandleGameCompleted(GameEndReason reason)
         {
-            LastEndReason = reason;
             SessionCompleted?.Invoke(reason);
         }
     }

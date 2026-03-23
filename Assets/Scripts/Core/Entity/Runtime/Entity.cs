@@ -58,6 +58,11 @@ namespace Madbox.Entities
             for (int i = 0; i < attributeModifiers.Count; i++)
             {
                 EntityAttributeModifierEntry m = attributeModifiers[i];
+                if (m == null)
+                {
+                    continue;
+                }
+
                 if (m.Attribute != attribute)
                 {
                     continue;
@@ -98,9 +103,15 @@ namespace Madbox.Entities
 
             for (int i = 0; i < attributeEntries.Count; i++)
             {
-                if (attributeEntries[i].Attribute == attribute)
+                EntityAttributeEntry entry = attributeEntries[i];
+                if (entry == null)
                 {
-                    return attributeEntries[i].Value;
+                    continue;
+                }
+
+                if (entry.Attribute == attribute)
+                {
+                    return entry.Value;
                 }
             }
 
@@ -121,12 +132,18 @@ namespace Madbox.Entities
 
             for (int i = 0; i < attributeEntries.Count; i++)
             {
-                if (attributeEntries[i].Attribute != attribute)
+                EntityAttributeEntry entry = attributeEntries[i];
+                if (entry == null)
                 {
                     continue;
                 }
 
-                if (!attributeEntries[i].SetBaseValue(newBaseValue))
+                if (entry.Attribute != attribute)
+                {
+                    continue;
+                }
+
+                if (!entry.SetBaseValue(newBaseValue))
                 {
                     return;
                 }
@@ -161,6 +178,11 @@ namespace Madbox.Entities
             for (int m = 0; m < attributeModifiers.Count; m++)
             {
                 EntityAttributeModifierEntry mod = attributeModifiers[m];
+                if (mod == null)
+                {
+                    continue;
+                }
+
                 EntityAttribute key = mod.Attribute;
                 if (key == null)
                 {
@@ -180,6 +202,11 @@ namespace Madbox.Entities
             for (int i = 0; i < attributeEntries.Count; i++)
             {
                 EntityAttributeEntry entry = attributeEntries[i];
+                if (entry == null)
+                {
+                    continue;
+                }
+
                 EntityAttribute attr = entry.Attribute;
                 if (attr == null)
                 {

@@ -20,8 +20,13 @@ namespace Madbox.App.MainMenu
         {
             this.level = level;
             label.text = $"{level.Definition.LevelId} - {level.AvailabilityState}";
+            bool playable = !level.IsBlocked;
+            button.interactable = playable;
             button.onClick.RemoveListener(Clicked);
-            button.onClick.AddListener(Clicked);
+            if (playable)
+            {
+                button.onClick.AddListener(Clicked);
+            }
         }
 
         private void Clicked()

@@ -12,13 +12,12 @@ Unity-side enemy actors for the battle slice (`Enemy`, `EnemyService`, AI behavi
 | `EnemyService` / `EnemyFactory` | Spawn and track alive `Enemy` instances. |
 | `PrefabPool<T>` | Lightweight per-prefab pool with `WarmUp`, `Get`, `Release`, and `Unload`. |
 | `EnemyInputContext` | Carries `PlayerData` (`IPlayerData` from **`Docs/Core/Entities.md`**): fixed reference; no per-frame resolution. |
-| `EnemyFrameContextProvider` | `IEntityFrameInputProvider<EnemyInputContext>`: assign `playerRoot` once (hero `GameObject` with `Player`). Optional `SetPlayerRoot` after spawn. `GetFrameInput()` returns the same context. |
+| `EnemyFrameContextProvider` | `IEntityFrameInputProvider<EnemyInputContext>`: one plain instance per battle session. `BattleGameFactory` calls `SetPlayerRoot` with the spawned hero and assigns every alive enemy’s `EnemyBehaviorRunner` to this provider. |
 | `IEnemyBehavior` | `IEntityBehavior<Enemy, EnemyInputContext>`: priority stack like `IPlayerBehavior`. |
 | `EnemyBehaviorRunner` | `EntityBehaviorRunner<Enemy, EnemyInputContext>`; skips ticks until `Enemy.Initialize()`. |
 | `EntityAttributeAnimatorDriver` | In **`Madbox.Animation`**: maps `EntityAttribute` → `AnimationAttribute` on `AnimationController`; assign `Enemy` as the entity reference (same component as on the hero). |
 | `BeeDashAttackEnemyBehavior` / `BeeChaseEnemyBehavior` | Bee preset behaviors: dash when in range (then cooldown), else chase on XZ. Located under `Assets/Scripts/Meta/Enemies/Runtime/Units/Bee/` to keep unit-specific logic grouped. |
-| `EnemyCombatFeedback` | Subscribes to `Damageable` hit/death: horizontal knockback away from attacker, plays animator states (default `Damage` / `Die` via `AnimationController`), invokes `EnemyDeathLifecycle` on death. |
-| `EnemyDeathLifecycle` | After death: disables colliders and enemy AI behaviours; `EnemyService` delays `Destroy` by `destroyDelaySeconds` so the death clip can finish. |
+| `DamageReactor` | Lives in `Madbox.Animation`; see `Docs/App/Animation.md`. |
 | `EnemyWorldHealthBarView` | Optional world-space UI bar bound to `Damageable`; builds a minimal bar at runtime if unassigned. |
 | `EnemyPlayerContactDamage` | Trigger contact damage to the player; passes attacker position into `TryApplyDamage` for knockback on the player side if used. |
 
@@ -26,8 +25,8 @@ Unity-side enemy actors for the battle slice (`Enemy`, `EnemyService`, AI behavi
 
 ## Usage
 
-1. On an enemy root: `Enemy`, optional `Damageable` (see **`Docs/Core/Entities.md`**: max-HP `EntityAttribute` on `Enemy`, e.g. `Assets/Data/Attributes/MaxHp.asset`), `AnimationController`, `EntityAttributeAnimatorDriver` (link `Enemy` + controller; add attribute bindings as needed), `EnemyFrameContextProvider` (`playerRoot` = hero), ordered `IEnemyBehavior` components, and `EnemyBehaviorRunner`. See `Assets/Prefabs/Enemies/BeeEnemy.prefab`.
-2. Assign `playerRoot` on `EnemyFrameContextProvider` to the hero instance (or call `SetPlayerRoot` after spawn).
+1. On an enemy root: `Enemy`, optional `Damageable` (see **`Docs/Core/Entities.md`**: max-HP `EntityAttribute` on `Enemy`, e.g. `Assets/Data/Attributes/MaxHp.asset`), `AnimationController`, `EntityAttributeAnimatorDriver` (link `Enemy` + controller; add attribute bindings as needed), ordered `IEnemyBehavior` components, and `EnemyBehaviorRunner` (leave serialized input provider empty; session wiring supplies the shared `EnemyFrameContextProvider`). See `Assets/Prefabs/Enemies/BeeEnemy.prefab`.
+2. Do not embed `EnemyFrameContextProvider` on enemy prefabs; the battle session creates it and wires all runners.
 3. Tune dash/chase on the bee behavior components. Optional `Rigidbody` on the same object enables impulse dash or velocity chase.
 
 Object pool example:

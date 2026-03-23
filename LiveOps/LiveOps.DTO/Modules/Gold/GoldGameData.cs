@@ -21,9 +21,6 @@ namespace GameModuleDTO.Modules.Gold
         [JsonProperty]
         private long _max;
 
-        [JsonProperty]
-        private long _defaultRewardAmount;
-
         [JsonIgnore]
         public long Current => _current;
 
@@ -33,10 +30,6 @@ namespace GameModuleDTO.Modules.Gold
         [JsonIgnore]
         public long Max => _max;
 
-        /// <summary>Default gold amount from remote config when a reward does not specify an amount.</summary>
-        [JsonIgnore]
-        public long DefaultRewardAmount => _defaultRewardAmount;
-
         /// <summary>Used by Newtonsoft when deserializing <c>GameData</c>.</summary>
         [JsonConstructor]
         private GoldGameData()
@@ -44,7 +37,7 @@ namespace GameModuleDTO.Modules.Gold
         }
 
         /// <summary>Build from persistence + config + reward config (server).</summary>
-        public GoldGameData(GoldPersistence persistence, GoldConfig config, GoldRewardModuleData rewardConfig)
+        public GoldGameData(GoldPersistence persistence, GoldConfig config)
         {
             if (persistence == null)
             {
@@ -56,15 +49,9 @@ namespace GameModuleDTO.Modules.Gold
                 throw new ArgumentNullException(nameof(config));
             }
 
-            if (rewardConfig == null)
-            {
-                throw new ArgumentNullException(nameof(rewardConfig));
-            }
-
             _min = config.Min;
             _max = config.Max;
             _current = Math.Clamp(persistence.Current, _min, _max);
-            _defaultRewardAmount = rewardConfig.Reward;
         }
     }
 }

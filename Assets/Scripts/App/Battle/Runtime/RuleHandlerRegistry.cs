@@ -18,6 +18,7 @@ namespace Madbox.Battle
         {
             Register<TimeElapsedCompleteRule, TimeElapsedCompleteRuleHandler>();
             Register<KillAllEnemiesCompleteRule, KillAllEnemiesCompleteRuleHandler>();
+            Register<PlayerDeathLoseRule, PlayerDeathLoseRuleHandler>();
         }
 
         private void Register<TRule, THandler>() where TRule : LevelRuleDefinition where THandler : RuleHandler<TRule>

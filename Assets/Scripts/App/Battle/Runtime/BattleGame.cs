@@ -10,7 +10,12 @@ namespace Madbox.Battle
 {
     public sealed class BattleGame
     {
-        public BattleGame(LevelDefinition level, EnemyService enemyService, RuleHandlerRegistry ruleRegistry, Transform enemySpawnParent = null)
+        public BattleGame(
+            LevelDefinition level,
+            EnemyService enemyService,
+            RuleHandlerRegistry ruleRegistry,
+            Transform enemySpawnParent = null,
+            Bounds? enemySpawnBounds = null)
         {
             Level = level;
             this.enemyService = enemyService ?? throw new ArgumentNullException(nameof(enemyService));
@@ -20,8 +25,22 @@ namespace Madbox.Battle
             }
 
             this.enemySpawnParent = enemySpawnParent;
+            this.enemySpawnBounds = enemySpawnBounds;
+            randomRange = UnityEngine.Random.Range;
             ruleHandlers = ruleRegistry.CreateHandlers(level.GameRules);
             CurrentState = BattleGameState.NotRunning;
+        }
+
+        public BattleGame(
+            LevelDefinition level,
+            EnemyService enemyService,
+            RuleHandlerRegistry ruleRegistry,
+            Transform enemySpawnParent,
+            Func<float, float, float> randomRange,
+            Bounds? enemySpawnBounds = null)
+            : this(level, enemyService, ruleRegistry, enemySpawnParent, enemySpawnBounds)
+        {
+            this.randomRange = randomRange ?? throw new ArgumentNullException(nameof(randomRange));
         }
 
         public LevelDefinition Level { get; }
@@ -43,7 +62,13 @@ namespace Madbox.Battle
 
         private readonly Transform enemySpawnParent;
 
+        private readonly Bounds? enemySpawnBounds;
+
+        private Func<float, float, float> randomRange;
+
         private readonly IReadOnlyList<IRuleHandler> ruleHandlers;
+
+        private readonly List<Vector3> spawnedEnemyPositions = new List<Vector3>(32);
 
         public event Action<GameEndReason> OnCompleted;
 
@@ -69,12 +94,63 @@ namespace Madbox.Battle
 
         private void SpawnEnemyCopiesCore(Enemy prefab, int count, Vector3 origin, float spacingPerIndex)
         {
+            float spacing = Mathf.Max(0.25f, spacingPerIndex);
+            float radiusForFallback = Mathf.Max(spacing * 2f, spacing * Mathf.Max(1f, count - 1f));
+            float minSeparation = spacing * 0.75f;
+            float minSeparationSqr = minSeparation * minSeparation;
+
             for (int i = 0; i < count; i++)
             {
-                Vector3 offset = Vector3.right * (spacingPerIndex * i);
-                Vector3 position = origin + offset;
+                Vector3 position = default;
+                const int maxAttempts = 24;
+                for (int attempt = 0; attempt < maxAttempts; attempt++)
+                {
+                    position = GenerateCandidateSpawnPosition(origin, radiusForFallback);
+                    if (spawnedEnemyPositions.Count == 0 || !IsTooClose(position, spawnedEnemyPositions, minSeparationSqr))
+                    {
+                        break;
+                    }
+                }
+
+                spawnedEnemyPositions.Add(position);
                 enemyService.Spawn(prefab, position, Quaternion.identity, enemySpawnParent);
             }
+        }
+
+        private Vector3 GenerateCandidateSpawnPosition(Vector3 origin, float radiusForFallback)
+        {
+            if (enemySpawnBounds.HasValue)
+            {
+                Bounds b = enemySpawnBounds.Value;
+                float x = randomRange(b.min.x, b.max.x);
+                float z = randomRange(b.min.z, b.max.z);
+                // Keep Y fixed to the arena enemy spawn plane (bounds center can sit above the floor).
+                float y = origin.y;
+                return new Vector3(x, y, z);
+            }
+
+            Vector3 offset = GenerateOffset(radiusForFallback);
+            return origin + offset;
+        }
+
+        private Vector3 GenerateOffset(float radius)
+        {
+            float x = randomRange(-radius, radius);
+            float z = randomRange(-radius, radius);
+            return new Vector3(x, 0f, z);
+        }
+
+        private static bool IsTooClose(Vector3 candidate, List<Vector3> usedOffsets, float minSeparationSqr)
+        {
+            for (int i = 0; i < usedOffsets.Count; i++)
+            {
+                if ((usedOffsets[i] - candidate).sqrMagnitude < minSeparationSqr)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public void Start()

@@ -7,6 +7,8 @@
         "Madbox.LiveOps",
         "Madbox.Addressables",
         "Madbox.Scope",
+        "Scaffold.MVVM.Base",
+        "Scaffold.MVVM.Model",
         "Unity.Addressables",
         "VContainer",
         "UnityEngine.TestRunner",
@@ -19,7 +21,9 @@
     "allowUnsafeCode": false,
     "overrideReferences": true,
     "precompiledReferences": [
+        "CommunityToolkit.Mvvm.dll",
         "Madbox.LiveOps.DTO.dll",
+        "Newtonsoft.Json.dll",
         "nunit.framework.dll"
     ],
     "autoReferenced": false,
