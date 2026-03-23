@@ -27,10 +27,7 @@ Purpose and intent come first. Begin by explaining, in a few sentences, why the 
 
 The agent executing your plan can list files, read files, search, run the project, and run tests. It does not know any prior context and cannot infer what you meant from earlier milestones. Repeat any assumption you rely on. Do not point to external references or external documentation; if knowledge is required, embed it in the plan itself in your own words. The only allowed cross-document references are optional local milestone detail files and the parent MasterPlan (when this ExecPlan is part of one). If an ExecPlan builds upon a prior ExecPlan and that file is checked in, incorporate it by reference. If it is not, you must include all relevant context from that plan.
 
-Plan file locations are mandatory in this repository:
-
-* ExecPlan main file: `Plans/[FeatureName]/[FeatureName]-ExecPlan.md`
-* ExecPlan milestone detail file (optional): `Plans/[FeatureName]/milestones/ExecPlan-Milestone-[x].md`
+ExecPlan files are not stored under a fixed path in this repository. Name them clearly (for example `[FeatureName]-ExecPlan.md`) and keep them in your issue, design doc, or a local working file. Optional milestone detail files use the same naming pattern with a `milestones/` segment when you split work.
 
 ## Formatting
 
@@ -71,7 +68,7 @@ Create a milestone detail file only when at least one of these is true:
 * The milestone touches multiple subsystems where a short paragraph would be ambiguous.
 
 When a milestone detail file is created, it must be used operationally:
-* Add a `Progress` item in the main ExecPlan in this exact shape: `Execute Milestone [x] (Plans/[FeatureName]/milestones/ExecPlan-Milestone-[x].md): <outcome>`.
+* Add a `Progress` item in the main ExecPlan in this exact shape: `Execute Milestone [x] (ExecPlan-Milestone-[x].md): <outcome>` (or your chosen milestone filename), with a pointer to where that file lives.
 * That item must represent actual execution work, not only "authored file".
 * The milestone detail file must include: goal, scope, concrete steps, validation commands, and acceptance criteria.
 * If scope becomes simple enough to keep inline, remove the milestone detail file and update `Progress` references in the same revision.

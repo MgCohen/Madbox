@@ -2,9 +2,9 @@
 
 Use this file as a short guide for writing milestone plan docs referenced by an ExecPlan.
 
-Milestone plan file path:
+Milestone plan file path (example name; store alongside your ExecPlan or in your tracker):
 
-`Plans/[FeatureName]/milestones/ExecPlan-Milestone-[x].md`
+`ExecPlan-Milestone-[x].md`
 
 When to create one:
 

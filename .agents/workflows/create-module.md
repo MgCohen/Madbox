@@ -26,7 +26,7 @@ description: Scaffolds a new module following the project's structure guidelines
 7.  **Create Container**:
     - Create `Container/[ModuleName]Container.cs` (Inheriting from `Container`).
 8.  **Documentation Update**:
-    - Add or update module documentation under `Docs/` following repository module-doc conventions.
+    - Update `Architecture.md` with the new module’s purpose, assembly name, and notable types or boundaries.
     - Check for circular dependencies.
 9.  **Boundary Hygiene (Best Practice)**:
     - Keep cross-module API types in `Runtime/Contracts` and concrete logic in `Runtime`.

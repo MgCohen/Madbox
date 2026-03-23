@@ -21,7 +21,7 @@ This document is the architecture entrypoint for Madbox. It describes the curren
 
 Madbox is a modular Unity project with architecture controls enforced through:
 
-- Documentation standards under `Docs/Standards/`.
+- This architecture document and `AGENTS.md`.
 - Explicit assembly boundaries under `Assets/Scripts/**/*.asmdef`.
 - Custom Roslyn analyzers under `Analyzers/Scaffold/Scaffold.Analyzers`.
 - Repository validation scripts under `.agents/scripts/`.
@@ -47,7 +47,7 @@ Madbox is a modular Unity project with architecture controls enforced through:
 ## System Context
 
 Intent: show how external actors/systems interact with Madbox at runtime.
-Source of truth: `Research/Layers and flow/Layers and flow.md`, `Research/Core-Loop/Core-Loop-Research-and-Specs.md`, `Assets/Scenes/Bootstrap.unity`, `Assets/Scenes/MainScene.unity`.
+Source of truth: `Assets/Scenes/Bootstrap.unity`, `Assets/Scenes/MainScene.unity`, and the bootstrap/app composition under `Assets/Scripts/App/Bootstrap/`.
 Update trigger: changes to startup sequence, external service integrations, or root scene flow.
 
 System context diagram:
@@ -72,7 +72,7 @@ flowchart LR
 ## Container/Module View
 
 Intent: show static module groups and the allowed dependency direction between runtime containers.
-Source of truth: `Assets/Scripts/**/*.asmdef`, `Madbox.sln`, `Research/Layers and flow/Layers and flow.md`.
+Source of truth: `Assets/Scripts/**/*.asmdef` and `Madbox.sln`.
 Update trigger: add/rename/remove assemblies or change `.asmdef` references.
 
 Container/module dependency diagram:
@@ -94,40 +94,19 @@ flowchart LR
     Tools --> App
 ```
 
-Current module documentation map:
+Module map (code locations; expand this list when adding assemblies):
 
-- `Docs/App/Bootstrap.md`
-- `Docs/App/Gameplay.md`
-- `Docs/App/Battle.md`
-- `Docs/App/GameView.md`
-- `Docs/App/View.md`
-- `Docs/Core/ViewModel.md`
-- `Docs/Core/LiveOps.md`
-- `Docs/Core/Ads.md`
-- `Docs/Core/LiveOpsLevel.md`
-- `Docs/Infra/Addressables.md`
-- `Docs/Infra/BaseMVVM.md`
-- `Docs/Infra/Events.md`
-- `Docs/Infra/Model.md`
-- `Docs/Infra/Navigation.md`
-- `Docs/Infra/Scope.md`
-- `Docs/Infra/SceneFlow.md`
-- `Docs/Meta/Gold.md`
-- `Docs/Meta/Enemies.md`
-- `Docs/Meta/Player.md`
-- `Docs/Tools/Maps.md`
-- `Docs/Tools/Records.md`
-- `Docs/Tools/Types.md`
-- `Docs/Analyzers/Analyzers.md`
-- `Docs/Testing.md`
-- `Docs/AutomatedTesting.md`
-- `Docs/Core/Levels.md`
-- `Docs/Core/Entities.md`
+- App: `Assets/Scripts/App/` (`Bootstrap`, `MainMenu`, `View`, `Battle`, `GameView`, `Gameplay`, …)
+- Core: `Assets/Scripts/Core/` (`LiveOps`, `Ads`, `Levels`, `Entities`, `ViewModel`, …)
+- Infra: `Assets/Scripts/Infra/` and `Assets/Scripts/Assets/Addressables/`
+- Meta: `Assets/Scripts/Meta/`
+- Tools: `Assets/Scripts/Tools/`
+- Analyzers: `Analyzers/Scaffold/Scaffold.Analyzers`
 
 ## Runtime Flows
 
 Intent: show critical runtime behavior for startup and gameplay lifecycle.
-Source of truth: `Research/Layers and flow/Layers and flow.md`, `Research/Battle/Battle-Research-and-Specs.md`, `Research/Core-Loop/Core-Loop-Research-and-Specs.md`, `Assets/Scripts/App/Battle/Runtime/`.
+Source of truth: `Assets/Scripts/App/Battle/Runtime/` and related app/meta assemblies wired from bootstrap.
 Update trigger: any change to startup ordering, gameplay input pipeline, or navigation states.
 
 Startup sequence:
@@ -252,3 +231,4 @@ Architecture controls and policy files:
 - 2026-03-22: Moved `Madbox.Battle` from Core to App (`Assets/Scripts/App/Battle/`); updated module diagram and runtime source path.
 - 2026-03-18: Reorganized the document to match architecture documentation standard; added system context, module dependency, startup/battle/runtime state diagrams, invariants, and quality-tradeoff sections.
 - 2026-03-18: Synced docs map with current module docs and aligned startup/runtime language with research flow documents.
+- 2026-03-23: Removed checked-in `Docs/`, `Plans/`, and `Research/` trees; architecture map now points at code locations.
