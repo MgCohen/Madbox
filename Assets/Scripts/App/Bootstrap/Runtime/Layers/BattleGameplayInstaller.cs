@@ -21,7 +21,7 @@ namespace Madbox.App.Bootstrap
             builder.Register<RuleHandlerRegistry>(Lifetime.Singleton).AsSelf();
 
             builder.Register<BattleGameFactory>(Lifetime.Singleton).AsSelf();
-            builder.Register<GameSessionCoordinator>(Lifetime.Singleton).AsSelf();
+            builder.RegisterEntryPoint<GameSessionCoordinator>(Lifetime.Singleton).AsSelf();
 
             builder.Register<IGameFlowService, GameNavigationFlowService>(Lifetime.Singleton);
             builder.Register<IMainMenuLauncher, BootstrapMainMenuLauncher>(Lifetime.Singleton);

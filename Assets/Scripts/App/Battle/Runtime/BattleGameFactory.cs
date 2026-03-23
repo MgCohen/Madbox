@@ -21,7 +21,7 @@ namespace Madbox.Battle
         public BattleGameFactory(
             IAddressablesGateway addressablesGateway,
             PlayerFactory playerFactory = null,
-            Func<EnemyService> enemyServiceFactory = null,
+            EnemyService enemyService = null,
             RuleHandlerRegistry ruleRegistry = null)
         {
             if (addressablesGateway == null)
@@ -31,7 +31,7 @@ namespace Madbox.Battle
 
             this.addressablesGateway = addressablesGateway;
             this.playerFactory = playerFactory;
-            this.enemyServiceFactory = enemyServiceFactory;
+            this.enemyService = enemyService;
             this.ruleRegistry = ruleRegistry;
         }
 
@@ -39,7 +39,7 @@ namespace Madbox.Battle
 
         private readonly PlayerFactory playerFactory;
 
-        private readonly Func<EnemyService> enemyServiceFactory;
+        private readonly EnemyService enemyService;
 
         private readonly RuleHandlerRegistry ruleRegistry;
 
@@ -68,7 +68,6 @@ namespace Madbox.Battle
             Scene levelScene = ResolveLoadedSceneOrThrow(loadResult.SceneName);
             Arena.TryFindInScene(levelScene, out Arena arena);
             GameObject worldRoot = CreateSessionWorldRootInScene(levelScene);
-            EnemyService enemyService = enemyServiceFactory();
             return await CreatePrepareStartAsync(level, enemyService, ruleRegistry, arena, worldRoot.transform, DefaultEnemySpacingPerIndex, cancellationToken);
         }
 
@@ -127,9 +126,9 @@ namespace Madbox.Battle
 
         private void GuardSessionCollaborators()
         {
-            if (enemyServiceFactory == null)
+            if (enemyService == null)
             {
-                throw new InvalidOperationException($"{nameof(BattleGameFactory)} requires {nameof(enemyServiceFactory)} for additive session setup.");
+                throw new InvalidOperationException($"{nameof(BattleGameFactory)} requires {nameof(enemyService)} for additive session setup.");
             }
 
             if (ruleRegistry == null)
