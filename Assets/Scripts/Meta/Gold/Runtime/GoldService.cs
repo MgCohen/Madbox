@@ -1,9 +1,12 @@
-﻿using System;
+using System;
+using GameModuleDTO.Modules.Gold;
 using Madbox.Gold.Contracts;
+using Madbox.LiveOps;
+using UnityEngine;
 
 namespace Madbox.Gold
 {
-    public class GoldService : IGoldService
+    public class GoldService : IGoldService, IResponseHandler<GoldChangedResponse>
     {
         public GoldService()
         {
@@ -23,6 +26,18 @@ namespace Madbox.Gold
             wallet.Add(amount);
         }
 
+        public void Handle(GoldChangedResponse response)
+        {
+            Debug.Log("gold changed");
+            if (response == null || response.Diff <= 0)
+            {
+                return;
+            }
+
+            int toAdd = response.Diff > int.MaxValue ? int.MaxValue : (int)response.Diff;
+            wallet.Add(toAdd);
+        }
+
         private void GuardAmount(int amount)
         {
             if (amount <= 0)
@@ -32,4 +47,3 @@ namespace Madbox.Gold
         }
     }
 }
-

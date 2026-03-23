@@ -8,7 +8,7 @@ namespace Madbox.Gold.Container
     {
         public void Install(IContainerBuilder builder)
         {
-            builder.Register<IGoldService, GoldService>(Lifetime.Singleton);
+            builder.Register<GoldService>(Lifetime.Singleton).AsImplementedInterfaces();
         }
     }
 }

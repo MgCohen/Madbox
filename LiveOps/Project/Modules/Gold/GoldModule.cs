@@ -56,10 +56,12 @@ namespace GameModule.Modules.Gold
             GoldConfig config = await remoteConfig.Get(context, new GoldConfig());
             GoldPersistence goldPersistence = await Player.GetOrSet(context, new GoldPersistence());
             long next = goldPersistence.Current + amount;
+            long previous = goldPersistence.Current;
             goldPersistence.SetCurrent(Math.Clamp(next, config.Min, config.Max));
+            long actualDelta = goldPersistence.Current - previous;
             Player.AddToCache(goldPersistence);
 
-            _handler.AddResponse(new GoldResponse(amount));
+            _handler.AddResponse(new GoldChangedResponse(goldPersistence.Current, actualDelta));
             _logger.LogInformation("[GoldModule] Added {Amount} gold to player {PlayerId}. New total: {Total}", amount, context.PlayerId, goldPersistence.Current);
         }
     }

@@ -5,7 +5,9 @@ using GameModule.ModuleFetchData;
 using GameModule.Response;
 using GameModuleDTO.GameModule;
 using GameModuleDTO.ModuleRequests;
+using GameModuleDTO.Modules.Gold;
 using GameModuleDTO.Modules.Level;
+using GameModule.Modules.Gold;
 using Microsoft.Extensions.Logging;
 using Unity.Services.CloudCode.Core;
 
@@ -18,11 +20,13 @@ namespace GameModule.Modules.Level
     {
         private readonly ILogger<LevelService> _logger;
         private readonly ModuleRequestHandler _moduleRequestHandler;
+        private readonly GoldModule _goldModule;
 
-        public LevelService(ILogger<LevelService> logger, ModuleRequestHandler moduleRequestHandler)
+        public LevelService(ILogger<LevelService> logger, ModuleRequestHandler moduleRequestHandler, GoldModule goldModule)
         {
             _logger = logger;
             _moduleRequestHandler = moduleRequestHandler;
+            _goldModule = goldModule;
         }
 
         public override async Task<IGameModuleData> Initialize(IExecutionContext context, IPlayerData Player, IGameState gameState, IRemoteConfig remoteConfig)
@@ -65,6 +69,12 @@ namespace GameModule.Modules.Level
 
             persistence.AddCompletedLevel(request.LevelId);
             Player.AddToCache(persistence);
+
+            int reward = config.RewardPerLevel;
+            if (reward > 0)
+            {
+                await _goldModule.AddGoldToPlayer(context, Player, remoteConfig, reward);
+            }
 
             _logger.LogInformation("[LevelService] Level {LevelId} completed successfully for player {PlayerId}", request.LevelId, context.PlayerId);
 
