@@ -99,7 +99,14 @@ namespace Madbox.Enemies
                 alive.Remove(dead);
                 if (dead != null)
                 {
-                    UnityEngine.Object.Destroy(dead.gameObject);
+                    if (Application.isPlaying)
+                    {
+                        UnityEngine.Object.Destroy(dead.gameObject);
+                    }
+                    else
+                    {
+                        UnityEngine.Object.DestroyImmediate(dead.gameObject);
+                    }
                 }
             }
         }

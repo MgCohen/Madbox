@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: 30 Seconds - Lose
   m_EditorClassIdentifier: 
   elapsedSeconds: 5
-  endReason: 2
+  endReason: 1

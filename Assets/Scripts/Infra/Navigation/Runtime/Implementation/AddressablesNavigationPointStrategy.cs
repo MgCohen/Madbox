@@ -33,7 +33,7 @@ namespace Scaffold.Navigation
                 {
                     ReleaseOrBufferHandle(config, handleSlot);
                     if (disposed == null || disposed.IsSceneView || disposed.View == null) return;
-                    UnityEngine.Object.Destroy(disposed.View.gameObject);
+                    DestroyViewObject(disposed.View.gameObject);
                 });
             _ = MaterializePointAsync(point, () => handleSlot[0], () => handleSlot[0] = null);
             return true;
@@ -75,7 +75,7 @@ namespace Scaffold.Navigation
             IView view = instance.GetComponent<IView>();
             if (view == null)
             {
-                UnityEngine.Object.Destroy(instance);
+                DestroyViewObject(instance);
                 throw new InvalidOperationException($"Addressable view '{instance.name}' does not implement {nameof(IView)}.");
             }
 
@@ -90,6 +90,22 @@ namespace Scaffold.Navigation
             handleSlot[0] = null;
             if (assetHandleBuffer.Return(config, handle)) return;
             handle.Release();
+        }
+
+        private static void DestroyViewObject(UnityEngine.Object instance)
+        {
+            if (instance == null)
+            {
+                return;
+            }
+
+            if (Application.isPlaying)
+            {
+                UnityEngine.Object.Destroy(instance);
+                return;
+            }
+
+            UnityEngine.Object.DestroyImmediate(instance);
         }
     }
 }
