@@ -125,6 +125,7 @@ namespace Madbox.Battle
             await PrepareAndSpawnEnemiesFromLevelAsync(game, enemySpawnOrigin, enemySpacingPerIndex, cancellationToken);
 
             Player player = await playerFactory.CreateReadyPlayerAsync(sessionWorldRoot, playerPos, playerRot, cancellationToken);
+            game.SetSessionPlayer(player);
             IEntityFrameInputProvider<PlayerInputContext> inputProvider =
                 gameViewRoot?.GetComponentInChildren<PlayerInputProvider>(true)
                 ?? arena?.GetComponentInChildren<PlayerInputProvider>(true)
