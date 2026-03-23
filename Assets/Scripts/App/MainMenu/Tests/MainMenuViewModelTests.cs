@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
 using Madbox.App.Gameplay;
 using Madbox.App.MainMenu;
+using GameModuleDTO.ModuleRequests;
 using Madbox.Gold;
 using Madbox.Gold.Contracts;
 using Madbox.Levels;
@@ -298,6 +301,11 @@ namespace Madbox.App.MainMenu.Tests
             public IReadOnlyList<AvailableLevel> GetAvailableLevels()
             {
                 return levels;
+            }
+
+            public Task<CompleteLevelResponse> CompleteLevelAsync(AvailableLevel level, CancellationToken cancellationToken = default)
+            {
+                return Task.FromResult<CompleteLevelResponse>(null);
             }
         }
 

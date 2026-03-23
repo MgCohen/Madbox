@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Threading;
 using System.Threading.Tasks;
+using GameModuleDTO.Modules.Level;
 using Madbox.Levels;
 using Madbox.Levels.Rules;
 using Madbox.Scope.Contracts;
@@ -21,6 +22,8 @@ namespace Madbox.App.Gameplay
 
         [Inject]
         private GameSessionCoordinator sessionCoordinator;
+        [Inject]
+        private ILevelService levelService;
 
         public event System.Action<GameEndReason> SessionCompleted;
 
@@ -75,9 +78,50 @@ namespace Madbox.App.Gameplay
             navigation.Return();
         }
 
-        private void HandleSessionCompleted(GameEndReason reason)
+        private async void HandleSessionCompleted(GameEndReason reason)
         {
+            if (reason == GameEndReason.Win && levelService != null)
+            {
+                try
+                {
+                    AvailableLevel selectedAvailableLevel = FindSelectedAvailableLevel();
+                    if (selectedAvailableLevel != null)
+                    {
+                        await levelService.CompleteLevelAsync(selectedAvailableLevel, CancellationToken.None);
+                    }
+                }
+                catch (System.Exception ex)
+                {
+                    UnityEngine.Debug.LogException(ex);
+                }
+            }
+
             SessionCompleted?.Invoke(reason);
+        }
+
+        private AvailableLevel FindSelectedAvailableLevel()
+        {
+            var levels = levelService.GetAvailableLevels();
+            if (levels == null)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < levels.Count; i++)
+            {
+                AvailableLevel level = levels[i];
+                if (level?.Definition == null)
+                {
+                    continue;
+                }
+
+                if (ReferenceEquals(level.Definition, selectedLevel) || level.Definition.LevelId == selectedLevel.LevelId)
+                {
+                    return level;
+                }
+            }
+
+            return new AvailableLevel(selectedLevel, LevelAvailabilityState.Unlocked);
         }
 
     }

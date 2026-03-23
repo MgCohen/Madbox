@@ -3,6 +3,8 @@
     "rootNamespace": "Madbox.Gold.Container",
     "references": [
         "Madbox.Gold",
+        "Madbox.LiveOps",
+        "Madbox.Scope",
         "VContainer"
     ],
     "includePlatforms": [],

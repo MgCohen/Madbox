@@ -1,4 +1,7 @@
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using GameModuleDTO.ModuleRequests;
 
 namespace Madbox.Levels
 {
@@ -8,5 +11,7 @@ namespace Madbox.Levels
     public interface ILevelService
     {
         IReadOnlyList<AvailableLevel> GetAvailableLevels();
+
+        Task<CompleteLevelResponse> CompleteLevelAsync(AvailableLevel level, CancellationToken cancellationToken = default);
     }
 }

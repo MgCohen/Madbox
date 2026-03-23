@@ -38,8 +38,14 @@ namespace Madbox.Levels
             return availableLevels;
         }
 
-        public async Task<CompleteLevelResponse> CompleteLevelAsync(int levelId, CancellationToken cancellationToken = default)
+        public async Task<CompleteLevelResponse> CompleteLevelAsync(AvailableLevel level, CancellationToken cancellationToken = default)
         {
+            if (level?.Definition == null)
+            {
+                throw new ArgumentNullException(nameof(level));
+            }
+
+            int levelId = level.Definition.LevelId;
             if (levelId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(levelId));

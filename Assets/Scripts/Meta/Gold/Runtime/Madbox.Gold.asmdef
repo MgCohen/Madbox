@@ -3,6 +3,7 @@
     "rootNamespace": "Madbox.Gold",
     "references": [
         "Madbox.LiveOps",
+        "Madbox.Scope",
         "Scaffold.MVVM.Base",
         "Scaffold.MVVM.Model"
     ],

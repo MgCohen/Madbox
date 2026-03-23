@@ -4,8 +4,10 @@
     "references": [
         "Madbox.Gold",
         "Madbox.LiveOps",
+        "Madbox.Scope",
         "Scaffold.MVVM.Base",
         "Scaffold.MVVM.Model",
+        "VContainer",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

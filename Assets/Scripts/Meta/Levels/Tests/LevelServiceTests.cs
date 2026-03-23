@@ -23,11 +23,14 @@ namespace Madbox.Levels.Tests
             StubLiveOpsForComplete stub = new StubLiveOpsForComplete(expected);
             EmptyGroupProvider provider = new EmptyGroupProvider();
             LevelService sut = new LevelService(stub, provider);
+            LevelDefinition def = CreateLevelDefinition(3);
+            AvailableLevel level = new AvailableLevel(def, LevelAvailabilityState.Unlocked);
 
-            CompleteLevelResponse result = sut.CompleteLevelAsync(3, CancellationToken.None).GetAwaiter().GetResult();
+            CompleteLevelResponse result = sut.CompleteLevelAsync(level, CancellationToken.None).GetAwaiter().GetResult();
 
             Assert.That(result, Is.SameAs(expected));
             Assert.That(stub.LastLevelId, Is.EqualTo(3));
+            Object.DestroyImmediate(def);
         }
 
         [Test]
@@ -37,7 +40,9 @@ namespace Madbox.Levels.Tests
             LevelGameData initialData = new LevelGameData(new LevelPersistence(), config);
             CompleteLevelResponse response = new CompleteLevelResponse(true, 1);
             StubLiveOpsForComplete stub = new StubLiveOpsForComplete(response, initialData);
-            FakeGroupProvider provider = new FakeGroupProvider(new[] { CreateLevelDefinition(1), CreateLevelDefinition(2) });
+            LevelDefinition levelOne = CreateLevelDefinition(1);
+            LevelDefinition levelTwo = CreateLevelDefinition(2);
+            FakeGroupProvider provider = new FakeGroupProvider(new[] { levelOne, levelTwo });
             ContainerBuilder builder = new ContainerBuilder();
             builder.RegisterInstance<ILiveOpsService>(stub);
             builder.RegisterInstance<IAssetGroupProvider<LevelDefinition>>(provider);
@@ -48,13 +53,16 @@ namespace Madbox.Levels.Tests
                 LevelService sut = container.Resolve<LevelService>();
                 ((IAsyncLayerInitializable)sut).InitializeAsync(container, CancellationToken.None).GetAwaiter().GetResult();
 
-                _ = sut.CompleteLevelAsync(1, CancellationToken.None).GetAwaiter().GetResult();
+                _ = sut.CompleteLevelAsync(new AvailableLevel(levelOne, LevelAvailabilityState.Unlocked), CancellationToken.None).GetAwaiter().GetResult();
 
                 IReadOnlyList<AvailableLevel> levels = sut.GetAvailableLevels();
                 Assert.That(levels.Count, Is.EqualTo(2));
                 Assert.That(levels[0].AvailabilityState, Is.EqualTo(LevelAvailabilityState.Complete));
                 Assert.That(levels[1].AvailabilityState, Is.EqualTo(LevelAvailabilityState.Unlocked));
             }
+
+            Object.DestroyImmediate(levelOne);
+            Object.DestroyImmediate(levelTwo);
         }
 
         [Test]
