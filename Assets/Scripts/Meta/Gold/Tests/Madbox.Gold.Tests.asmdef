@@ -3,8 +3,10 @@
     "rootNamespace": "Madbox.Gold.Tests",
     "references": [
         "Madbox.Gold",
+        "Madbox.LiveOps",
         "Scaffold.MVVM.Base",
-        "Scaffold.MVVM.Model"
+        "Scaffold.MVVM.Model",
+        "UnityEngine.TestRunner"
     ],
     "includePlatforms": [
         "Editor"
@@ -13,12 +15,14 @@
     "allowUnsafeCode": false,
     "overrideReferences": false,
     "precompiledReferences": [
-        "CommunityToolkit.Mvvm.dll"
+        "CommunityToolkit.Mvvm.dll",
+        "Madbox.LiveOps.DTO.dll",
+        "nunit.framework.dll"
     ],
     "autoReferenced": false,
     "defineConstraints": [],
     "versionDefines": [],
-    "noEngineReferences": true,
+    "noEngineReferences": false,
     "optionalUnityReferences": [
         "TestAssemblies"
     ]
