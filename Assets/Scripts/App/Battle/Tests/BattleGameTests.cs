@@ -128,7 +128,29 @@ namespace Madbox.Battle.Tests
         }
 
         [Test]
-        public void PrepareAndSpawnEnemiesFromLevelAsync_WithMultipleEntries_SpawnsAllConfiguredEntries()
+        public void SetSessionPlayer_StoresReferenceForUiRouting()
+        {
+            LevelDefinition level = ScriptableObject.CreateInstance<LevelDefinition>();
+            SetPrivateField(level, "sceneAssetReference", CreateSceneReference("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
+            SetPrivateField(level, "enemyEntries", new List<LevelEnemySpawnEntry>());
+            SetPrivateField(level, "gameRules", new List<LevelRuleDefinition>());
+
+            RuleHandlerRegistry ruleRegistry = new RuleHandlerRegistry();
+            EnemyService enemyService = new EnemyService(new EnemyFactory());
+            BattleGame game = new BattleGame(level, enemyService, ruleRegistry);
+
+            GameObject playerGo = new GameObject("SessionPlayer");
+            Player player = playerGo.AddComponent<Player>();
+            game.SetSessionPlayer(player);
+
+            Assert.AreSame(player, game.SessionPlayer);
+
+            UnityEngine.Object.DestroyImmediate(playerGo);
+            UnityEngine.Object.DestroyImmediate(level);
+        }
+
+        [Test]
+        public void PrepareAndSpawnEnemiesFromLevelAsync_WithMultipleEntries_SpawnsAtDistinctPositions()
         {
             AssetReference enemyRefA = new AssetReference("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
             AssetReference enemyRefB = new AssetReference("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
