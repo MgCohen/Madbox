@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/Scripts/App/Gameplay/Tests/PlayerHealthHudViewTests.cs.meta
 guid: f6d6e3cec40b44e4d8f2e6ac2f866fcb
+========
+guid: f1a2b3c4d5e6478990abcdef12345678
+>>>>>>>> ec3554d20cbcc69768228b30489cd8e151a0f20f:Assets/Scripts/Meta/Enemies/Tests/EnemyCombatFeedbackTests.cs.meta
 MonoImporter:
   externalObjects: {}
   serializedVersion: 2

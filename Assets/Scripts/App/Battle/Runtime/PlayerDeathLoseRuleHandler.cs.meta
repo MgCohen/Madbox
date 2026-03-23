@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/Scripts/App/Battle/Runtime/PlayerDeathLoseRuleHandler.cs.meta
 guid: e9f1a2b3c4d5467890abcdef12345678
+========
+guid: 16c70a8402dfef74890f49ef45959bd0
+>>>>>>>> ec3554d20cbcc69768228b30489cd8e151a0f20f:Assets/Scripts/App/Gameplay/Runtime/PlayerHealthHudView.cs.meta
 MonoImporter:
   externalObjects: {}
   serializedVersion: 2

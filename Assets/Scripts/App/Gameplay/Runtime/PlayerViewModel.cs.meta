@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/Scripts/App/Gameplay/Runtime/PlayerViewModel.cs.meta
 guid: 9bd8742250d0e394eb2873e8532db0df
+========
+guid: 8e9d0c1b2a3456789012345678abcdef
+>>>>>>>> ec3554d20cbcc69768228b30489cd8e151a0f20f:Assets/Scripts/App/View/Runtime/UiFloatBehaviour.cs.meta
 MonoImporter:
   externalObjects: {}
   serializedVersion: 2
