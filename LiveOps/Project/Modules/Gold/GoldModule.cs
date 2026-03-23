@@ -30,7 +30,6 @@ namespace GameModule.Modules.Gold
             _logger.LogInformation("Initializing GoldModule");
 
             GoldConfig config = await remoteConfig.Get(context, new GoldConfig());
-            GoldRewardModuleData rewardConfig = await remoteConfig.Get(context, new GoldRewardModuleData());
             GoldPersistence persistence = await Player.GetOrSet(context, new GoldPersistence());
 
             long clamped = Math.Clamp(persistence.Current, config.Min, config.Max);
@@ -40,29 +39,44 @@ namespace GameModule.Modules.Gold
                 await Player.Set(context, persistence);
             }
 
-            return new GoldGameData(persistence, config, rewardConfig);
+            return new GoldGameData(persistence, config);
         }
 
-        public async Task AddGoldToPlayer(IExecutionContext context, IPlayerData Player, IRemoteConfig remoteConfig, long amount = 0)
+        [CloudCodeFunction(nameof(AddGoldRequest))]
+        public async Task<GoldChangedResponse> AddGold(IExecutionContext context, IPlayerData Player, IRemoteConfig remoteConfig, AddGoldRequest request)
         {
-            _logger.LogInformation("[GoldModule] Rewarding player {PlayerId}", context.PlayerId);
+            long amount = request == null ? 0 : request.Amount;
+            GoldChangedResponse response = await AddGoldToPlayer(context, Player, remoteConfig, amount, enqueueNestedResponse: false);
+            return await _handler.ResolveResponse(context, request, response);
+        }
+
+        public async Task<GoldChangedResponse> AddGoldToPlayer(IExecutionContext context, IPlayerData Player, IRemoteConfig remoteConfig, long amount = 0, bool enqueueNestedResponse = true)
+        {
+            _logger.LogInformation("[GoldModule] Rewarding player {PlayerId} with {Amount}", context.PlayerId, amount);
 
             if (amount == 0)
             {
-                GoldRewardModuleData rewardDefaults = await remoteConfig.Get(context, new GoldRewardModuleData());
-                amount = rewardDefaults.Reward;
+                GoldPersistence currentPersistence = await Player.GetOrSet(context, new GoldPersistence());
+                return new GoldChangedResponse(currentPersistence.Current, 0);
             }
 
             GoldConfig config = await remoteConfig.Get(context, new GoldConfig());
             GoldPersistence goldPersistence = await Player.GetOrSet(context, new GoldPersistence());
             long next = goldPersistence.Current + amount;
             long previous = goldPersistence.Current;
+            _logger.LogInformation("[GoldModule] GoldConfig is from {Min} to {Max}", config.Min, config.Max);
             goldPersistence.SetCurrent(Math.Clamp(next, config.Min, config.Max));
             long actualDelta = goldPersistence.Current - previous;
             Player.AddToCache(goldPersistence);
+            _logger.LogInformation("[GoldModule] GoldPersistence is {Current} on delta {Delta}", goldPersistence.Current, actualDelta);
 
-            _handler.AddResponse(new GoldChangedResponse(goldPersistence.Current, actualDelta));
+            GoldChangedResponse response = new GoldChangedResponse(goldPersistence.Current, actualDelta);
+            if (enqueueNestedResponse)
+            {
+                _handler.AddResponse(response);
+            }
             _logger.LogInformation("[GoldModule] Added {Amount} gold to player {PlayerId}. New total: {Total}", amount, context.PlayerId, goldPersistence.Current);
+            return response;
         }
     }
 }

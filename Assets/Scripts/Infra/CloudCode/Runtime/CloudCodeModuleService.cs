@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 using Unity.Services.CloudCode;
 
 namespace Madbox.CloudCode
@@ -29,14 +30,18 @@ namespace Madbox.CloudCode
             UnityEngine.Debug.Log($"[CloudCode] Calling module '{module}' endpoint '{endpoint}'...");
             cancellationToken.ThrowIfCancellationRequested();
             Dictionary<string, object> finalPayload = payload ?? new Dictionary<string, object>();
-            string response = await CloudCodeService.Instance.CallModuleEndpointAsync(module, endpoint, finalPayload).ConfigureAwait(false);
+            string response = await CloudCodeService.Instance.CallModuleEndpointAsync(module, endpoint, finalPayload);
             return Deserialize<T>(response);
         }
 
         private T Deserialize<T>(string response)
         {
             UnityEngine.Debug.Log($"[CloudCode] Deserializing response to '{typeof(T).Name}'... Raw '{response}'");
-            var settings = new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.Auto };
+            JsonSerializerSettings settings = new JsonSerializerSettings
+            {
+                TypeNameHandling = TypeNameHandling.Auto,
+                ContractResolver = new CamelCasePropertyNamesContractResolver(),
+            };
             return JsonConvert.DeserializeObject<T>(response, settings);
         }
     }

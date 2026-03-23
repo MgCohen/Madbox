@@ -17,9 +17,16 @@ namespace GameModuleDTO.Modules.Level
         [JsonProperty]
         private List<LevelStateEntry> _states = new List<LevelStateEntry>();
 
+        [JsonProperty]
+        private int _rewardPerLevel;
+
         /// <summary>One entry per level ID in config order.</summary>
         [JsonIgnore]
         public IReadOnlyList<LevelStateEntry> States => _states;
+
+        /// <summary>Gold granted by server for a successful level completion.</summary>
+        [JsonIgnore]
+        public int RewardPerLevel => _rewardPerLevel;
 
         /// <summary>Used by Newtonsoft when deserializing <c>GameData</c>; <see cref="_states"/> is filled from JSON.</summary>
         [JsonConstructor]
@@ -38,6 +45,7 @@ namespace GameModuleDTO.Modules.Level
             }
 
             HashSet<int> completed = new HashSet<int>(persistence.CompletedLevelIds);
+            _rewardPerLevel = config.RewardPerLevel;
             _states = config.Levels.Select(id =>
                     new LevelStateEntry(id, InitialState(id, completed)))
                 .ToList();

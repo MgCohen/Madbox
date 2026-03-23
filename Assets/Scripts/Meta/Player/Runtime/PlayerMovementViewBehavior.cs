@@ -6,6 +6,7 @@ namespace Madbox.Players
 {
     /// <summary>
     /// Moves the player root from resolved move input; sets the animator locomotion bool so transitions can drive idle/run.
+    /// When this component is on a child object (e.g. a "Behaviours" node), movement and facing apply to the parent <see cref="Player"/> transform unless <see cref="movementRoot"/> is assigned.
     /// </summary>
     public sealed class PlayerMovementViewBehavior : MonoBehaviour, IPlayerBehavior
     {
@@ -36,6 +37,24 @@ namespace Madbox.Players
 
         [SerializeField]
         private float rotateLerpSpeed = 12f;
+
+        [SerializeField]
+        [Tooltip("When set, this transform is moved and rotated. When null, uses the Player component on a parent (typically the hero root). Use this if behaviours live under a child object.")]
+        private Transform movementRoot;
+
+        private Transform movementTarget;
+
+        private void Awake()
+        {
+            if (movementRoot != null)
+            {
+                movementTarget = movementRoot;
+                return;
+            }
+
+            Player player = GetComponentInParent<Player>();
+            movementTarget = player != null ? player.transform : transform;
+        }
 
         public bool TryAcceptControl(Madbox.Players.Player data, in PlayerInputContext input)
         {
@@ -83,7 +102,7 @@ namespace Madbox.Players
         private void Move(Madbox.Players.Player data, float deltaTime, Vector3 world)
         {
             float speed = data.GetFloatAttribute(moveSpeedAttribute);
-            transform.position += world * (speed * deltaTime);
+            movementTarget.position += world * (speed * deltaTime);
         }
 
         private void Rotate(float deltaTime, Vector3 world)
@@ -95,7 +114,7 @@ namespace Madbox.Players
             }
 
             Quaternion target = Quaternion.LookRotation(dir, Vector3.up);
-            transform.rotation = Quaternion.Slerp(transform.rotation, target, 1f - Mathf.Exp(-rotateLerpSpeed * deltaTime));
+            movementTarget.rotation = Quaternion.Slerp(movementTarget.rotation, target, 1f - Mathf.Exp(-rotateLerpSpeed * deltaTime));
         }
 
         public void OnQuit(Madbox.Players.Player data)

@@ -2,18 +2,19 @@
 
 ## TL;DR
 
-- Purpose: Player module contracts/data and shared player wiring types (`Player`, `PlayerAttribute`, `PlayerInputContext`, `IPlayerBehavior`, `PlayerBehaviorRunner`, `WeaponVisualController`, `PlayerWeaponController`) used by bootstrap spawn, Game View behaviors, and prefabs.
+- Purpose: Player module contracts/data, prefab-level player behaviors, and shared wiring types (`Player`, `PlayerAttribute`, `PlayerInputContext`, `IPlayerBehavior`, `PlayerBehaviorRunner`, `PlayerMovementViewBehavior`, `PlayerAttackViewBehavior`, `WeaponVisualController`, `PlayerWeaponController`) used by bootstrap spawn and hero prefabs.
 - Location: `Assets/Scripts/Meta/Player/Runtime/` (`Madbox.Player` assembly), tests in `Assets/Scripts/Meta/Player/Tests/` (`Madbox.Player.Tests`).
 - Depends on: `Madbox.Entities`.
-- Used by: `Madbox.Bootstrap.Runtime` (`PlayerFactory`), `Madbox.GameView` (behaviors), hero prefabs.
+- Used by: `Madbox.Bootstrap.Runtime` (`PlayerFactory`) and hero prefabs.
 
 ## Responsibilities
 
 - Owns `Player` (`Entity` subclass with `IsAlive` / `CanMove` when attributes are assigned).
 - Owns `PlayerAttribute` assets for player stat ids.
 - Owns shared player runtime contracts used by view logic (`PlayerInputContext`, `IPlayerBehavior`) and the shared runner (`PlayerBehaviorRunner`).
+- Owns prefab-level player behavior components (`PlayerMovementViewBehavior`, `PlayerAttackViewBehavior`) that run through `PlayerBehaviorRunner`.
 - Owns player weapon visual synchronization helpers (`WeaponVisualController`, `PlayerWeaponController`) used by bootstrap loadout spawn flow.
-- Does **not** own movement/attack **view** logic or animation-specific drivers (see `Madbox.GameView`).
+- Owns lightweight animation-facing hookups inside player behaviors (for example animation parameters and animation-hit event routing) while keeping shared entity/domain primitives in `Madbox.Entities`.
 
 ## Public API
 
@@ -24,10 +25,13 @@
 | `PlayerInputContext` | Immutable per-frame player input snapshot (`MoveDirection`). |
 | `IPlayerBehavior` | Player behavior contract (`IEntityBehavior<Player, PlayerInputContext>`). |
 | `PlayerBehaviorRunner` | Ordered behavior runner for `IPlayerBehavior` components. |
+| `PlayerMovementViewBehavior` | Movement capability: accepts move input, updates transform movement/rotation, and drives locomotion animation bool. |
+| `PlayerAttackViewBehavior` | Attack capability: acquires enemy targets, keeps facing, reacts to animation-hit event, and applies damage through `Damageable`. |
 | `WeaponVisualController` | Maintains weapon sockets, active slot, and selection change event. |
 | `PlayerWeaponController` | Subscribes to `Player.EquippedWeaponChanged` and updates `WeaponVisualController`. |
+| `DamageInvulnerabilityFrames` | Listens to `Damageable.BeforeDamageApplied` and blocks extra hits for `invulnerabilityFramesAfterHit` Unity frames after each successful damage (mitigates `OnTriggerStay` multi-hit). |
+| `PlayerWorldHealthHudBinder` | World-space TMP label showing current/max HP from `Damageable`; creates a small canvas child at runtime if unassigned. |
 
 ## Related
 
 - `Docs/Core/Entities.md`
-- `Docs/App/GameView.md`

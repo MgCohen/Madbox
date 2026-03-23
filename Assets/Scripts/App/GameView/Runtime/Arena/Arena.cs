@@ -19,7 +19,7 @@ namespace Madbox.App.GameView.Arenas
         /// <summary>Optional; when set, session spawn assigns <see cref="CinemachineVirtualCamera.Follow"/> and <see cref="CinemachineVirtualCamera.LookAt"/> to the spawned player.</summary>
         public CinemachineVirtualCamera BattleVirtualCamera => battleVirtualCamera;
 
-        /// <summary>World-space position used for enemy line spawns when no <see cref="enemySpawnPoint"/> is set.</summary>
+        /// <summary>World-space fallback origin when arena bounds are unavailable; also used with randomized offsets when <see cref="TryGetWorldBounds"/> is false.</summary>
         public Vector3 EnemySpawnWorldPosition => enemySpawnPoint != null ? enemySpawnPoint.position : transform.position;
 
         /// <summary>World-space position for the player when no <see cref="playerSpawnPoint"/> is set.</summary>

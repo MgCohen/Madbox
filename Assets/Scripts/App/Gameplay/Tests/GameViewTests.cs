@@ -30,6 +30,17 @@ namespace Madbox.App.Gameplay.Tests
             Assert.AreEqual("You Lose", fixture.Label.text);
         }
 
+        [Test]
+        public void HandleSessionReady_HidesLoadingCover()
+        {
+            using ViewFixture fixture = new ViewFixture();
+            fixture.LoadingRoot.SetActive(true);
+
+            InvokeNoArgPrivateMethod(fixture.View, "HandleSessionReady");
+
+            Assert.IsFalse(fixture.LoadingRoot.activeSelf);
+        }
+
         private static void InvokeHandleSessionCompleted(object view, string reasonName)
         {
             MethodInfo method = view.GetType().GetMethod("HandleSessionCompleted", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -38,6 +49,13 @@ namespace Madbox.App.Gameplay.Tests
             Assert.AreEqual(1, parameters.Length);
             object reason = Enum.Parse(parameters[0].ParameterType, reasonName);
             method.Invoke(view, new object[] { reason });
+        }
+
+        private static void InvokeNoArgPrivateMethod(object target, string methodName)
+        {
+            MethodInfo method = target.GetType().GetMethod(methodName, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(method);
+            method.Invoke(target, Array.Empty<object>());
         }
 
         private sealed class ViewFixture : IDisposable
@@ -51,6 +69,9 @@ namespace Madbox.App.Gameplay.Tests
                 PopupRoot = new GameObject("EndPopup", typeof(RectTransform));
                 PopupRoot.transform.SetParent(Root.transform, false);
                 PopupRoot.SetActive(false);
+                LoadingRoot = new GameObject("LoadingCover", typeof(RectTransform));
+                LoadingRoot.transform.SetParent(Root.transform, false);
+                LoadingRoot.SetActive(true);
 
                 GameObject labelGo = new GameObject("EndLabel", typeof(RectTransform));
                 labelGo.transform.SetParent(PopupRoot.transform, false);
@@ -58,11 +79,13 @@ namespace Madbox.App.Gameplay.Tests
 
                 SetPrivateField(View, "endStatePopupRoot", PopupRoot);
                 SetPrivateField(View, "endStateLabel", Label);
+                SetPrivateField(View, "loadingViewRoot", LoadingRoot);
             }
 
             public GameObject Root { get; }
             public Component View { get; }
             public GameObject PopupRoot { get; }
+            public GameObject LoadingRoot { get; }
             public TextMeshProUGUI Label { get; }
 
             public void Dispose()

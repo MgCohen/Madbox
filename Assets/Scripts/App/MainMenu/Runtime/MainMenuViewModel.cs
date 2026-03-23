@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Madbox.App.Gameplay;
 using Madbox.Gold;
@@ -19,17 +20,45 @@ namespace Madbox.App.MainMenu
 
         protected override void Initialize()
         {
+            if (levelService != null)
+            {
+                levelService.AvailableLevelsChanged -= OnLevelProgressionChanged;
+                levelService.AvailableLevelsChanged += OnLevelProgressionChanged;
+            }
+
+            SyncAvailableLevelsFromService();
+            Wallet = goldService.GetWallet();
+        }
+
+        protected override void OnClosed()
+        {
+            if (levelService != null)
+            {
+                levelService.AvailableLevelsChanged -= OnLevelProgressionChanged;
+            }
+            base.OnClosed();
+        }
+
+        private void OnLevelProgressionChanged()
+        {
+            SyncAvailableLevelsFromService();
+        }
+
+        private void SyncAvailableLevelsFromService()
+        {
             AvailableLevels.Clear();
-            var levels = levelService.GetAvailableLevels();
-            foreach (AvailableLevel level in levels)
+            if (levelService == null)
+            {
+                return;
+            }
+
+            foreach (AvailableLevel level in levelService.GetAvailableLevels())
             {
                 if (level?.Definition != null)
                 {
                     AvailableLevels.Add(level);
                 }
             }
-
-            Wallet = goldService.GetWallet();
         }
 
         public void AddOneGold()
@@ -44,6 +73,11 @@ namespace Madbox.App.MainMenu
         public void PlayLevel(AvailableLevel entry)
         {
             if (entry?.Definition == null || navigation == null)
+            {
+                return;
+            }
+
+            if (entry.IsBlocked)
             {
                 return;
             }

@@ -23,11 +23,12 @@ namespace Madbox.Levels.Tests
             StubLiveOpsForComplete stub = new StubLiveOpsForComplete(expected);
             EmptyGroupProvider provider = new EmptyGroupProvider();
             LevelService sut = new LevelService(stub, provider);
-
-            CompleteLevelResponse result = sut.CompleteLevelAsync(3, CancellationToken.None).GetAwaiter().GetResult();
+            LevelDefinition def = CreateLevelDefinition(3);
+            CompleteLevelResponse result = sut.CompleteLevelAsync(def, CancellationToken.None).GetAwaiter().GetResult();
 
             Assert.That(result, Is.SameAs(expected));
             Assert.That(stub.LastLevelId, Is.EqualTo(3));
+            Object.DestroyImmediate(def);
         }
 
         [Test]
@@ -37,7 +38,9 @@ namespace Madbox.Levels.Tests
             LevelGameData initialData = new LevelGameData(new LevelPersistence(), config);
             CompleteLevelResponse response = new CompleteLevelResponse(true, 1);
             StubLiveOpsForComplete stub = new StubLiveOpsForComplete(response, initialData);
-            FakeGroupProvider provider = new FakeGroupProvider(new[] { CreateLevelDefinition(1), CreateLevelDefinition(2) });
+            LevelDefinition levelOne = CreateLevelDefinition(1);
+            LevelDefinition levelTwo = CreateLevelDefinition(2);
+            FakeGroupProvider provider = new FakeGroupProvider(new[] { levelOne, levelTwo });
             ContainerBuilder builder = new ContainerBuilder();
             builder.RegisterInstance<ILiveOpsService>(stub);
             builder.RegisterInstance<IAssetGroupProvider<LevelDefinition>>(provider);
@@ -48,13 +51,16 @@ namespace Madbox.Levels.Tests
                 LevelService sut = container.Resolve<LevelService>();
                 ((IAsyncLayerInitializable)sut).InitializeAsync(container, CancellationToken.None).GetAwaiter().GetResult();
 
-                _ = sut.CompleteLevelAsync(1, CancellationToken.None).GetAwaiter().GetResult();
+                _ = sut.CompleteLevelAsync(levelOne, CancellationToken.None).GetAwaiter().GetResult();
 
                 IReadOnlyList<AvailableLevel> levels = sut.GetAvailableLevels();
                 Assert.That(levels.Count, Is.EqualTo(2));
                 Assert.That(levels[0].AvailabilityState, Is.EqualTo(LevelAvailabilityState.Complete));
                 Assert.That(levels[1].AvailabilityState, Is.EqualTo(LevelAvailabilityState.Unlocked));
             }
+
+            Object.DestroyImmediate(levelOne);
+            Object.DestroyImmediate(levelTwo);
         }
 
         [Test]
@@ -103,9 +109,16 @@ namespace Madbox.Levels.Tests
 
         private static LevelConfig CreateConfig(params int[] ids)
         {
+            return CreateConfig(ids, rewardPerLevel: 0);
+        }
+
+        private static LevelConfig CreateConfig(int[] ids, int rewardPerLevel)
+        {
             LevelConfig config = new LevelConfig();
-            FieldInfo field = typeof(LevelConfig).GetField("_levels", BindingFlags.NonPublic | BindingFlags.Instance);
-            field.SetValue(config, new List<int>(ids));
+            FieldInfo levelsField = typeof(LevelConfig).GetField("_levels", BindingFlags.NonPublic | BindingFlags.Instance);
+            levelsField.SetValue(config, new List<int>(ids));
+            FieldInfo rewardField = typeof(LevelConfig).GetField("_rewardPerLevel", BindingFlags.NonPublic | BindingFlags.Instance);
+            rewardField.SetValue(config, rewardPerLevel);
             return config;
         }
 
@@ -200,5 +213,33 @@ namespace Madbox.Levels.Tests
                 return Task.FromResult((TResponse)(object)response);
             }
         }
+
+        private sealed class DelayedStubLiveOpsForComplete : ILiveOpsService
+        {
+            private readonly TaskCompletionSource<CompleteLevelResponse> responseTcs = new TaskCompletionSource<CompleteLevelResponse>();
+
+            public T GetModuleData<T>() where T : class, IGameModuleData
+            {
+                return default(T);
+            }
+
+            public Task<TResponse> CallAsync<TResponse>(ModuleRequest<TResponse> request, CancellationToken cancellationToken = default) where TResponse : ModuleResponse
+            {
+                return AwaitResponse<TResponse>(cancellationToken);
+            }
+
+            private async Task<TResponse> AwaitResponse<TResponse>(CancellationToken cancellationToken) where TResponse : ModuleResponse
+            {
+                CompleteLevelResponse response = await responseTcs.Task;
+                cancellationToken.ThrowIfCancellationRequested();
+                return (TResponse)(object)response;
+            }
+
+            public void Complete(CompleteLevelResponse response)
+            {
+                responseTcs.TrySetResult(response);
+            }
+        }
+
     }
 }

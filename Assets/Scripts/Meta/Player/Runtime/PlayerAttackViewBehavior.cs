@@ -96,8 +96,7 @@ namespace Madbox.Players
 
             if (currentAttackTarget != null)
             {
-                // TODO: When enemy health/death exists, reject dead targets here.
-                if (!IsInHorizontalRange(currentAttackTarget, range))
+                if (!IsViableAttackTarget(currentAttackTarget) || !IsInHorizontalRange(currentAttackTarget, range))
                 {
                     currentAttackTarget = null;
                 }
@@ -156,7 +155,7 @@ namespace Madbox.Players
                 return;
             }
 
-            Damageable damageable = currentAttackTarget.GetComponentInParent<Damageable>();
+            Damageable damageable = TryResolveEnemyDamageable(currentAttackTarget);
             if (damageable == null || !damageable.IsAlive)
             {
                 return;
@@ -168,7 +167,7 @@ namespace Madbox.Players
                 return;
             }
 
-            damageable.DoDamage(damage);
+            damageable.TryApplyDamage(damage, transform.position);
         }
 
         private float ResolveAttackDamage(Player data)
@@ -213,6 +212,25 @@ namespace Madbox.Players
             return delta.sqrMagnitude <= range * range;
         }
 
+        private static bool IsViableAttackTarget(Transform target)
+        {
+            if (target == null)
+            {
+                return false;
+            }
+
+            Damageable d = TryResolveEnemyDamageable(target);
+            return d != null && d.IsAlive;
+        }
+
+        /// <summary>
+        /// Attack targeting uses the enemy root (see <see cref="TryAcquireEnemyByOverlapSphere"/>). Damageable may live on a child (e.g. a "reactors" sub-object), so we resolve from descendants, not parents.
+        /// </summary>
+        private static Damageable TryResolveEnemyDamageable(Transform enemyRoot)
+        {
+            return enemyRoot != null ? enemyRoot.GetComponentInChildren<Damageable>(true) : null;
+        }
+
         private Vector3 RayOrigin => transform.position + Vector3.up * rayOriginHeight;
 
         private bool TryAcquireEnemyByOverlapSphere(float range, out Transform enemy)
@@ -230,6 +248,11 @@ namespace Madbox.Players
 
                 Enemy enemyData = c.GetComponentInParent<Enemy>();
                 if (enemyData == null)
+                {
+                    continue;
+                }
+
+                if (!IsViableAttackTarget(enemyData.transform))
                 {
                     continue;
                 }

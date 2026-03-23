@@ -26,3 +26,4 @@ Provides a Unity-native battle slice that runs from `LevelDefinition`: Addressab
 - Level assets remain data-only; rule logic lives in handlers, not on ScriptableObjects.
 - Enemy loads use `Addressables` directly on serialized references; there is no separate resolver type in this assembly.
 - `GameSessionCoordinator` only loads/unloads the level scene; `BattleGameFactory` owns battle and session world setup.
+- Enemy spawn positions: when the level `Arena` exposes play-area bounds (`BoxCollider` via `Arena.TryGetWorldBounds`), enemies are placed at random XZ inside those bounds with **Y fixed** to the arena enemy spawn origin. Otherwise spawns use randomized offsets around that origin on XZ only. `EnemyFactory` forces world `SetPositionAndRotation` after instantiate so prefab default local positions cannot override spawn.

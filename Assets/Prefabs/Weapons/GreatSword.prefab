@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3528622160580790136}
   - component: {fileID: 5594360894083726670}
   - component: {fileID: 2206659348807647671}
+  - component: {fileID: 4829103847562910001}
   m_Layer: 0
   m_Name: GreatSword
   m_TagString: Untagged
@@ -25,12 +26,13 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 478356759475107179}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5594360894083726670
 MeshFilter:
@@ -51,6 +53,7 @@ MeshRenderer:
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
   m_MotionVectors: 1
   m_LightProbeUsage: 1
   m_ReflectionProbeUsage: 1
@@ -81,3 +84,22 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &4829103847562910001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 478356759475107179}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6deebbcd0b7df0f47bb09bbef68e38fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  modifiers:
+  - attribute: {fileID: 11400000, guid: bc66254c33fd93842943804225d04d8d, type: 2}
+    delta: 2
+  - attribute: {fileID: 11400000, guid: 535fa1712d20e774dbee0ed0287c50f9, type: 2}
+    delta: 2
+  - attribute: {fileID: 11400000, guid: 7de37186e22818e4fadf9ec09c96210a, type: 2}
+    delta: 2
