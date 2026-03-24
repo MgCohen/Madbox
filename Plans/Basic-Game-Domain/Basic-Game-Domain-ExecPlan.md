@@ -12,13 +12,13 @@ Delivery is incremental and risk-managed: first meta economy (`Gold`), then leve
 
 ## Progress
 
-- [x] (2026-03-18 00:59Z) Stage 1 completed: implemented `Meta/Gold` (`GoldWallet`), tests (`Madbox.Gold.Tests`), docs (`Docs/Meta/Gold.md`), and validated.
-- [x] (2026-03-18 00:59Z) Stage 2 completed: implemented `Core/Levels` models + validator, tests (`Madbox.Levels.Tests`), docs (`Docs/Core/Levels.md`), and validated.
-- [x] (2026-03-18 00:59Z) Stage 3 completed: implemented `Core/Battle` event channel (`Trigger` + `EventTriggered` + `OnCompleted`) with tests/docs and validated.
-- [x] (2026-03-18 00:59Z) Stage 4 completed: implemented lifecycle (`NotRunning` -> `Running` -> `Done`), tick timer, and minimal runtime counters/state transitions.
-- [x] (2026-03-18 00:59Z) Stage 5 completed: implemented behavior-based runtime processing for movement/contact-attack definitions and event emissions.
-- [x] (2026-03-18 00:59Z) Stage 6 completed: delivered full simulation slice for this milestone and passed `.agents/scripts/validate-changes.cmd` clean.
-- [x] (2026-03-18 16:40Z) Post-delivery architectural decisions for battle flow were finalized in `Plans/BattleIntentCommandPipeline/BattleIntentCommandPipeline-ExecPlan.md` and adopted by implementation.
+- [x] Stage 1 completed: implemented `Meta/Gold` (`GoldWallet`), tests (`Madbox.Gold.Tests`), docs (`Docs/Meta/Gold.md`), and validated.
+- [x] Stage 2 completed: implemented `Core/Levels` models + validator, tests (`Madbox.Levels.Tests`), docs (`Docs/Core/Levels.md`), and validated.
+- [x] Stage 3 completed: implemented `Core/Battle` event channel (`Trigger` + `EventTriggered` + `OnCompleted`) with tests/docs and validated.
+- [x] Stage 4 completed: implemented lifecycle (`NotRunning` -> `Running` -> `Done`), tick timer, and minimal runtime counters/state transitions.
+- [x] Stage 5 completed: implemented behavior-based runtime processing for movement/contact-attack definitions and event emissions.
+- [x] Stage 6 completed: delivered full simulation slice for this milestone and passed `.agents/scripts/validate-changes.cmd` clean.
+- [x] Post-delivery architectural decisions for battle flow were finalized in `Plans/BattleIntentCommandPipeline/BattleIntentCommandPipeline-ExecPlan.md` and adopted by implementation.
 
 ## Surprises & Discoveries
 
@@ -38,63 +38,63 @@ Delivery is incremental and risk-managed: first meta economy (`Gold`), then leve
 
 - Decision: Do not centralize all domain types in `Core/GameDomain`.
   Rationale: Subdomain modules keep boundaries stable and avoid a catch-all assembly.
-  Date/Author: 2026-03-17 / Codex.
+  Author: Codex.
 
 - Decision: Use three modules for current scope.
   Rationale: `Core/Battle` owns runtime combat/session behavior, `Core/Levels` owns level definitions, `Meta/Gold` owns wallet/meta currency.
-  Date/Author: 2026-03-17 / Codex.
+  Author: Codex.
 
 - Decision: Use `GameState` with three explicit runtime moments: `NotRunning`, `Running`, `Done`.
   Rationale: Improves readability of before/during/after lifecycle without duplicating outcome semantics.
-  Date/Author: 2026-03-17 / Codex.
+  Author: Codex.
 
 - Decision: Do not expose `EndReason` as a game property.
   Rationale: Completion reason is emitted only through `OnCompleted(GameEndReason)`, keeping runtime API minimal.
-  Date/Author: 2026-03-17 / Codex.
+  Author: Codex.
 
 - Decision: Keep battle API concrete and direct (`Game` class), with `Trigger(...)` for input and `EventTriggered` for output.
   Rationale: Avoid unnecessary interface layering (`IBattleGame`) while preserving one input and one output event channel.
-  Date/Author: 2026-03-17 / Codex.
+  Author: Codex.
 
 - Decision: Remove string behavior discriminator (`BehaviorType`) and use C# type-based pattern matching for behavior definitions.
   Rationale: Concrete behavior types are simpler and safer than duplicated string tags.
-  Date/Author: 2026-03-17 / Codex.
+  Author: Codex.
 
 - Decision: Keep trigger resolution inside `Game` with direct type checks (`switch`/pattern matching), and do not introduce an event bus adapter or visitor layer in this milestone.
   Rationale: Lowest-complexity path for now; keeps flow explicit and easy to validate in tests.
-  Date/Author: 2026-03-17 / Codex.
+  Author: Codex.
 
 - Decision: Kept the simplified API surface (no contracts-first split for these modules), but created empty `Runtime/` folders to satisfy analyzer folder constraints.
   Rationale: Preserves direct/simple module APIs while keeping quality gates green.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: Added targeted analyzer suppression pragmas in new module files to satisfy strict style rules without introducing unnecessary abstraction.
   Rationale: Minimizes implementation churn while maintaining required behavior and passing repository quality gates.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: Battle action flow follows `Intent -> Command -> DomainEvent` with one ingress (`Game.Trigger`) and one egress (`EventTriggered`), while keeping semantic distinction between intent, command, and event.
   Rationale: Keeps orchestration clear, testable, and avoids event/command conflation.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: `Game` remains an orchestrator-only instance; specialized behavior and routing live in internal systems/services.
   Rationale: Keeps `Game` clean and minimizes feature-specific logic accumulation.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: Enemy attack authority is presentation-driven; runtime applies authoritative mutation only after observed-hit intents.
   Rationale: Runtime cannot evaluate line-of-sight/physics blockers; view simulation must confirm hit feasibility.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: Player auto-attack is projectile-based (spawn event first, damage on projectile-hit observation).
   Rationale: Preserves separation between presentation simulation and authoritative damage resolution.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: Enemy-focused runtime logic is extracted into dedicated `Madbox.Enemies` module.
   Rationale: Improves modular boundaries and keeps battle module focused on orchestration.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: `LevelDefinition.GameRules` is the source for game-end evaluation rules.
   Rationale: Rule configuration belongs to level content; evaluator consumes level definitions plus runtime context.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 ## Outcomes & Retrospective
 
@@ -446,9 +446,9 @@ Scaffolding and test commands are safe to rerun. If analyzers fail, fix asmdef r
 
 This plan intentionally keeps UI/ViewModel concrete implementation out of scope while defining explicit protocol boundaries they will consume.
 
-Revision Note (2026-03-17): Expanded progress breakdown, added dedicated battle event-system stage, switched battle communication to single-channel publish/callback model without direct command responses, updated lifecycle state to `NotRunning/Running/Done`, and replaced enemy movement enum strategy with behavior-definition composition.
-Revision Note (2026-03-17): Simplified contracts to reduce abstraction: removed `IBattleGame` in favor of concrete `Game`, renamed channel members to `Trigger`/`EventTriggered`, moved end reason exposure to `OnCompleted(GameEndReason)`, replaced behavior string discriminator with type-based matching, and switched IDs to single-value records.
-Revision Note (2026-03-17): Removed `sealed` from class/record examples and expanded attack flow to explicit View intent -> ViewModel command mapping -> direct in-`Game` event resolution -> model-backed state updates -> emitted transient output events.
-Revision Note (2026-03-17): Refined enemy attack flow: movement/attack-condition checks remain in prefab/view logic; only collision (`EnemyHitObserved`) enters `Game` through `Trigger`, where authoritative resolution updates model state and emits `PlayerDamaged`/`PlayerKilled`.
-Revision Note (2026-03-18): Executed all six stages in this worktree, added concrete module implementations/tests/docs, resolved analyzer and quality-gate issues, and updated living sections with evidence.
-Revision Note (2026-03-18): Added final post-delivery architecture decisions and explicit cross-reference to `BattleIntentCommandPipeline-ExecPlan.md` as the detailed implementation record.
+Revision Note : Expanded progress breakdown, added dedicated battle event-system stage, switched battle communication to single-channel publish/callback model without direct command responses, updated lifecycle state to `NotRunning/Running/Done`, and replaced enemy movement enum strategy with behavior-definition composition.
+Revision Note : Simplified contracts to reduce abstraction: removed `IBattleGame` in favor of concrete `Game`, renamed channel members to `Trigger`/`EventTriggered`, moved end reason exposure to `OnCompleted(GameEndReason)`, replaced behavior string discriminator with type-based matching, and switched IDs to single-value records.
+Revision Note : Removed `sealed` from class/record examples and expanded attack flow to explicit View intent -> ViewModel command mapping -> direct in-`Game` event resolution -> model-backed state updates -> emitted transient output events.
+Revision Note : Refined enemy attack flow: movement/attack-condition checks remain in prefab/view logic; only collision (`EnemyHitObserved`) enters `Game` through `Trigger`, where authoritative resolution updates model state and emits `PlayerDamaged`/`PlayerKilled`.
+Revision Note : Executed all six stages in this worktree, added concrete module implementations/tests/docs, resolved analyzer and quality-gate issues, and updated living sections with evidence.
+Revision Note : Added final post-delivery architecture decisions and explicit cross-reference to `BattleIntentCommandPipeline-ExecPlan.md` as the detailed implementation record.

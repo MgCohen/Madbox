@@ -120,6 +120,37 @@ namespace Madbox.Players.Tests
             Object.DestroyImmediate(moveSpeed);
         }
 
+        [Test]
+        public void EquipAndUnequip_RemovesAllWeaponModifiers_WhenSameAttributeAndDeltaAppearTwice()
+        {
+            EntityAttribute moveSpeed = ScriptableObject.CreateInstance<EntityAttribute>();
+            moveSpeed.name = "MoveSpeed";
+
+            GameObject playerGo = new GameObject("player");
+            var data = playerGo.AddComponent<Player>();
+            SerializedObject dataSo = new SerializedObject(data);
+            SerializedProperty list = dataSo.FindProperty("attributeEntries");
+            list.arraySize = 1;
+            SerializedProperty entry = list.GetArrayElementAtIndex(0);
+            entry.FindPropertyRelative("attribute").objectReferenceValue = moveSpeed;
+            entry.FindPropertyRelative("baseValue").floatValue = 10f;
+            dataSo.ApplyModifiedPropertiesWithoutUndo();
+
+            GameObject weaponGo = new GameObject("weapon");
+            Weapon weapon = weaponGo.AddComponent<Weapon>();
+            SetWeaponModifiersDuplicateDeltas(weapon, moveSpeed, 2f);
+
+            data.Equip(weapon);
+            Assert.That(data.GetFloatAttribute(moveSpeed), Is.EqualTo(14f).Within(0.0001f));
+
+            data.Unequip(weapon);
+            Assert.That(data.GetFloatAttribute(moveSpeed), Is.EqualTo(10f).Within(0.0001f));
+
+            Object.DestroyImmediate(weaponGo);
+            Object.DestroyImmediate(playerGo);
+            Object.DestroyImmediate(moveSpeed);
+        }
+
         private static void SetWeaponModifiers(Weapon weapon, EntityAttribute attribute, float delta)
         {
             SerializedObject weaponSo = new SerializedObject(weapon);
@@ -128,6 +159,21 @@ namespace Madbox.Players.Tests
             SerializedProperty entry = list.GetArrayElementAtIndex(0);
             entry.FindPropertyRelative("attribute").objectReferenceValue = attribute;
             entry.FindPropertyRelative("delta").floatValue = delta;
+            weaponSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetWeaponModifiersDuplicateDeltas(Weapon weapon, EntityAttribute attribute, float delta)
+        {
+            SerializedObject weaponSo = new SerializedObject(weapon);
+            SerializedProperty list = weaponSo.FindProperty("modifiers");
+            list.arraySize = 2;
+            for (int i = 0; i < 2; i++)
+            {
+                SerializedProperty mod = list.GetArrayElementAtIndex(i);
+                mod.FindPropertyRelative("attribute").objectReferenceValue = attribute;
+                mod.FindPropertyRelative("delta").floatValue = delta;
+            }
+
             weaponSo.ApplyModifiedPropertiesWithoutUndo();
         }
     }

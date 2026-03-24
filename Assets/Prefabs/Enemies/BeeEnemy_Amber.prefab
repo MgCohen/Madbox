@@ -20,16 +20,17 @@ PrefabInstance:
       propertyPath: m_LocalScale.z
       value: 0.9
       objectReference: {fileID: 0}
-    - target: {fileID: 6926839794849704639, guid: e4260a643264a84479eee8911d7bd336, type: 3}
-      propertyPath: m_Materials.Array.data[0]
-      objectReference: {fileID: 2100000, guid: 9fea7938af55458c9effb81c6732b11b, type: 2}
+    - target: {fileID: 1358921057130329688, guid: e4260a643264a84479eee8911d7bd336, type: 3}
+      propertyPath: m_Name
+      value: BeeEnemy_Amber
+      objectReference: {fileID: 0}
     - target: {fileID: 1985765257376077449, guid: e4260a643264a84479eee8911d7bd336, type: 3}
       propertyPath: attributeEntries.Array.data[0].baseValue
       value: 4.65
       objectReference: {fileID: 0}
     - target: {fileID: 1985765257376077449, guid: e4260a643264a84479eee8911d7bd336, type: 3}
       propertyPath: attributeEntries.Array.data[1].baseValue
-      value: 1.02
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 1985765257376077449, guid: e4260a643264a84479eee8911d7bd336, type: 3}
       propertyPath: attributeEntries.Array.data[2].baseValue
@@ -49,12 +50,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1985765257376077449, guid: e4260a643264a84479eee8911d7bd336, type: 3}
       propertyPath: attributeEntries.Array.data[6].baseValue
-      value: 235
+      value: 15
       objectReference: {fileID: 0}
     - target: {fileID: 1985765257376077449, guid: e4260a643264a84479eee8911d7bd336, type: 3}
       propertyPath: attributeEntries.Array.data[7].baseValue
       value: 8.25
       objectReference: {fileID: 0}
+    - target: {fileID: 6926839794849704639, guid: e4260a643264a84479eee8911d7bd336, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: 2100000, guid: 9fea7938af55458c9effb81c6732b11b, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

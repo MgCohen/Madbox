@@ -10,14 +10,14 @@ After this work, a person running the game in the Editor (or a built player) can
 
 ## Progress
 
-- [x] (2026-03-22) Fix level list button wiring: `Add` calls `WireLevelClick`; `Main Menu View` prefab references correct level button prefab GUID and `LevelButtonCollectionHandlerBehaviour` on the list root.
-- [x] (2026-03-22) Added `Madbox.Gameplay` with `GameViewModel`, `GameView`, `GameSessionCoordinator`, `IGameFlowService`; Navigation `Game.asset` + `Game View.prefab`; Preload Addressables entry `GameView`.
-- [x] (2026-03-22) `MainMenuViewModel` injects `IGameFlowService` and exposes `PlayLevel`; `MainMenuView` registers handler on `LevelButtonCollectionHandlerBehaviour`.
-- [x] (2026-03-22) `BattleGameplayInstaller` registers transient `EnemyService`/`EnemyFactory`, singleton rule registry + `BattleGameFactory`, `GameSessionCoordinator`, bridges (`PlayerSpawnBridge`, `BootstrapMainMenuLauncher`).
-- [x] (2026-03-22) Session uses `ISceneFlowService.LoadAdditiveAsync` + `Arena.TryFindInScene`; `BattleGameFactory.CreatePrepareStartAsync` prepares/spawns/starts without scene load.
-- [x] (2026-03-22) `SceneFlowLoadOptions.Default` used (bootstrap shell managed during additive load).
-- [x] (2026-03-22) Tests: `MainMenuViewModelTests` (`PlayLevel`, level button click); `BattleGameFactorySessionTests`; validate gate pending in this environment.
-- [x] (2026-03-22) Docs: `Docs/App/Gameplay.md`, `Docs/App/MainMenu.md`, `Architecture.md` module map.
+- [x] Fix level list button wiring: `Add` calls `WireLevelClick`; `Main Menu View` prefab references correct level button prefab GUID and `LevelButtonCollectionHandlerBehaviour` on the list root.
+- [x] Added `Madbox.Gameplay` with `GameViewModel`, `GameView`, `GameSessionCoordinator`, `IGameFlowService`; Navigation `Game.asset` + `Game View.prefab`; Preload Addressables entry `GameView`.
+- [x] `MainMenuViewModel` injects `IGameFlowService` and exposes `PlayLevel`; `MainMenuView` registers handler on `LevelButtonCollectionHandlerBehaviour`.
+- [x] `BattleGameplayInstaller` registers transient `EnemyService`/`EnemyFactory`, singleton rule registry + `BattleGameFactory`, `GameSessionCoordinator`, bridges (`PlayerSpawnBridge`, `BootstrapMainMenuLauncher`).
+- [x] Session uses `ISceneFlowService.LoadAdditiveAsync` + `Arena.TryFindInScene`; `BattleGameFactory.CreatePrepareStartAsync` prepares/spawns/starts without scene load.
+- [x] `SceneFlowLoadOptions.Default` used (bootstrap shell managed during additive load).
+- [x] Tests: `MainMenuViewModelTests` (`PlayLevel`, level button click); `BattleGameFactorySessionTests`; validate gate pending in this environment.
+- [x] Docs: `Docs/App/Gameplay.md`, `Docs/App/MainMenu.md`, `Architecture.md` module map.
 
 ## Surprises & Discoveries
 
@@ -31,15 +31,15 @@ After this work, a person running the game in the Editor (or a built player) can
 
 - Decision: Treat “passing the selected level” as carrying the authored `Madbox.Levels.LevelDefinition` reference from `AvailableLevel.Definition`, not a LiveOps row id alone.
   Rationale: `BattleBootstrap.StartBattleAsync` already takes `LevelDefinition` and reads `SceneAssetReference` and spawn entries from it.
-  Date/Author: 2026-03-22 / planning agent
+  Author: planning agent
 
 - Decision: Keep core simulation types (`BattleGame`, `EnemyService`) in Core assemblies; perform Unity/async orchestration from an App-layer `GameViewModel` (or a thin App service it calls), not from `Madbox.Battle` itself.
   Rationale: Preserves “no Unity presentation inside pure domain” and matches `Architecture.md` container layering.
-  Date/Author: 2026-03-22 / planning agent
+  Author: planning agent
 
 - Decision: Require **additive** scene load for levels so `Bootstrap` and Navigation remain loaded.
   Rationale: `BattleBootstrap.StartBattleAsync` defaults to `LoadSceneMode.Single`, which would tear down the bootstrap scene and break UI/navigation; `Docs/Infra/SceneFlow.md` already describes the intended additive pattern.
-  Date/Author: 2026-03-22 / planning agent
+  Author: planning agent
 
 ## Outcomes & Retrospective
 
@@ -127,6 +127,6 @@ At completion, the following should exist and compose:
 
 - `LevelButtonCollectionHandlerBehaviour` that wires `MainMenuLevelListItem.Button` clicks to `MainMenuViewModel` (via a view callback or direct view model reference—prefer routing through `MainMenuView` → `viewModel.PlayLevel` to keep Unity event wiring in the view).
 
-Plan revision note: 2026-03-22 — Initial ExecPlan authored for end-to-end main menu → gameplay wiring with additive scenes, DI registration, and test expectations.
+Plan revision note: Initial ExecPlan authored for end-to-end main menu → gameplay wiring with additive scenes, DI registration, and test expectations.
 
-Plan revision note: 2026-03-22 — Execution pass: implemented `Madbox.Gameplay`, bootstrap `BattleGameplayInstaller`, prefab/navigation/addressables fixes, `BattleGameFactory.CreatePrepareStartAsync`, tests and docs.
+Plan revision note: Execution pass: implemented `Madbox.Gameplay`, bootstrap `BattleGameplayInstaller`, prefab/navigation/addressables fixes, `BattleGameFactory.CreatePrepareStartAsync`, tests and docs.

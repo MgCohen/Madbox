@@ -17,15 +17,15 @@ The change is observable when:
 
 ## Progress
 
-- [x] (2026-03-17 22:06Z) Authored initial ExecPlan skeleton, module inventory strategy, and analyzer migration strategy.
-- [x] (2026-03-17 22:52Z) Executed Milestone 1: Scope module consolidation (`Scaffold.Scope.Contracts` into `Scaffold.Scope`).
-- [x] (2026-03-17 22:52Z) Executed Milestone 2: Events module consolidation (`Scaffold.Events.Contracts` into `Scaffold.Events`).
-- [x] (2026-03-17 22:52Z) Executed Milestone 3: Navigation module consolidation (`Scaffold.Navigation.Contracts` into `Scaffold.Navigation`).
-- [x] (2026-03-17 22:52Z) Executed Milestone 4: ViewModel module consolidation (`Scaffold.MVVM.ViewModel.Contracts` into `Scaffold.MVVM.ViewModel`).
-- [x] (2026-03-17 22:52Z) Executed Milestone 5: View module consolidation (`Scaffold.MVVM.View.Contracts` into `Scaffold.MVVM.View`).
-- [x] (2026-03-17 22:52Z) Executed Milestone 6: Analyzer rule updates for unified modules (`SCA0022`, `SCA0023`, `SCA0024`) and analyzer tests.
-- [x] (2026-03-17 22:52Z) Executed Milestone 7: Repository-wide asmdef reference replacement and docs updates.
-- [ ] (2026-03-17 22:52Z) Full quality gate clean pass is still blocked by environment issues (`Scaffold.Analyzers.Tests.csproj` missing; Unity compile precheck detected project lock).
+- [x] Authored initial ExecPlan skeleton, module inventory strategy, and analyzer migration strategy.
+- [x] Executed Milestone 1: Scope module consolidation (`Scaffold.Scope.Contracts` into `Scaffold.Scope`).
+- [x] Executed Milestone 2: Events module consolidation (`Scaffold.Events.Contracts` into `Scaffold.Events`).
+- [x] Executed Milestone 3: Navigation module consolidation (`Scaffold.Navigation.Contracts` into `Scaffold.Navigation`).
+- [x] Executed Milestone 4: ViewModel module consolidation (`Scaffold.MVVM.ViewModel.Contracts` into `Scaffold.MVVM.ViewModel`).
+- [x] Executed Milestone 5: View module consolidation (`Scaffold.MVVM.View.Contracts` into `Scaffold.MVVM.View`).
+- [x] Executed Milestone 6: Analyzer rule updates for unified modules (`SCA0022`, `SCA0023`, `SCA0024`) and analyzer tests.
+- [x] Executed Milestone 7: Repository-wide asmdef reference replacement and docs updates.
+- [ ] Full quality gate clean pass is still blocked by environment issues (`Scaffold.Analyzers.Tests.csproj` missing; Unity compile precheck detected project lock).
 
 ## Surprises & Discoveries
 
@@ -42,13 +42,13 @@ The change is observable when:
 
 - Decision: Migrate module by module instead of a single large refactor.
   Rationale: This keeps failures localized, allows per-module verification, and matches the requested execution style.
-  Date/Author: 2026-03-17 / Codex
+  Author: Codex
 - Decision: Treat “merge contract and runtime folders” as applying to modules that currently have both top-level `Contracts/` and `Runtime/` folders.
   Rationale: This avoids forcing unrelated modules into scope (for example modules that never had a contracts/runtime split).
-  Date/Author: 2026-03-17 / Codex
+  Author: Codex
 - Decision: Update analyzer behavior as part of the same program of work rather than postponing.
   Rationale: Existing analyzer rules would otherwise block or misreport the target structure.
-  Date/Author: 2026-03-17 / Codex
+  Author: Codex
 
 ## Outcomes & Retrospective
 
@@ -189,5 +189,5 @@ Final module interfaces and dependencies must follow these rules:
 
 ## Revision Note
 
-2026-03-17: Initial ExecPlan created to drive a module-by-module consolidation of contracts/runtime assemblies per the requested refactor direction.
-2026-03-17: Updated after implementation to reflect completed milestones and environment blockers affecting final gate verification.
+Initial ExecPlan created to drive a module-by-module consolidation of contracts/runtime assemblies per the requested refactor direction.
+Updated after implementation to reflect completed milestones and environment blockers affecting final gate verification.

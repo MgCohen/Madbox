@@ -135,5 +135,5 @@ dotnet test "Analyzers/Scaffold/Scaffold.Analyzers.Tests/Scaffold.Analyzers.Test
 
 ## Changelog
 
-- 2026-03-18: Reworked to module documentation standard sections, added usage/examples/anti-pattern/testing and AI context details.
-- 2026-03-17: Initial module baseline authored for MVVM base contracts.
+- Reworked to module documentation standard sections, added usage/examples/anti-pattern/testing and AI context details.
+- Initial module baseline authored for MVVM base contracts.

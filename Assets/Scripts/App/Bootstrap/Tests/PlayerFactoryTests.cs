@@ -42,8 +42,9 @@ namespace Madbox.App.Bootstrap.Tests
 
             var playerService = new PlayerService(loadout);
             var factory = new PlayerFactory(playerService, fake);
+            var sessionAddressableHandles = new List<IAssetHandle>();
 
-            Task<Player> task = factory.CreateReadyPlayerAsync(null, Vector3.zero, Quaternion.identity);
+            Task<Player> task = factory.CreateReadyPlayerAsync(null, Vector3.zero, Quaternion.identity, sessionAddressableHandles);
             Player player = task.GetAwaiter().GetResult();
 
             Assert.IsNotNull(player);
@@ -52,6 +53,14 @@ namespace Madbox.App.Bootstrap.Tests
             Assert.AreEqual(0, visual.SelectedWeaponIndex);
             Assert.That(player.GetFloatAttribute(moveSpeed), Is.EqualTo(11.5f).Within(0.0001f));
             UnityEngine.Object.DestroyImmediate(player.gameObject);
+            for (int i = 0; i < sessionAddressableHandles.Count; i++)
+            {
+                if (!sessionAddressableHandles[i].IsReleased)
+                {
+                    sessionAddressableHandles[i].Release();
+                }
+            }
+
             UnityEngine.Object.DestroyImmediate(playerPrefabRoot);
             UnityEngine.Object.DestroyImmediate(weaponPrefab0);
             UnityEngine.Object.DestroyImmediate(weaponPrefab1);
@@ -77,8 +86,9 @@ namespace Madbox.App.Bootstrap.Tests
 
             var playerService = new PlayerService(loadout);
             var factory = new PlayerFactory(playerService, fake);
+            var sessionAddressableHandles = new List<IAssetHandle>();
 
-            Task<Player> task = factory.CreateReadyPlayerAsync(null, Vector3.zero, Quaternion.identity);
+            Task<Player> task = factory.CreateReadyPlayerAsync(null, Vector3.zero, Quaternion.identity, sessionAddressableHandles);
             Assert.Throws<InvalidOperationException>(() => task.GetAwaiter().GetResult());
 
             UnityEngine.Object.DestroyImmediate(playerPrefabRoot);

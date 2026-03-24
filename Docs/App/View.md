@@ -136,8 +136,8 @@ view.Bind(new DifferentViewModel());
 
 ## Changelog
 
-- 2026-03-15: Added split module file.
-- 2026-03-15: Reorganized from legacy combined MVVM doc and expanded to module standard.
+- Added split module file.
+- Reorganized from legacy combined MVVM doc and expanded to module standard.
 
-- 2026-03-16: Added targeted event-ledger negative-path coverage for null transform registration input.
-- 2026-03-17: Consolidated `Scaffold.MVVM.View.Contracts` into `Scaffold.MVVM.View` and moved boundary types to `Runtime/Contracts/`.
+- Added targeted event-ledger negative-path coverage for null transform registration input.
+- Consolidated `Scaffold.MVVM.View.Contracts` into `Scaffold.MVVM.View` and moved boundary types to `Runtime/Contracts/`.

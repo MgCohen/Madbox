@@ -14,8 +14,8 @@ After this work, the three features share the same mental model: **`*Persistence
 
 ## Progress
 
-- [x] (2026-03-22) Author ExecPlan; revise to **single-pipeline** model (no **`GameModule<TConfig>`**).
-- [x] (2026-03-23) **Client plumbing (done in repo):** **`GameClientModuleBase<T>`** (assembly **`Madbox.LiveOps`**) implements **`IAsyncLayerInitializable`**, uses **`protected T data`**, **`IGameClientModule`** = **`Key`** only; **`LiveOpsService`** stores **`GameData`**, **`GetModuleData<T>()`** only (no cross-service wait/sync API, no fan-out to client modules). **`AdsClientModule`** matches this pattern. Docs: **`LiveOps.md`** (includes base class), **`Ads.md`**.
+- [x] Author ExecPlan; revise to **single-pipeline** model (no **`GameModule<TConfig>`**).
+- [x] **Client plumbing (done in repo):** **`GameClientModuleBase<T>`** (assembly **`Madbox.LiveOps`**) implements **`IAsyncLayerInitializable`**, uses **`protected T data`**, **`IGameClientModule`** = **`Key`** only; **`LiveOpsService`** stores **`GameData`**, **`GetModuleData<T>()`** only (no cross-service wait/sync API, no fan-out to client modules). **`AdsClientModule`** matches this pattern. Docs: **`LiveOps.md`** (includes base class), **`Ads.md`**.
 - [x] **DTOs (`LiveOps/LiveOps.DTO/`):** **`TutorialGameData`**, **`TutorialPersistence`**, **`TutorialConfig`**, **Level** / **Ads** equivalents (**`*GameData`**, **`*Persistence`**, **`*Config`**); single **`IGameModuleData`** per feature in **`GameData`**.
 - [x] **Server (`LiveOps/Project/Modules/`):** **`TutorialService`**, **`LevelService`**, **`AdsService`** as **`GameModule<T*GameData>`**; **`ModuleConfig`** updated; old **`*Module` / `*ConfigModule`** files removed for those features.
 - [x] **Client (`Assets/Scripts/Core/` + meta):** **`Madbox.Tutorial`** / **`Madbox.Level`** (**`Meta/Levels/LiveOps/`**) **`TutorialService`** / **`LevelService`** + installers; **`AdsClientModule`** uses **`AdsGameData`**; **`BootstrapCoreInstaller`** registers **`LiveOpsInstaller`** before Tutorial / Level / Ads.
@@ -32,35 +32,35 @@ After this work, the three features share the same mental model: **`*Persistence
 
 - Decision: **One pipeline per feature.** Exactly **one** **`GameModule<TGameData>`** on the server and **one** **`GameClientModuleBase<TGameData>`** on the client per example (**Ads**, **Tutorial**, **Level**). **Do not** register a separate **`GameModule<TConfig>`** for remote config.
   Rationale: User direction; config and persistence feed **into** **`Initialize`**, not into separate **`GameData`** slots.
-  Date/Author: 2026-03-22 / Agent
+  Author: Agent
 
 - Decision: Name the client and server module classes **`*Service`** (e.g. **`TutorialService`**) in their respective assemblies. **Namespaces** must disambiguate (e.g. **`Madbox.Tutorial`** vs server **`GameModule.Modules.Tutorial`**) so **`TutorialService`** on the client and **`TutorialService`** on the server are not confused in documentation.
   Rationale: User direction.
-  Date/Author: 2026-03-22 / Agent
+  Author: Agent
 
 - Decision: **`TGameData`** is the **sole** **`IGameModuleData`** returned for that feature’s **`Initialize`** and the type the client holds in **`GameClientModuleBase<TGameData>`**. **`TPersistence`** and **`TConfig`** are **supporting** types: loaded inside **`Initialize`**, combined to populate **`TGameData`**. Use **`IRemoteConfig`** and **`IPlayerData`** with **concrete generic** calls—**no** shared base class for persistence or config beyond those interfaces.
   Rationale: User direction.
-  Date/Author: 2026-03-22 / Agent
+  Author: Agent
 
 - Decision: **`LiveOpsService`** does **not** fan out to **`IGameClientModule`**. It keeps the last successful **`GameData`** in an internal field; consumers use **`GetModuleData<T>()`** to read typed module data. **`GameClientModuleBase`** implements **`IAsyncLayerInitializable`** and hydrates its **`protected T data`** from **`GetModuleData<T>()`** in its own **`InitializeAsync`**—not orchestrated by **`LiveOpsService`**.
   Rationale: User direction; matches current client flow.
-  Date/Author: 2026-03-22 / Agent
+  Author: Agent
 
 - Decision: **`LiveOpsService`** does **not** expose cross-service synchronization (for example **no** “wait until initial **`GameData`** is ready” API on **`ILiveOpsService`**). Services do not validate or gate on another service’s internal state; **layer / installer ordering** defines readiness.
   Rationale: User direction.
-  Date/Author: 2026-03-22 / Agent
+  Author: Agent
 
 - Decision: **`IGameClientModule`** exposes only **`Key`**. **`GameClientModuleBase<T>`** holds payload in **`protected T data`** (field), not a public **`DataModule`** or **`ApplyUpdate`** pipeline.
   Rationale: User direction; slim surface for client modules.
-  Date/Author: 2026-03-23 / Agent
+  Author: Agent
 
 - Decision: **`ModuleRequest` / `ModuleResponse`** for targeted Cloud Code operations (**`WatchAdRequest`**, **`CompleteTutorialRequest`**, etc.) stay **separate** from **`GameDataRequest`**; bootstrap still delivers state through **`GameModulesController`** aggregation.
   Rationale: Unchanged; mutation endpoints are not the initialization pipeline.
-  Date/Author: 2026-03-22 / Agent
+  Author: Agent
 
 - Decision: LiveOps **example** progression IDs (tutorial steps, level numbers) remain **placeholders** until a later integration ties them to the real client.
   Rationale: User direction.
-  Date/Author: 2026-03-22 / Agent
+  Author: Agent
 
 ## Outcomes & Retrospective
 
@@ -162,7 +162,7 @@ At completion, for **each** of **Ads**, **Tutorial**, **Level**:
 
 Revision history:
 
-- 2026-03-22: Initial version (split config **`GameModule`**).
-- 2026-03-22: Revised to **single pipeline**: one **`GameModule<TGameData>`** / **`GameClientModuleBase<TGameData>`**, **`*Persistence`** + **`*Config`** as inputs to **`Initialize`**, **no** optional **`GameModule<TConfig>`**; client/server types named **`*Service`** with namespace disambiguation.
-- 2026-03-22: **`LiveOpsService`** clarified: **no** **`IGameClientModule`** fan-out; internal **`gameData`** + **`GetModuleData<T>()`**; client **`TutorialService`** uses **`GetModuleData<TutorialModuleData>()`** (or final **`TGameData`**) after init.
-- 2026-03-23: Aligned with implemented **`GameClientModuleBase`**: **`IAsyncLayerInitializable`**, **`protected T data`**, **`IGameClientModule`** = **`Key` only**, **no** **`DataModule` / `ApplyUpdate` / `InitializeFromAsync`** from LiveOps, **no** **`WaitForInitialGameDataAsync`** on **`ILiveOpsService`**; **`LiveOpsService`** aggregation-only; layer ordering for readiness.
+- Initial version (split config **`GameModule`**).
+- Revised to **single pipeline**: one **`GameModule<TGameData>`** / **`GameClientModuleBase<TGameData>`**, **`*Persistence`** + **`*Config`** as inputs to **`Initialize`**, **no** optional **`GameModule<TConfig>`**; client/server types named **`*Service`** with namespace disambiguation.
+- **`LiveOpsService`** clarified: **no** **`IGameClientModule`** fan-out; internal **`gameData`** + **`GetModuleData<T>()`**; client **`TutorialService`** uses **`GetModuleData<TutorialModuleData>()`** (or final **`TGameData`**) after init.
+- Aligned with implemented **`GameClientModuleBase`**: **`IAsyncLayerInitializable`**, **`protected T data`**, **`IGameClientModule`** = **`Key` only**, **no** **`DataModule` / `ApplyUpdate` / `InitializeFromAsync`** from LiveOps, **no** **`WaitForInitialGameDataAsync`** on **`ILiveOpsService`**; **`LiveOpsService`** aggregation-only; layer ordering for readiness.

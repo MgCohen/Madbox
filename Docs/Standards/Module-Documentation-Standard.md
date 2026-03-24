@@ -208,7 +208,7 @@ This section is mandatory and optimized for AI-assisted coding:
 - `Docs/Testing.md`
 
 ## Changelog
-- 2026-03-15: Initial standard created for repo-wide doc remediation.
+- Initial standard created for repo-wide doc remediation.
 ````
 
 ## External references

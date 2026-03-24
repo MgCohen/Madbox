@@ -1,4 +1,4 @@
-﻿# Govern Pragma Warning Suppressions with Policy, Gate, and Analyzer Enforcement
+# Govern Pragma Warning Suppressions with Policy, Gate, and Analyzer Enforcement
 
 This ExecPlan is a living document. The sections `Progress`, `Surprises & Discoveries`, `Decision Log`, and `Outcomes & Retrospective` must be kept up to date as work proceeds.
 
@@ -12,14 +12,14 @@ A user can verify behavior by adding `#pragma warning disable` in a runtime C# f
 
 ## Progress
 
-- [x] (2026-03-18 21:35Z) Authored initial ExecPlan with repository-specific paths, phased rollout, and acceptance criteria.
-- [x] (2026-03-18 21:52Z) Updated `AGENTS.md` with explicit approval rule for new `#pragma warning disable` usage.
-- [x] (2026-03-18 22:04Z) Added `.agents/scripts/check-pragma-warning-suppressions.ps1` and `.agents/scripts/pragma-warning-disable-allowlist.txt`, then integrated the gate into `.agents/scripts/validate-changes.ps1`.
-- [x] (2026-03-18 22:12Z) Added `SCA0031` rule implementation and analyzer tests in `PragmaWarningDisableAnalyzerTests.cs`.
-- [x] (2026-03-18 22:16Z) Updated documentation in `Docs/Analyzers/Analyzers.md` and `Docs/Testing.md`.
-- [x] (2026-03-18 22:20Z) Ran targeted validation: pragma gate (`TOTAL:0`), analyzer tests (`Passed: 142`), analyzer build (`0 warnings, 0 errors`).
-- [x] (2026-03-18 22:23Z) Ran `.agents/scripts/validate-changes.cmd` and recorded output evidence.
-- [x] (2026-03-18 22:26Z) Completed retrospective and finalized ExecPlan updates.
+- [x] Authored initial ExecPlan with repository-specific paths, phased rollout, and acceptance criteria.
+- [x] Updated `AGENTS.md` with explicit approval rule for new `#pragma warning disable` usage.
+- [x] Added `.agents/scripts/check-pragma-warning-suppressions.ps1` and `.agents/scripts/pragma-warning-disable-allowlist.txt`, then integrated the gate into `.agents/scripts/validate-changes.ps1`.
+- [x] Added `SCA0031` rule implementation and analyzer tests in `PragmaWarningDisableAnalyzerTests.cs`.
+- [x] Updated documentation in `Docs/Analyzers/Analyzers.md` and `Docs/Testing.md`.
+- [x] Ran targeted validation: pragma gate (`TOTAL:0`), analyzer tests (`Passed: 142`), analyzer build (`0 warnings, 0 errors`).
+- [x] Ran `.agents/scripts/validate-changes.cmd` and recorded output evidence.
+- [x] Completed retrospective and finalized ExecPlan updates.
 
 ## Surprises & Discoveries
 
@@ -42,19 +42,19 @@ A user can verify behavior by adding `#pragma warning disable` in a runtime C# f
 
 - Decision: Deliver enforcement in three layers: policy text, diff-based script gate, and analyzer rule.
   Rationale: Policy sets expectation, script gate gives immediate PR/diff-level blocking, and analyzer gives semantic long-term enforcement across runtime code.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Introduce a dedicated allowlist file for script-level exceptions.
   Rationale: Existing pragma uses are intentional in analyzer infrastructure; allowlist keeps the gate strict for new changes while enabling explicit, reviewable exceptions.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Use a new analyzer ID `SCA0031` for pragma suppression governance.
   Rationale: Existing analyzer catalog currently occupies `SCA0001` through `SCA0030`; next available ID keeps rule mapping predictable.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Scope the diff-based pragma gate to `.cs` files only.
   Rationale: The policy targets compiler pragmas in source code; checking non-C# files produced noise and blocked valid documentation updates.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 ## Outcomes & Retrospective
 
@@ -173,5 +173,5 @@ The analyzer is implemented in namespace `Scaffold.Analyzers`, inherits `Diagnos
 
 ---
 
-Revision Note (2026-03-18 / Codex): Created initial ExecPlan to implement pragma suppression governance with immediate script enforcement and long-term analyzer enforcement, based on user-requested policy and workflow changes.
-Revision Note (2026-03-18 / Codex): Executed the plan end to end, recorded implementation details and validation evidence, and documented follow-up risk around current `validate-changes` summary/detail mismatch.
+Revision Note (Codex): Created initial ExecPlan to implement pragma suppression governance with immediate script enforcement and long-term analyzer enforcement, based on user-requested policy and workflow changes.
+Revision Note (Codex): Executed the plan end to end, recorded implementation details and validation evidence, and documented follow-up risk around current `validate-changes` summary/detail mismatch.

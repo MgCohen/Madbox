@@ -13,6 +13,14 @@ namespace Madbox.Players
 
         private Weapon equippedWeapon;
 
+        /// <summary>
+        /// Slice of <see cref="Entity.AttributeModifiers"/> added for the current <see cref="equippedWeapon"/>.
+        /// Range removal avoids matching by attribute + delta (float equality and duplicate deltas).
+        /// </summary>
+        private int equippedModifierStartIndex = -1;
+
+        private int equippedModifierCount;
+
         public event Action<Weapon, Weapon> EquippedWeaponChanged;
 
         public void SetAvailableWeapons(IReadOnlyList<GameObject> weaponInstances)
@@ -56,6 +64,8 @@ namespace Madbox.Players
                 return;
             }
 
+            int startIndex = AttributeModifiers.Count;
+            int added = 0;
             IReadOnlyList<EntityAttributeModifierEntry> modifiers = weapon.Modifiers;
             for (int i = 0; i < modifiers.Count; i++)
             {
@@ -66,7 +76,11 @@ namespace Madbox.Players
                 }
 
                 AddAttributeModifier(modifier.Attribute, modifier.Delta);
+                added++;
             }
+
+            equippedModifierStartIndex = startIndex;
+            equippedModifierCount = added;
         }
 
         public void Unequip(Weapon weapon)
@@ -76,17 +90,18 @@ namespace Madbox.Players
                 return;
             }
 
-            IReadOnlyList<EntityAttributeModifierEntry> modifiers = weapon.Modifiers;
-            for (int i = 0; i < modifiers.Count; i++)
+            if (equippedModifierStartIndex < 0)
             {
-                EntityAttributeModifierEntry modifier = modifiers[i];
-                if (modifier == null || modifier.Attribute == null)
-                {
-                    continue;
-                }
-
-                RemoveAttributeModifier(modifier.Attribute, modifier.Delta);
+                return;
             }
+
+            if (equippedModifierCount > 0)
+            {
+                RemoveAttributeModifiersAt(equippedModifierStartIndex, equippedModifierCount);
+            }
+
+            equippedModifierStartIndex = -1;
+            equippedModifierCount = 0;
         }
 
         private void OnDisable()

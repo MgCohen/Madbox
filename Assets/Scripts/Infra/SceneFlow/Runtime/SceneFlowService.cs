@@ -34,6 +34,19 @@ namespace Madbox.SceneFlow
                 throw new ArgumentNullException(nameof(sceneReference));
             }
 
+            bool manageShell = options.ManageBootstrapShell;
+            bool shellStateCommitted = false;
+            if (manageShell)
+            {
+                shellManagedLoadCount++;
+                if (shellManagedLoadCount == 1)
+                {
+                    // Disable Bootstrap camera/listener/EventSystem before the additive scene activates so only one
+                    // EventSystem runs (Unity logs when multiple EventSystems are enabled).
+                    bootstrapShell?.SetAdditiveContentActive(true);
+                }
+            }
+
             AsyncOperationHandle<SceneInstance> handle = default;
             try
             {
@@ -48,28 +61,36 @@ namespace Madbox.SceneFlow
 
                 Guid loadId = Guid.NewGuid();
                 string sceneName = handle.Result.Scene.name;
-                activeLoads[loadId] = new SceneFlowLoadRecord(handle, options.ManageBootstrapShell);
+                activeLoads[loadId] = new SceneFlowLoadRecord(handle, manageShell);
+                shellStateCommitted = true;
 
-                if (options.ManageBootstrapShell)
-                {
-                    shellManagedLoadCount++;
-                    if (shellManagedLoadCount == 1)
-                    {
-                        bootstrapShell?.SetAdditiveContentActive(true);
-                    }
-                }
-
-                return new SceneFlowLoadResult(loadId, sceneName, options.ManageBootstrapShell);
+                return new SceneFlowLoadResult(loadId, sceneName, manageShell);
             }
             catch (OperationCanceledException)
             {
+                RollbackShellReservationIfNeeded(manageShell, shellStateCommitted);
                 ReleaseHandleIfNeeded(handle);
                 throw;
             }
             catch
             {
+                RollbackShellReservationIfNeeded(manageShell, shellStateCommitted);
                 ReleaseHandleIfNeeded(handle);
                 throw;
+            }
+        }
+
+        private void RollbackShellReservationIfNeeded(bool manageShell, bool shellStateCommitted)
+        {
+            if (!manageShell || shellStateCommitted)
+            {
+                return;
+            }
+
+            shellManagedLoadCount--;
+            if (shellManagedLoadCount == 0)
+            {
+                bootstrapShell?.SetAdditiveContentActive(false);
             }
         }
 

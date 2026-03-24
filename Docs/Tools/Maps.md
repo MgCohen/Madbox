@@ -115,6 +115,6 @@ IReadOnlyCollection<string> values = adults.Values;
 
 ## Changelog
 
-- 2026-03-15: Rewritten to AI-first standard with map/indexer tracking sequence diagram.
+- Rewritten to AI-first standard with map/indexer tracking sequence diagram.
 
-- 2026-03-16: Added map/indexer coverage for missing-indexer lookup and null predicate guard on `AddIndexer`.
+- Added map/indexer coverage for missing-indexer lookup and null predicate guard on `AddIndexer`.

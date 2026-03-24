@@ -12,7 +12,7 @@ A reviewer can verify success by opening each prefab and seeing the same lane hi
 
 ## Progress
 
-- [x] (2026-03-23) Authored this ExecPlan and aligned it to repository plan standards.
+- [x] Authored this ExecPlan and aligned it to repository plan standards.
 - [ ] Execute Milestone 1: Inventory current `Hero.prefab` and `BeeEnemy.prefab` components and map each to a lane.
 - [ ] Execute Milestone 2: Create lane child objects and reparent components with no behavior change.
 - [ ] Execute Milestone 3: Stabilize references, run tests, and validate no regressions.
@@ -29,19 +29,19 @@ A reviewer can verify success by opening each prefab and seeing the same lane hi
 
 - Decision: Use the same lane names and hierarchy shape for both player and enemy prefabs.
   Rationale: Consistent structure lowers cognitive load and simplifies handoff between gameplay and content teams.
-  Date/Author: 2026-03-23 / User + agent (planning)
+  Author: User + agent (planning)
 
 - Decision: Keep cross-lane references allowed; lanes are organizational, not architectural boundaries.
   Rationale: The goal is clarity and maintainability without over-constraining Unity component wiring.
-  Date/Author: 2026-03-23 / User + agent (planning)
+  Author: User + agent (planning)
 
 - Decision: Keep root components minimal and generic (core entity component, `Damageable`, and global physics/collider concerns).
   Rationale: Prevent root bloat and make prefab entry points obvious.
-  Date/Author: 2026-03-23 / User + agent (planning)
+  Author: User + agent (planning)
 
 - Decision: Treat weapon slot changes as an incremental track, not a forced system rewrite.
   Rationale: Avoid premature complexity while still preparing for future multi-weapon or dynamic mount needs.
-  Date/Author: 2026-03-23 / User + agent (planning)
+  Author: User + agent (planning)
 
 ## Outcomes & Retrospective
 
@@ -163,4 +163,4 @@ Add concise implementation evidence here during execution:
 
 Revision history:
 
-- 2026-03-23: Initial plan authored from user requirements for lane-based prefab composition and weapon-slot strategy.
+- Initial plan authored from user requirements for lane-based prefab composition and weapon-slot strategy.

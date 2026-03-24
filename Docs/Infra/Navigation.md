@@ -152,10 +152,10 @@ navigation.Return();
 
 ## Changelog
 
-- 2026-03-15: Rewritten to AI-first standard with navigation sequence diagram.
-- 2026-03-15: Recovered stack semantics and transition/schema execution contracts.
+- Rewritten to AI-first standard with navigation sequence diagram.
+- Recovered stack semantics and transition/schema execution contracts.
 
-- 2026-03-16: Added constructor null-guard coverage and single-point `Return()` behavior verification.
-- 2026-03-17: Consolidated `Scaffold.Navigation.Contracts` + `Scaffold.Navigation.Runtime` into `Scaffold.Navigation` and moved boundary types to `Runtime/Contracts/`.
-- 2026-03-18: Migrated non-context view loading to `IAddressablesGateway`, added preload registration in installer, and documented handle-release lifecycle.
-- 2026-03-18: Refactored to remove navigation-owned preload registration, added resident prefab store + instance buffer/cache, and documented readiness-aware transition flow with unchanged `INavigation` API.
+- Added constructor null-guard coverage and single-point `Return()` behavior verification.
+- Consolidated `Scaffold.Navigation.Contracts` + `Scaffold.Navigation.Runtime` into `Scaffold.Navigation` and moved boundary types to `Runtime/Contracts/`.
+- Migrated non-context view loading to `IAddressablesGateway`, added preload registration in installer, and documented handle-release lifecycle.
+- Refactored to remove navigation-owned preload registration, added resident prefab store + instance buffer/cache, and documented readiness-aware transition flow with unchanged `INavigation` API.

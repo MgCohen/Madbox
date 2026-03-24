@@ -122,7 +122,7 @@ IEnumerable<Type> deps = extractor.GetConstructorDependencies(typeof(MyService))
 
 ## Changelog
 
-- 2026-03-15: Rewritten to AI-first standard with type-resolution sequence diagram.
-- 2026-03-15: Recovered constructor selection, caching, and editor drawer behavior contracts.
+- Rewritten to AI-first standard with type-resolution sequence diagram.
+- Recovered constructor selection, caching, and editor drawer behavior contracts.
 
-- 2026-03-16: Added dependency extractor coverage for `[Inject]` constructor preference and null type guard.
+- Added dependency extractor coverage for `[Inject]` constructor preference and null type guard.

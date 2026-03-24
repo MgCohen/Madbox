@@ -16,16 +16,16 @@ A human can verify the behavior by running **EditMode tests** for the scene-flow
 
 ## Progress
 
-- [x] (2026-03-22) Author initial ExecPlan (this file) and record baseline repo references.
-- [x] (2026-03-22) Add `Madbox.SceneFlow` runtime module under `Assets/Scripts/Infra/SceneFlow/Runtime/` with contracts and implementation for additive load/unload via Addressables (single asmdef includes `SceneFlowInstaller`).
-- [x] (2026-03-22) Register `ISceneFlowService` from `BootstrapInfraInstaller` via `SceneFlowInstaller` (VContainer).
-- [x] (2026-03-22) Add `Madbox.SceneFlow.Tests` with automated tests for shell toggles, presenter show/hide, double-unload rejection, and exception path presenter cleanup.
-- [x] (2026-03-22) Add `ISceneFlowLoadingPresenter` / `ISceneFlowBootstrapShell` and Bootstrap `SceneFlowTransitionLoadingView` + `SceneFlowBootstrapShell`; optional serialized refs on `BootstrapScope`.
-- [x] (2026-03-22) Document Bootstrap camera / AudioListener policy in `Docs/Infra/SceneFlow.md` (shell toggles when `ManageBootstrapShell` loads are active).
-- [x] (2026-03-22) Add `Docs/Infra/SceneFlow.md` per module documentation standard.
-- [x] (2026-03-22) Wire Bootstrap composition (`BootstrapInfraInstaller` + `BootstrapScope` optional fields).
+- [x] Author initial ExecPlan (this file) and record baseline repo references.
+- [x] Add `Madbox.SceneFlow` runtime module under `Assets/Scripts/Infra/SceneFlow/Runtime/` with contracts and implementation for additive load/unload via Addressables (single asmdef includes `SceneFlowInstaller`).
+- [x] Register `ISceneFlowService` from `BootstrapInfraInstaller` via `SceneFlowInstaller` (VContainer).
+- [x] Add `Madbox.SceneFlow.Tests` with automated tests for shell toggles, presenter show/hide, double-unload rejection, and exception path presenter cleanup.
+- [x] Add `ISceneFlowLoadingPresenter` / `ISceneFlowBootstrapShell` and Bootstrap `SceneFlowTransitionLoadingView` + `SceneFlowBootstrapShell`; optional serialized refs on `BootstrapScope`.
+- [x] Document Bootstrap camera / AudioListener policy in `Docs/Infra/SceneFlow.md` (shell toggles when `ManageBootstrapShell` loads are active).
+- [x] Add `Docs/Infra/SceneFlow.md` per module documentation standard.
+- [x] Wire Bootstrap composition (`BootstrapInfraInstaller` + `BootstrapScope` optional fields).
 - [ ] Run `.agents/scripts/validate-changes.cmd` from the repository root with Unity closed (or rely on local run); gate was blocked when another Unity instance held the project lock.
-- [x] (2026-03-22) Integration note: `Madbox.Battle.BattleBootstrap` can migrate to Additive + `ISceneFlowService` in a follow-up.
+- [x] Integration note: `Madbox.Battle.BattleBootstrap` can migrate to Additive + `ISceneFlowService` in a follow-up.
 
 ## Surprises & Discoveries
 
@@ -39,35 +39,35 @@ A human can verify the behavior by running **EditMode tests** for the scene-flow
 
 - Decision: Introduce a dedicated **SceneFlow** infra module rather than embedding scene load/unload inside a single feature module (e.g. Battle only).
   Rationale: Multiple features will load additive content; a shared service avoids duplicated handle lifecycle and keeps Navigation/UI ownership clear.
-  Date/Author: 2026-03-22 / User + Agent
+  Author: User + Agent
 
 - Decision: **Bootstrap scene is never unloaded** and is not deactivated as a whole; only **additive** Addressable scenes are loaded and unloaded.
   Rationale: Matches the shell + content model and keeps DI/Navigation stable.
-  Date/Author: 2026-03-22 / User + Agent
+  Author: User + Agent
 
 - Decision: Use **Addressables** for all dynamically loaded scenes in this system (`LoadSceneMode.Additive`); track `AsyncOperationHandle<SceneInstance>` (or equivalent project types) and release/unload through a single code path.
   Rationale: Aligns with existing Addressables usage and remote catalog strategy (`Docs/Infra/Addressables.md`).
-  Date/Author: 2026-03-22 / User + Agent
+  Author: User + Agent
 
 - Decision: **Transition loading UI** is separate from **bootstrap scope** loading (`ILayeredScopeProgress`). Transition loading is for mid-session content loads (e.g. entering a level); scope loading is for startup DI/layer pipeline.
   Rationale: Different user-facing meaning and timing; avoids overloading `BootstrapLoadingView`.
-  Date/Author: 2026-03-22 / User + Agent
+  Author: User + Agent
 
 - Decision: **Navigation stays the owner of screen UI**; SceneFlow does not instantiate game views or push `INavigation` routes. Callers (future game flow) coordinate: show loading presenter → load scene → hide loading → open/close navigation as needed.
   Rationale: Preserves existing MVVM/navigation boundaries (`Docs/Infra/Navigation.md`).
-  Date/Author: 2026-03-22 / User + Agent
+  Author: User + Agent
 
 - Decision: **Screen Space - Overlay** UI does not require a camera. Policy: when one or more additive content scenes are active, **disable** the Bootstrap **camera** (and avoid duplicate **AudioListener**—typically disable bootstrap listener or rely on content scene listener; pick one consistent rule and document it). Re-enable when no additive content scenes remain.
   Rationale: Prevents competing cameras and duplicate listeners; overlay UI remains interactive via `EventSystem` (ensure a single EventSystem—usually in Bootstrap).
-  Date/Author: 2026-03-22 / User + Agent
+  Author: User + Agent
 
 - Decision: Do **not** require full **example product wiring** (main menu → level select → game → unload → main menu) to mark this ExecPlan complete; document that flow as a reference only.
   Rationale: User requested a reusable system first; product wiring lands in a later milestone.
-  Date/Author: 2026-03-22 / User + Agent
+  Author: User + Agent
 
 - Decision: SceneFlow is not registered from Bootstrap infra by default; transition loading uses caller-owned `LoadingView`, not types injected into `ISceneFlowService`.
   Rationale: Avoid hard coupling between additive scene loading and bootstrap composition; flows that need both coordinate at the application layer.
-  Date/Author: 2026-03-22 / User + Agent
+  Author: User + Agent
 
 ## Outcomes & Retrospective
 
@@ -157,8 +157,8 @@ By the end of the milestone, the following should exist (exact names may be adju
 
 ## Revision History
 
-- 2026-03-22: Initial ExecPlan authored (additive Addressable scene flow, Bootstrap persistent shell, transition loading view, optional camera/listener policy, example flow documented as non-blocking).
+- Initial ExecPlan authored (additive Addressable scene flow, Bootstrap persistent shell, transition loading view, optional camera/listener policy, example flow documented as non-blocking).
 
-- 2026-03-22: Implementation pass—`Madbox.SceneFlow`, tests, Bootstrap views, docs, and Progress/Outcomes updated; validate-changes pending when Unity project is not locked by another instance.
+- Implementation pass—`Madbox.SceneFlow`, tests, Bootstrap views, docs, and Progress/Outcomes updated; validate-changes pending when Unity project is not locked by another instance.
 
-- 2026-03-22: Decoupled `SceneFlowInstaller` from default `BootstrapInfraInstaller`; removed `ISceneFlowLoadingPresenter` and transition view wiring; added standalone `LoadingView` and `LayerInstallerBase.Install(builder, IInstaller)` helper; `SceneFlowInstaller` implements `IInstaller` for optional registration elsewhere.
+- Decoupled `SceneFlowInstaller` from default `BootstrapInfraInstaller`; removed `ISceneFlowLoadingPresenter` and transition view wiring; added standalone `LoadingView` and `LayerInstallerBase.Install(builder, IInstaller)` helper; `SceneFlowInstaller` implements `IInstaller` for optional registration elsewhere.

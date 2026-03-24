@@ -64,7 +64,7 @@ Run:
 
 ## Changelog
 
-- 2026-03-23: Added `ICrossLayerObjectResolver` for resolving services from any built layer scope (deepest-first).
-- 2026-03-22: Documented optional `ILayeredScopeProgress` and pipeline step after `OnCompletedAsync` before `BuildChildrenAsync`.
-- 2026-03-21: Updated pipeline order to `InitializeAsync -> OnCompletedAsync -> BuildChildrenAsync` to support parent completion data before child creation.
-- 2026-03-21: Kept recursive installer model and initialization contracts unchanged.
+- Added `ICrossLayerObjectResolver` for resolving services from any built layer scope (deepest-first).
+- Documented optional `ILayeredScopeProgress` and pipeline step after `OnCompletedAsync` before `BuildChildrenAsync`.
+- Updated pipeline order to `InitializeAsync -> OnCompletedAsync -> BuildChildrenAsync` to support parent completion data before child creation.
+- Kept recursive installer model and initialization contracts unchanged.

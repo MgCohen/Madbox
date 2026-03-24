@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Madbox.Addressables.Contracts;
-using Madbox.Entities;
 using Madbox.Levels;
-using Madbox.Players;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
@@ -15,29 +13,50 @@ namespace Madbox.Players
     {
         public PlayerFactory(PlayerService playerService, IAddressablesGateway gateway)
         {
-            this.playerService = playerService ?? throw new System.ArgumentNullException(nameof(playerService));
-            this.gateway = gateway ?? throw new System.ArgumentNullException(nameof(gateway));
+            this.playerService = playerService ?? throw new ArgumentNullException(nameof(playerService));
+            this.gateway = gateway ?? throw new ArgumentNullException(nameof(gateway));
         }
 
         private readonly PlayerService playerService;
 
         private readonly IAddressablesGateway gateway;
 
-        public async Task<Madbox.Players.Player> CreateReadyPlayerAsync(Transform parent, Vector3 position, Quaternion rotation, CancellationToken cancellationToken = default)
+        /// <summary>
+        /// Loads player and weapon prefabs via Addressables, instantiates, and registers each load handle into
+        /// <paramref name="sessionAddressableHandles"/> for the battle orchestrator to release when the match ends.
+        /// </summary>
+        public async Task<Player> CreateReadyPlayerAsync(
+            Transform parent,
+            Vector3 position,
+            Quaternion rotation,
+            IList<IAssetHandle> sessionAddressableHandles,
+            CancellationToken cancellationToken = default)
         {
+            if (sessionAddressableHandles == null)
+            {
+                throw new ArgumentNullException(nameof(sessionAddressableHandles));
+            }
+
             PlayerLoadoutDefinition loadout = playerService.Loadout;
             GameObject playerInstance = null;
-            bool restoreActiveAfterSetup = false;
+            var acquiredHandles = new List<IAssetHandle>();
             try
             {
-                playerInstance = await InstantiatePlayerFromReferenceAsync(loadout.PlayerPrefab, parent, position, rotation, cancellationToken);
-                restoreActiveAfterSetup = playerInstance.activeSelf;
+                AddressablePrefabSpawn playerSpawn = await InstantiatePlayerFromReferenceAsync(loadout.PlayerPrefab, parent, position, rotation, cancellationToken);
+                playerInstance = playerSpawn.Instance;
+                acquiredHandles.Add(playerSpawn.Handle);
+                bool restoreActiveAfterSetup = playerInstance.activeSelf;
                 if (restoreActiveAfterSetup)
                 {
                     playerInstance.SetActive(false);
                 }
 
-                Madbox.Players.Player playerData = await AttachWeaponsAsync(loadout, playerInstance, cancellationToken);
+                Player playerData = await AttachWeaponsAsync(loadout, playerInstance, acquiredHandles, cancellationToken);
+                foreach (IAssetHandle handle in acquiredHandles)
+                {
+                    sessionAddressableHandles.Add(handle);
+                }
+
                 playerInstance.transform.SetPositionAndRotation(position, rotation);
                 if (restoreActiveAfterSetup)
                 {
@@ -48,6 +67,14 @@ namespace Madbox.Players
             }
             catch
             {
+                foreach (IAssetHandle handle in acquiredHandles)
+                {
+                    if (handle != null && !handle.IsReleased)
+                    {
+                        handle.Release();
+                    }
+                }
+
                 if (playerInstance != null)
                 {
                     if (Application.isPlaying)
@@ -64,7 +91,11 @@ namespace Madbox.Players
             }
         }
 
-        private async Task<Madbox.Players.Player> AttachWeaponsAsync(PlayerLoadoutDefinition loadout, GameObject playerInstance, CancellationToken cancellationToken)
+        private async Task<Player> AttachWeaponsAsync(
+            PlayerLoadoutDefinition loadout,
+            GameObject playerInstance,
+            List<IAssetHandle> acquiredHandles,
+            CancellationToken cancellationToken)
         {
             WeaponVisualController visual = playerInstance.GetComponentInChildren<WeaponVisualController>(true);
             if (visual == null)
@@ -72,7 +103,7 @@ namespace Madbox.Players
                 throw new InvalidOperationException("Player prefab must contain a WeaponVisualController (including inactive children).");
             }
 
-            Madbox.Players.Player playerData = playerInstance.GetComponentInChildren<Madbox.Players.Player>(true);
+            Player playerData = playerInstance.GetComponentInChildren<Player>(true);
             if (playerData == null)
             {
                 throw new InvalidOperationException("Player prefab must contain a Player (including inactive children).");
@@ -83,12 +114,15 @@ namespace Madbox.Players
             {
                 playerWeaponController = playerData.gameObject.AddComponent<PlayerWeaponController>();
             }
+
             IReadOnlyList<AssetReference> weaponRefs = loadout.WeaponPrefabs;
             int count = weaponRefs.Count;
             var spawned = new List<GameObject>(count);
             for (int i = 0; i < count; i++)
             {
-                spawned.Add(await InstantiateWeaponAtSocketAsync(weaponRefs[i], visual, cancellationToken));
+                AddressablePrefabSpawn weaponSpawn = await InstantiateWeaponAtSocketAsync(weaponRefs[i], visual, cancellationToken);
+                spawned.Add(weaponSpawn.Instance);
+                acquiredHandles.Add(weaponSpawn.Handle);
             }
 
             visual.SetWeaponInstances(spawned);
@@ -99,7 +133,7 @@ namespace Madbox.Players
             return playerData;
         }
 
-        private async Task<GameObject> InstantiatePlayerFromReferenceAsync(
+        private async Task<AddressablePrefabSpawn> InstantiatePlayerFromReferenceAsync(
             AssetReference playerReference,
             Transform parent,
             Vector3 position,
@@ -110,15 +144,21 @@ namespace Madbox.Players
             try
             {
                 GameObject prefab = handle.Asset;
-                return UnityEngine.Object.Instantiate(prefab, position, rotation, parent);
+                GameObject instance = UnityEngine.Object.Instantiate(prefab, position, rotation, parent);
+                return new AddressablePrefabSpawn(instance, handle);
             }
-            finally
+            catch
             {
-                handle.Release();
+                if (!handle.IsReleased)
+                {
+                    handle.Release();
+                }
+
+                throw;
             }
         }
 
-        private async Task<GameObject> InstantiateWeaponAtSocketAsync(
+        private async Task<AddressablePrefabSpawn> InstantiateWeaponAtSocketAsync(
             AssetReference weaponReference,
             WeaponVisualController visual,
             CancellationToken cancellationToken)
@@ -133,11 +173,17 @@ namespace Madbox.Players
             try
             {
                 GameObject prefab = handle.Asset;
-                return UnityEngine.Object.Instantiate(prefab, socket);
+                GameObject instance = UnityEngine.Object.Instantiate(prefab, socket);
+                return new AddressablePrefabSpawn(instance, handle);
             }
-            finally
+            catch
             {
-                handle.Release();
+                if (!handle.IsReleased)
+                {
+                    handle.Release();
+                }
+
+                throw;
             }
         }
     }

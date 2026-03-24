@@ -23,7 +23,13 @@ namespace Madbox.SceneFlow
             }
 
             builder.Register<IAddressablesSceneOperations, AddressablesSceneOperations>(Lifetime.Singleton);
-            builder.Register<ISceneFlowService, SceneFlowService>(Lifetime.Singleton);
+
+            // Capture shell in a factory so SceneFlowService always receives the scene instance without requiring
+            // ISceneFlowBootstrapShell to be resolvable from the container (optional injection is unreliable here).
+            ISceneFlowBootstrapShell shellForService = bootstrapShell;
+            builder.Register<ISceneFlowService>(
+                c => new SceneFlowService(c.Resolve<IAddressablesSceneOperations>(), shellForService),
+                Lifetime.Singleton);
         }
     }
 }

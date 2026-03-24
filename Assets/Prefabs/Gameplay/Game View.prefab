@@ -701,6 +701,7 @@ GameObject:
   - component: {fileID: 3138520957372923490}
   - component: {fileID: 999044074967104346}
   - component: {fileID: 6532999211326743282}
+  - component: {fileID: 8199285472719259067}
   m_Layer: 5
   m_Name: Panel
   m_TagString: Untagged
@@ -766,6 +767,21 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &8199285472719259067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4782259012650459037}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e9d0c1b2a3456789012345678abcdef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  floatDistance: 8
+  cycleDuration: 1.8
+  useUnscaledTime: 1
 --- !u!1 &5163671795538963424
 GameObject:
   m_ObjectHideFlags: 0
@@ -1294,8 +1310,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 267551322612350200}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.1, y: 0.15}
-  m_AnchorMax: {x: 0.9, y: 0.95}
+  m_AnchorMin: {x: 0.15, y: 0.15}
+  m_AnchorMax: {x: 0.85, y: 0.95}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -1354,7 +1370,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 60
+  m_fontSize: 57.85
   m_fontSizeBase: 60
   m_fontWeight: 400
   m_enableAutoSizing: 1

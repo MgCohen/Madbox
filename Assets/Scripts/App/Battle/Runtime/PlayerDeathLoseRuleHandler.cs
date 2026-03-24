@@ -11,23 +11,23 @@ namespace Madbox.Battle
         {
         }
 
-        public override bool Evaluate(BattleGame game, out GameEndReason reason)
+        public override bool Evaluate(BattleGame game, out GameEndOutcome outcome)
         {
             Player player = game.SessionPlayer;
             if (player == null)
             {
-                reason = GameEndReason.None;
+                outcome = default;
                 return false;
             }
 
-            Damageable damageable = player.GetComponent<Damageable>();
+            Damageable damageable = player.GetComponentInChildren<Damageable>(true);
             if (damageable == null || damageable.IsAlive)
             {
-                reason = GameEndReason.None;
+                outcome = default;
                 return false;
             }
 
-            reason = Rule.CompletionReason;
+            outcome = new GameEndOutcome(Rule.CompletionReason, Rule.EndMessage);
             return true;
         }
     }

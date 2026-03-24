@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 1297913764645645288}
   - component: {fileID: 9011111001001001001}
   - component: {fileID: 7011111001001001005}
-  - component: {fileID: 2286246822285081707}
   - component: {fileID: 4066803451794719683}
   m_Layer: 0
   m_Name: Reactors
@@ -44,7 +43,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1289759701500459055}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f1e2d3c4b5a69788796a5b4c3d2e1f0a0, type: 3}
+  m_Script: {fileID: 11500000, guid: 7f3746d93c7e7c04ba6344efe35107cb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   damageable: {fileID: 4066803451794719683}
@@ -67,14 +66,14 @@ MonoBehaviour:
   targetRoot: {fileID: 0}
   targetRigidbody: {fileID: 9101111001001001004}
   planarDisplacement: 0
-  dynamicRigidbodyPlanarSpeed: 5
+  dynamicRigidbodyPlanarSpeed: 6.5
 --- !u!114 &2286246822285081707
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1289759701500459055}
+  m_GameObject: {fileID: 1358921057130329688}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9cf628d790916b443be295949c34bb9f, type: 3}
@@ -85,6 +84,21 @@ MonoBehaviour:
   playerLayers:
     serializedVersion: 2
     m_Bits: 0
+--- !u!114 &7711111001001001001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1358921057130329688}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1e2d3c4b5a697887766554433221100, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  damageable: {fileID: 4066803451794719683}
+  behaviorRunner: {fileID: 2637825461580628855}
+  targetRigidbody: {fileID: 9101111001001001004}
 --- !u!114 &4066803451794719683
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -115,6 +129,8 @@ GameObject:
   - component: {fileID: 9101111001001001004}
   - component: {fileID: 1985765257376077446}
   - component: {fileID: 1985765257376077449}
+  - component: {fileID: 2286246822285081707}
+  - component: {fileID: 7711111001001001001}
   m_Layer: 0
   m_Name: BeeEnemy
   m_TagString: Enemy
@@ -207,44 +223,20 @@ MonoBehaviour:
   attributeEntries:
   - attribute: {fileID: 11400000, guid: 7de37186e22818e4fadf9ec09c96210a, type: 2}
     baseValue: 4.2
-    onValueChanged:
-      m_PersistentCalls:
-        m_Calls: []
   - attribute: {fileID: 11400000, guid: 863cccac294bfc546afd610ad2465e04, type: 2}
-    baseValue: 1.18
-    onValueChanged:
-      m_PersistentCalls:
-        m_Calls: []
+    baseValue: 3
   - attribute: {fileID: 11400000, guid: ce9751216c3ec8d418885caf831d29ab, type: 2}
-    baseValue: 0.33
-    onValueChanged:
-      m_PersistentCalls:
-        m_Calls: []
+    baseValue: 0.38
   - attribute: {fileID: 11400000, guid: c0171d14d1ed1c643aa84f5a505f6db0, type: 2}
-    baseValue: 11.5
-    onValueChanged:
-      m_PersistentCalls:
-        m_Calls: []
+    baseValue: 13.5
   - attribute: {fileID: 11400000, guid: 39d25d501e8db1a4a980d357113ddc0a, type: 2}
     baseValue: 8.5
-    onValueChanged:
-      m_PersistentCalls:
-        m_Calls: []
   - attribute: {fileID: 11400000, guid: 535fa1712d20e774dbee0ed0287c50f9, type: 2}
     baseValue: 2.65
-    onValueChanged:
-      m_PersistentCalls:
-        m_Calls: []
   - attribute: {fileID: 11400000, guid: 23d78d73fff8ffa41b5936c42ef22575, type: 2}
-    baseValue: 290
-    onValueChanged:
-      m_PersistentCalls:
-        m_Calls: []
+    baseValue: 15
   - attribute: {fileID: 11400000, guid: e079ecf11db46834a9d0bd510188dd3c, type: 2}
     baseValue: 9.5
-    onValueChanged:
-      m_PersistentCalls:
-        m_Calls: []
 --- !u!1 &6494321440239765135
 GameObject:
   m_ObjectHideFlags: 0
@@ -256,6 +248,7 @@ GameObject:
   - component: {fileID: 2346023818345672659}
   - component: {fileID: 2637825461580628855}
   - component: {fileID: 4969244768342662844}
+  - component: {fileID: 8619244768342662844}
   - component: {fileID: 7587922790384256243}
   m_Layer: 0
   m_Name: Behaviours
@@ -295,6 +288,7 @@ MonoBehaviour:
   inputProviderBehaviour: {fileID: 0}
   behaviorComponents:
   - {fileID: 4969244768342662844}
+  - {fileID: 8619244768342662844}
   - {fileID: 7587922790384256243}
 --- !u!114 &4969244768342662844
 MonoBehaviour:
@@ -312,9 +306,35 @@ MonoBehaviour:
   attackCooldownSecondsAttribute: {fileID: 11400000, guid: 863cccac294bfc546afd610ad2465e04, type: 2}
   dashDurationSecondsAttribute: {fileID: 11400000, guid: ce9751216c3ec8d418885caf831d29ab, type: 2}
   dashSpeedAttribute: {fileID: 11400000, guid: c0171d14d1ed1c643aa84f5a505f6db0, type: 2}
-  dashImpulseAttribute: {fileID: 11400000, guid: 39d25d501e8db1a4a980d357113ddc0a, type: 2}
   dashDamageAttribute: {fileID: 11400000, guid: e079ecf11db46834a9d0bd510188dd3c, type: 2}
-  useRigidbodyImpulseForDash: 0
+  dashPrepSeconds: 0.4
+  prepScaleMultiplier: 1.5
+  dashVisual: {fileID: 0}
+  contactDamage: {fileID: 0}
+  playerLayers:
+    serializedVersion: 2
+    m_Bits: 0
+--- !u!114 &8619244768342662844
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6494321440239765135}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  dashBehavior: {fileID: 4969244768342662844}
+  attackRangeAttribute: {fileID: 11400000, guid: 7de37186e22818e4fadf9ec09c96210a, type: 2}
+  chaseSpeedAttribute: {fileID: 11400000, guid: 535fa1712d20e774dbee0ed0287c50f9, type: 2}
+  tooCloseDistance: 1.35
+  repositionSpeedMultiplier: 0.55
+  repositionRetargetSeconds: 0.48
+  orbitWaypointAngleJitterDegrees: 55
+  orbitRadiusMultiplier: 1.52
+  useRigidbodyVelocityForChase: 1
 --- !u!114 &7587922790384256243
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -375,8 +395,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a6a71372194013bded6b5e6f8e339e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  healthBarUiPrefab: {fileID: 9100000000000000001, guid: a8e3f2c1d4b5467098a7b6c5d4e3f201, type: 3}
   damageable: {fileID: 4066803451794719683}
-  fillRect: {fileID: 0}
+  healthSlider: {fileID: 0}
   worldCanvas: {fileID: 0}
 --- !u!114 &5080505820931631033
 MonoBehaviour:

@@ -99,7 +99,7 @@ namespace Madbox.App.Gameplay
             viewModel?.ExitToMenu();
         }
 
-        private void HandleSessionCompleted(GameEndReason reason)
+        private void HandleSessionCompleted(GameEndOutcome outcome)
         {
             if (endStatePopupRoot != null)
             {
@@ -111,7 +111,22 @@ namespace Madbox.App.Gameplay
                 return;
             }
 
-            endStateLabel.text = reason == GameEndReason.Win ? "You Win" : "You Lose";
+            endStateLabel.text = GetEndStateLabelText(outcome);
+        }
+
+        private static string GetEndStateLabelText(GameEndOutcome outcome)
+        {
+            if (!string.IsNullOrWhiteSpace(outcome.EndMessage))
+            {
+                return outcome.EndMessage.Trim();
+            }
+
+            return outcome.Reason switch
+            {
+                GameEndReason.Win => "You Win",
+                GameEndReason.Lose => "You Lose",
+                _ => "Session ended"
+            };
         }
 
         private void HandleSessionReady()

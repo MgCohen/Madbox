@@ -12,13 +12,13 @@ Someone can verify success by running `dotnet build` on the new solution under `
 
 ## Progress
 
-- [x] (2026-03-21) Authored ExecPlan (initial): scope, source layout, Unity integration expectations, validation loop.
-- [x] (2026-03-21) Copied Scaffold `GameModuleDTO`, `Project`, and `Utility` into `LiveOps/LiveOps.DTO`, `LiveOps/Project`, `LiveOps/Utility` (sources unmodified).
-- [x] (2026-03-21) Added `LiveOps/LiveOps.sln`, `LiveOps.DTO/Madbox.LiveOps.DTO.csproj` (AssemblyName `Madbox.LiveOps.DTO`), `Project/LiveOps.csproj` (AssemblyName `LiveOps`); removed duplicate `OutputPath` from DTO csproj to avoid double `netstandard2.1` folder.
-- [x] (2026-03-21) Built `dotnet build LiveOps\LiveOps.sln -c Release`; copied `Utility.dll` and `Madbox.LiveOps.DTO.dll` to `Assets/Plugins/`.
-- [x] (2026-03-21) Removed Unity `Madbox.LiveOps` / Container / Tests folders; stripped bootstrap ping and `LiveOpsInstaller` wiring; removed `Madbox.LiveOps` + DTO precompile from `Madbox.Bootstrap.asmdef`; removed `Assets/Test.cs` (SCA0022).
-- [x] (2026-03-21) Removed `Madbox.LiveOps*.csproj` from `Madbox.sln`; patched generated `Madbox.Bootstrap.Runtime.csproj` and `Assembly-CSharp.csproj` until Unity regen (see Surprises).
-- [x] (2026-03-21) Updated `Docs/LiveOps.md`; added plugin metas for `Madbox.LiveOps.Utility`.
+- [x] Authored ExecPlan (initial): scope, source layout, Unity integration expectations, validation loop.
+- [x] Copied Scaffold `GameModuleDTO`, `Project`, and `Utility` into `LiveOps/LiveOps.DTO`, `LiveOps/Project`, `LiveOps/Utility` (sources unmodified).
+- [x] Added `LiveOps/LiveOps.sln`, `LiveOps.DTO/Madbox.LiveOps.DTO.csproj` (AssemblyName `Madbox.LiveOps.DTO`), `Project/LiveOps.csproj` (AssemblyName `LiveOps`); removed duplicate `OutputPath` from DTO csproj to avoid double `netstandard2.1` folder.
+- [x] Built `dotnet build LiveOps\LiveOps.sln -c Release`; copied `Utility.dll` and `Madbox.LiveOps.DTO.dll` to `Assets/Plugins/`.
+- [x] Removed Unity `Madbox.LiveOps` / Container / Tests folders; stripped bootstrap ping and `LiveOpsInstaller` wiring; removed `Madbox.LiveOps` + DTO precompile from `Madbox.Bootstrap.asmdef`; removed `Assets/Test.cs` (SCA0022).
+- [x] Removed `Madbox.LiveOps*.csproj` from `Madbox.sln`; patched generated `Madbox.Bootstrap.Runtime.csproj` and `Assembly-CSharp.csproj` until Unity regen (see Surprises).
+- [x] Updated `Docs/LiveOps.md`; added plugin metas for `Madbox.LiveOps.Utility`.
 - [ ] Run `.\.agents\scripts\validate-changes.cmd` with **Unity closed** (project lock blocked headless compile in agent run); commit when gate is clean.
 
 ## Surprises & Discoveries
@@ -39,31 +39,31 @@ Someone can verify success by running `dotnet build` on the new solution under `
 
 - Decision: Treat **`.cs` files** from `C:\Unity\Scaffold\GameModule` and `C:\Unity\Scaffold\Utility\Utility` as **read-only** when copying; only **project, solution, and repository glue** files may be edited to make paths and outputs correct under `C:\Unity\Madbox\LiveOps`.
   Rationale: Matches the request to bring Scaffold functionality without rewriting logic; mechanical wiring is unavoidable.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: **Colocate Utility inside** `Madbox/LiveOps/Utility/` so the **LiveOps** deliverable is one folder in the repo that holds **main + DTO + Utility**. After the copy, **do not** leave a `ProjectReference` that points outside `LiveOps/` to Scaffold’s `Utility` tree. Scaffold’s `GameModule.sln` used `..\Utility\Utility\Utility.csproj`; in Madbox, equivalent references are sibling paths under `LiveOps\` only.
   Rationale: Single product root, no dependency on neighbor repo layout for day-to-day builds.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Prefer **three `.csproj` projects** inside `LiveOps/` (Utility, DTO, main), **not** one merged `.csproj`. The DTO assembly must target **netstandard2.1** (Unity plugin) while the Cloud Code host targets **net6+**; one project with one `TargetFramework` cannot produce both outputs correctly without nonstandard multitargeting and mixed references. “Single project” in conversation means **one LiveOps solution / one folder**, not literally one C# project file.
   Rationale: Keeps the same build outputs Scaffold intended with minimal risk.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: **Namespaces and type names** inside copied DLLs remain **Scaffold’s** (`GameModule`, `GameModuleDTO`, `Utility`, etc.). Unity scripts that today use `using Madbox.LiveOps.DTO` **must** be updated to use the Scaffold namespaces **or** the port is incomplete. Keeping the **folder name** `LiveOps` does not imply keeping the old `Madbox.LiveOps.DTO` namespace in source.
   Rationale: Verbatim `.cs` from Scaffold cannot simultaneously preserve Madbox’s previous namespace layout without violating “no script modifications.”
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: It is acceptable to set **AssemblyName** / output file names in `.csproj` so Unity plugin paths stay stable (for example continue emitting `Madbox.LiveOps.DTO.dll` for the DTO project) **as long as** public types still live in Scaffold namespaces; Unity usings must match **namespaces**, not file names.
   Rationale: Reduces churn in `.meta` and plugin folder naming while staying honest about type identities.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: If **ping/pong** does not exist in the ported contracts, **strip usages only**—remove the methods, call sites, interface members, probe hooks, and tests that mention `PingRequest` / `PongResponse`. **No** broad refactor and **no** substitute endpoint wired in place of ping as part of this port.
   Rationale: User asked for minimal change; dead calls are removed, not redesigned.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 ## Outcomes & Retrospective
 
-**Shipped (2026-03-21):** Backend under `LiveOps/` matches Scaffold GameModule stack (Utility + DTO + main). Unity no longer has a `Madbox.LiveOps` client assembly; ping/pong and `ILiveOpsService` were removed with bootstrap ping lines only—no replacement Cloud Code API. Plugins: `Madbox.LiveOps.DTO.dll` + `Utility.dll` in `Assets/Plugins/`. **`Assets/Scripts/Core/LiveOps/LiveOps.ccmr`** left in place for manual repackage.
+**Shipped :** Backend under `LiveOps/` matches Scaffold GameModule stack (Utility + DTO + main). Unity no longer has a `Madbox.LiveOps` client assembly; ping/pong and `ILiveOpsService` were removed with bootstrap ping lines only—no replacement Cloud Code API. Plugins: `Madbox.LiveOps.DTO.dll` + `Utility.dll` in `Assets/Plugins/`. **`Assets/Scripts/Core/LiveOps/LiveOps.ccmr`** left in place for manual repackage.
 
 **Follow-up:** Regenerate/publish Cloud Code from `LiveOps.dll`; confirm dashboard module name matches future client calls. Re-run `validate-changes.cmd` with Unity closed. Let Unity refresh `*.csproj` files so manual Bootstrap/Assembly-CSharp edits are not stale.
 
@@ -190,10 +190,10 @@ At completion, the following must hold:
 
 Revision history:
 
-- 2026-03-21: Initial ExecPlan authored from user request (verbatim Scaffold port, three libraries, LiveOps naming, plugin rebuild, ping/pong removal allowed).
+- Initial ExecPlan authored from user request (verbatim Scaffold port, three libraries, LiveOps naming, plugin rebuild, ping/pong removal allowed).
 
-- 2026-03-21: Utility **vendored inside** `LiveOps/Utility/`; clarified “single LiveOps” = one folder + one solution with **three** projects, not one merged `.csproj` (framework split DTO vs host).
+- Utility **vendored inside** `LiveOps/Utility/`; clarified “single LiveOps” = one folder + one solution with **three** projects, not one merged `.csproj` (framework split DTO vs host).
 
-- 2026-03-21: Ping/pong: if missing from ported contracts, **minimal deletion** of usages only—no refactor or replacement endpoint in scope.
+- Ping/pong: if missing from ported contracts, **minimal deletion** of usages only—no refactor or replacement endpoint in scope.
 
-- 2026-03-21: **Execution complete** (agent): Scaffold copy, `LiveOps.sln`, plugin deploy, Unity LiveOps assembly removal, `Docs/LiveOps.md`; validation gate blocked by Unity project lock—user must re-run locally.
+- **Execution complete** (agent): Scaffold copy, `LiveOps.sln`, plugin deploy, Unity LiveOps assembly removal, `Docs/LiveOps.md`; validation gate blocked by Unity project lock—user must re-run locally.

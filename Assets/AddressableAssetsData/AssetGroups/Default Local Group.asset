@@ -27,6 +27,16 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b1121180032c4916a2212a882fbb494a
+    m_Address: Assets/Prefabs/Enemies/BeeEnemy_Amber.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b27cef64c9674508ad97a4ee2f801629
+    m_Address: Assets/Prefabs/Enemies/BeeEnemy_Crimson.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bde157de4617a8c4ebbb38b96b5234ce
     m_Address: Navigation/BaseUIView
     m_ReadOnly: 0

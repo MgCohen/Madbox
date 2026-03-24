@@ -12,13 +12,13 @@ A reviewer can verify behavior by running tests and, in the Editor, seeing **onl
 
 ## Progress
 
-- [x] (2026-03-23) Aligned implementation with `Architecture.md` (App `GameView` + `Madbox.Addressables`, no Core coupling).
-- [x] (2026-03-23) Defined **`PlayerWeaponLoadoutDefinition`** authoring SO (player + three weapon `AssetReference` fields).
-- [x] (2026-03-23) Implemented **`PlayerService`** with **`Loadout`** and **`SetLoadout`**; registered scoped in **`BootstrapCoreInstaller`**.
-- [x] (2026-03-23) Implemented **`PlayerFactory`**: loads via **`IAddressablesGateway`**, instantiates player and weapons, wires **`WeaponVisualController`**, releases handles after each load; returns **`GameObject`** only.
-- [x] (2026-03-23) Added **`WeaponVisualController`** (three sockets, **`SetWeaponInstances`**, **`SetSelectedWeaponIndex`**).
-- [x] (2026-03-23) Updated **`Docs/App/GameView.md`**; added EditMode tests in **`Madbox.GameView.Tests`**.
-- [x] (2026-03-23) Implementation complete: loadout SO in `Madbox.Levels`, `PlayerService` + `PlayerFactory` in `Madbox.App.Bootstrap.Player`, `WeaponVisualController` in `Madbox.GameView`, DI in `BootstrapCoreInstaller`. EditMode tests pass for `Madbox.Bootstrap.Tests` and `Madbox.GameView.Tests`. Full `validate-changes.cmd` may still report pre-existing PlayMode analyzer totals unrelated to this feature; see `Decision Log` for assembly split.
+- [x] Aligned implementation with `Architecture.md` (App `GameView` + `Madbox.Addressables`, no Core coupling).
+- [x] Defined **`PlayerWeaponLoadoutDefinition`** authoring SO (player + three weapon `AssetReference` fields).
+- [x] Implemented **`PlayerService`** with **`Loadout`** and **`SetLoadout`**; registered scoped in **`BootstrapCoreInstaller`**.
+- [x] Implemented **`PlayerFactory`**: loads via **`IAddressablesGateway`**, instantiates player and weapons, wires **`WeaponVisualController`**, releases handles after each load; returns **`GameObject`** only.
+- [x] Added **`WeaponVisualController`** (three sockets, **`SetWeaponInstances`**, **`SetSelectedWeaponIndex`**).
+- [x] Updated **`Docs/App/GameView.md`**; added EditMode tests in **`Madbox.GameView.Tests`**.
+- [x] Implementation complete: loadout SO in `Madbox.Levels`, `PlayerService` + `PlayerFactory` in `Madbox.App.Bootstrap.Player`, `WeaponVisualController` in `Madbox.GameView`, DI in `BootstrapCoreInstaller`. EditMode tests pass for `Madbox.Bootstrap.Tests` and `Madbox.GameView.Tests`. Full `validate-changes.cmd` may still report pre-existing PlayMode analyzer totals unrelated to this feature; see `Decision Log` for assembly split.
 - [ ] Optional: commit when ready.
 
 ## Surprises & Discoveries
@@ -36,35 +36,35 @@ A reviewer can verify behavior by running tests and, in the Editor, seeing **onl
 
 - Decision: Weapons are **prefabs** loaded exclusively through **`IAddressablesGateway`** (no direct `Addressables.Load` calls scattered in feature code).
   Rationale: Matches `Docs/Infra/Addressables.md` and keeps release and handle policy consistent.
-  Date/Author: 2026-03-22 / User + agent (planning)
+  Author: User + agent (planning)
 
 - Decision: After initial spawn, weapon changes are expressed as **SetSelectedWeapon(index)** and implemented by **GameObject.SetActive** (or equivalent enable/disable on the weapon root), not by destroying and reloading Addressables for each swap.
   Rationale: User requested pre-instanced weapons with enable or disable for the visual path; this minimizes load spikes and simplifies swap to O(1) activation.
-  Date/Author: 2026-03-22 / User + agent (planning)
+  Author: User + agent (planning)
 
 - Decision: This slice explicitly excludes **gameplay stats**, **input wiring**, and **network or persistence** of loadout. Only authoring data, spawn, parenting, and visual selection belong here.
   Rationale: Narrows scope; follow-up ExecPlans can attach stats and input without redesigning the visual anchor contract if interfaces stay thin.
-  Date/Author: 2026-03-22 / User + agent (planning)
+  Author: User + agent (planning)
 
 - Decision: Player-facing “definition” for the active weapon is a **runtime handle** the player (or a small coordinator component) holds: which slot index is selected plus references to the three spawned weapon roots. Persistent **ScriptableObject** assets only describe **which Addressables to load** for the player and the three weapons, not mutable combat state.
   Rationale: Avoids confusing authored assets with per-session state; keeps SOs as load lists only.
-  Date/Author: 2026-03-22 / User + agent (planning)
+  Author: User + agent (planning)
 
 - Decision: **`PlayerService`** is the component that **owns the reference** to **`PlayerWeaponLoadoutDefinition`** and **provides it on demand** to the game (for example when the factory or bootstrap needs to build the character). Spawning is **not** mixed into this service unless the team later collapses roles; the factory performs load and spawn.
   Rationale: Clear separation between “which loadout is configured for this session or build” and “how to materialize that loadout into instances,” matching the user’s request for direct authoring and a dedicated factory.
-  Date/Author: 2026-03-23 / User + agent (planning)
+  Author: User + agent (planning)
 
 - Decision: **`PlayerFactory`** follows the same mental model as **`EnemyFactory`** plus Addressables loading: **collect refs from the loadout definition, load all, spawn all, assign sockets and weapon references on the player, return the ready player**. Callers receive **only the player instance**; weapon roots are reachable **only through components on that player** (no `PlayerLoadoutSpawnResult` or parallel struct).
   Rationale: Keeps the consumer API minimal and mirrors existing enemy spawn ergonomics.
-  Date/Author: 2026-03-23 / User + agent (planning)
+  Author: User + agent (planning)
 
 - Decision: **Hand or weapon socket `Transform`s** live on a **player MonoBehaviour** (recommended: dedicated **`WeaponVisualController`**; alternatives **`PlayerCore`** or **`AnimationController`** if the team wants fewer components). The factory **writes** the three spawned weapon roots into that behaviour after parenting.
   Rationale: Scene-authored sockets stay explicit; the factory does not hunt arbitrary hierarchy paths except where the behaviour exposes named child references.
-  Date/Author: 2026-03-23 / User + agent (planning)
+  Author: User + agent (planning)
 
 - Decision: **`PlayerWeaponLoadoutDefinition`** lives in **`Madbox.Levels`** (alongside other Addressables-backed authoring). **`PlayerService`** and **`PlayerFactory`** live in **`Madbox.Bootstrap.Runtime`** so **`Madbox.GameView`** stays free of **`Unity.Addressables`** assembly references while still owning **`WeaponVisualController`**.
   Rationale: Unity batch compilation did not resolve `UnityEngine.AddressableAssets` inside `Madbox.GameView` even with `Unity.Addressables` listed; splitting matches existing **`LevelAssetProvider`** patterns in bootstrap and keeps presentation assembly minimal.
-  Date/Author: 2026-03-23 / agent (implementation)
+  Author: agent (implementation)
 
 ## Outcomes & Retrospective
 
@@ -170,6 +170,6 @@ Indented examples belong here after implementation (sample loadout asset path, s
 
 Revision history:
 
-- 2026-03-22: Initial authoring from user requirements (Addressables prefabs, spawn service plus factory, visual selection via enable or disable, out of scope: stats and input).
+- Initial authoring from user requirements (Addressables prefabs, spawn service plus factory, visual selection via enable or disable, out of scope: stats and input).
 
-- 2026-03-23: Redirected to **`PlayerService`** (holds and exposes loadout definition), **`PlayerFactory`** (enemy-style: load all refs, spawn, assign, return **player only**), sockets on **`WeaponVisualController`** (or **PlayerCore** / **AnimationController**), removed **`PlayerLoadoutSpawnResult`**.
+- Redirected to **`PlayerService`** (holds and exposes loadout definition), **`PlayerFactory`** (enemy-style: load all refs, spawn, assign, return **player only**), sockets on **`WeaponVisualController`** (or **PlayerCore** / **AnimationController**), removed **`PlayerLoadoutSpawnResult`**.

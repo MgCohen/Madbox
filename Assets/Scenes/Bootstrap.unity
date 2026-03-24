@@ -190,6 +190,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bootstrapCamera: {fileID: 1620492357}
   bootstrapAudioListener: {fileID: 1620492356}
+  bootstrapEventSystem: {fileID: 909791156}
 --- !u!1 &909791154
 GameObject:
   m_ObjectHideFlags: 0

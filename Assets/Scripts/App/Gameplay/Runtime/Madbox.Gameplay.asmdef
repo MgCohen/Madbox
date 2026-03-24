@@ -18,13 +18,16 @@
         "UnityEngine.UI",
         "Madbox.Scope",
         "Madbox.Player",
-        "Madbox.Entities"
+        "Madbox.Entities",
+        "Madbox.Addressables"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,
-    "precompiledReferences": [],
+    "precompiledReferences": [
+        "DOTween.dll"
+    ],
     "autoReferenced": true,
     "defineConstraints": [],
     "versionDefines": [],

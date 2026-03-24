@@ -6,7 +6,8 @@ using UnityEngine;
 namespace Madbox.Players
 {
     /// <summary>
-    /// Uses <see cref="Physics.OverlapSphere"/> at attack range to find enemy colliders, then filters by the same horizontal distance as retention and hit validation; drives the attack animator bool while a target is held.
+    /// Uses <see cref="Physics.OverlapSphere"/> at attack range to find enemy colliders, then filters by horizontal distance (no facing angle or line-of-sight); drives the attack animator bool while a target is held.
+    /// When several enemies overlap, the closest horizontal match is chosen. Hit events prefer the current locked target when still in range.
     /// Facing runs in <see cref="Execute"/> while a target is held.
     /// </summary>
     public sealed class PlayerAttackViewBehavior : MonoBehaviour, IPlayerBehavior
@@ -46,6 +47,7 @@ namespace Madbox.Players
         [Tooltip("When set, this transform is rotated toward the attack target. When null, uses the Player component on a parent (typically the hero root), matching movement facing. Assign when the behavior lives on a child object (e.g. Behaviours).")]
         private Transform facingRoot;
 
+        private Player ownerPlayer;
         private Player currentPlayerData;
         private Transform currentAttackTarget;
 
@@ -53,6 +55,8 @@ namespace Madbox.Players
 
         private void Awake()
         {
+            ownerPlayer = GetComponentInParent<Player>();
+
             if (animationController == null)
             {
                 animationController = GetComponentInChildren<AnimationController>(true);
@@ -69,8 +73,7 @@ namespace Madbox.Players
             }
             else
             {
-                Player player = GetComponentInParent<Player>();
-                facingTarget = player != null ? player.transform : transform;
+                facingTarget = ownerPlayer != null ? ownerPlayer.transform : transform;
             }
         }
 
@@ -170,24 +173,39 @@ namespace Madbox.Players
 
         private void OnAttackHitEvent(AnimationEventContext _)
         {
-            if (currentPlayerData == null || currentAttackTarget == null)
+            // Use owner when the runner has already switched to another behavior this frame (OnQuit clears
+            // currentPlayerData) or when animation events run after behavior Update order.
+            Player data = currentPlayerData != null ? currentPlayerData : ownerPlayer;
+            if (data == null || !IsEnabled(data, isAliveAttribute))
             {
                 return;
             }
 
-            float range = currentPlayerData.GetFloatAttribute(attackRangeAttribute);
-            if (!IsInHorizontalRange(currentAttackTarget, range))
+            float range = data.GetFloatAttribute(attackRangeAttribute);
+            if (range <= 0f)
             {
                 return;
             }
 
-            Damageable damageable = TryResolveEnemyDamageable(currentAttackTarget);
+            Transform enemyRoot = null;
+            if (currentAttackTarget != null
+                && IsViableAttackTarget(currentAttackTarget)
+                && IsInHorizontalRange(currentAttackTarget, range))
+            {
+                enemyRoot = currentAttackTarget;
+            }
+            else if (!TryAcquireEnemyByOverlapSphere(range, out enemyRoot))
+            {
+                return;
+            }
+
+            Damageable damageable = TryResolveEnemyDamageable(enemyRoot);
             if (damageable == null || !damageable.IsAlive)
             {
                 return;
             }
 
-            float damage = ResolveAttackDamage(currentPlayerData);
+            float damage = ResolveAttackDamage(data);
             if (damage <= 0f)
             {
                 return;
@@ -278,6 +296,8 @@ namespace Madbox.Players
             enemy = null;
             Vector3 origin = RayOrigin;
             Collider[] hits = Physics.OverlapSphere(origin, range, enemyLayers, QueryTriggerInteraction.Collide);
+            float bestSqrHorizontal = float.MaxValue;
+            Transform bestEnemy = null;
             for (int i = 0; i < hits.Length; i++)
             {
                 Collider c = hits[i];
@@ -303,11 +323,25 @@ namespace Madbox.Players
                     continue;
                 }
 
-                enemy = enemyData.transform;
-                return true;
+                Transform t = enemyData.transform;
+                float sqr = HorizontalDeltaSqrFromFacingOrigin(t);
+                if (sqr < bestSqrHorizontal)
+                {
+                    bestSqrHorizontal = sqr;
+                    bestEnemy = t;
+                }
             }
 
-            return false;
+            enemy = bestEnemy;
+            return enemy != null;
+        }
+
+        private float HorizontalDeltaSqrFromFacingOrigin(Transform target)
+        {
+            Transform origin = facingTarget != null ? facingTarget : transform;
+            Vector3 delta = target.position - origin.position;
+            delta.y = 0f;
+            return delta.sqrMagnitude;
         }
     }
 }

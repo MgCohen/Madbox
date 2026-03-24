@@ -12,13 +12,13 @@ A working outcome is visible when a developer creates `EnemyDefinitionSO` and `L
 
 ## Progress
 
-- [x] (2026-03-18 15:11Z) Gathered architecture, planning, testing, and research context (`Architecture.md`, `PLANS.md`, `MILESTONE.md`, entity/layer/addressables research, core module docs) and captured scope constraints from user.
-- [x] (2026-03-18 15:11Z) Authored initial ExecPlan for editor authoring with Addressables integration, battle-rule coverage, and record-to-class migration strategy.
-- [x] (2026-03-18 16:20Z) Execute Milestone 1: finalized serialization scope; kept `LevelId`/`EntityId` and core behavior definitions unchanged in `Madbox.Levels`, with authoring assets owning serialized primitive/reference fields and domain mapping.
-- [x] (2026-03-18 16:20Z) Execute Milestone 2: created module-local authoring under `Assets/Scripts/Core/Levels/Authoring` with ScriptableObjects and in-asset mapping (`ToDomain`) for enemy/level/gold and level catalog assets.
-- [x] (2026-03-18 16:20Z) Execute Milestone 3: added baseline `EnemyAuthoringReference` MonoBehaviour stub for prefab linkage only.
-- [x] (2026-03-18 16:20Z) Execute Milestone 4: integrated on-demand Addressables level loading via `LevelCatalogSO` and `AddressableLevelDefinitionProvider` using `IAddressablesGateway`.
-- [x] (2026-03-18 16:20Z) Execute Milestone 5: added authoring tests/docs, updated `Architecture.md`, and passed `.agents/scripts/validate-changes.cmd` with analyzers `TOTAL:0`.
+- [x] Gathered architecture, planning, testing, and research context (`Architecture.md`, `PLANS.md`, `MILESTONE.md`, entity/layer/addressables research, core module docs) and captured scope constraints from user.
+- [x] Authored initial ExecPlan for editor authoring with Addressables integration, battle-rule coverage, and record-to-class migration strategy.
+- [x] Execute Milestone 1: finalized serialization scope; kept `LevelId`/`EntityId` and core behavior definitions unchanged in `Madbox.Levels`, with authoring assets owning serialized primitive/reference fields and domain mapping.
+- [x] Execute Milestone 2: created module-local authoring under `Assets/Scripts/Core/Levels/Authoring` with ScriptableObjects and in-asset mapping (`ToDomain`) for enemy/level/gold and level catalog assets.
+- [x] Execute Milestone 3: added baseline `EnemyAuthoringReference` MonoBehaviour stub for prefab linkage only.
+- [x] Execute Milestone 4: integrated on-demand Addressables level loading via `LevelCatalogSO` and `AddressableLevelDefinitionProvider` using `IAddressablesGateway`.
+- [x] Execute Milestone 5: added authoring tests/docs, updated `Architecture.md`, and passed `.agents/scripts/validate-changes.cmd` with analyzers `TOTAL:0`.
 
 ## Surprises & Discoveries
 
@@ -35,35 +35,35 @@ A working outcome is visible when a developer creates `EnemyDefinitionSO` and `L
 
 - Decision: Unity authoring assets live under module-owned `Assets/Scripts/Core/Levels/Authoring/`, with shared `Core/Levels/Editor` and `Core/Levels/Tests`.
   Rationale: Keeps feature ownership local to Levels while preserving pure runtime boundaries in `Core/Levels/Runtime`.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: Keep `LevelId` and `EntityId` as record value objects in core domain, and serialize primitive authoring fields in SOs instead of serializing those record types directly.
   Rationale: Preserves domain utility/value semantics while avoiding unnecessary type migration in core.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: Include battle-related level rule authoring support in scope (especially win/lose rule configuration), but do not expand runtime battle mechanics.
   Rationale: User explicitly requested battle definitions/rules support where needed, and level authoring must feed `GameRuleEvaluator` behavior.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: Enemy MonoBehaviour implementation remains a minimal reference stub only (definition link + optional view references), with no substantial enemy behavior logic.
   Rationale: User requested that enemy MonoBehaviour behavior logic be deferred to view-stage implementation.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: Addressables integration will use existing infra contracts (`IAddressablesGateway`, `AssetKey`, labels) and typed `AssetReference` fields in authoring assets when runtime loading is required.
   Rationale: Reuses existing package/module and keeps loading policy centralized in infra.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: Default loading policy is on-demand per selected level/session, not "load all definitions into memory".
   Rationale: Aligns with `Docs/Infra/Addressables.md` ownership rules and avoids unnecessary resident memory.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: `LevelEnemyEntrySO` will be a `[Serializable]` nested/support class (not a `ScriptableObject`) and does not need its own `ToDomain` method.
   Rationale: Entry objects are simple containers owned by `LevelDefinitionSO`; keeping mapping at level aggregate avoids fragmentation.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: `EnemyDefinitionSO` will own a `[SerializeReference]` rule list and the plan includes a custom editor for practical polymorphic authoring.
   Rationale: Enables flexible rule composition directly in Inspector while keeping runtime rule classes authoritative.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 ## Outcomes & Retrospective
 
@@ -264,7 +264,7 @@ Dependency rules to preserve:
 - `Madbox.Battle` and `Madbox.Enemies` continue consuming domain definitions, not Unity objects.
 - Addressables ownership rules from `Docs/Infra/Addressables.md` are mandatory: use `IAssetHandle<T>` / `IAssetGroupHandle<T>` and release all session-scoped owners.
 
-Revision Note (2026-03-18): Initial plan created to enable editor authoring for entities/levels/gold with Addressables integration, include battle-rule authoring inputs, and migrate authoring-facing records to serializable classes per user direction.
-Revision Note (2026-03-18): Updated plan to keep mapping in root ScriptableObjects instead of `ILevelDefinitionMapper`, model `LevelEnemyEntrySO` as a plain serializable entry class without independent mapping API, and add `[SerializeReference]` rule authoring with custom editor support on `EnemyDefinitionSO`.
-Revision Note (2026-03-18): Tightened Addressables scope to on-demand selected-level/session loading with explicit handle-release validation to avoid loading all content into memory.
-Revision Note (2026-03-18): Synced plan to implementation: preserved core id/value records, completed authoring module delivery, and recorded clean validation evidence.
+Revision Note : Initial plan created to enable editor authoring for entities/levels/gold with Addressables integration, include battle-rule authoring inputs, and migrate authoring-facing records to serializable classes per user direction.
+Revision Note : Updated plan to keep mapping in root ScriptableObjects instead of `ILevelDefinitionMapper`, model `LevelEnemyEntrySO` as a plain serializable entry class without independent mapping API, and add `[SerializeReference]` rule authoring with custom editor support on `EnemyDefinitionSO`.
+Revision Note : Tightened Addressables scope to on-demand selected-level/session loading with explicit handle-release validation to avoid loading all content into memory.
+Revision Note : Synced plan to implementation: preserved core id/value records, completed authoring module delivery, and recorded clean validation evidence.

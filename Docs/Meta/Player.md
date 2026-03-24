@@ -12,7 +12,7 @@
 - Owns `Player` (`Entity` subclass with `IsAlive` / `CanMove` when attributes are assigned).
 - Owns `PlayerAttribute` assets for player stat ids.
 - Owns shared player runtime contracts used by view logic (`PlayerInputContext`, `IPlayerBehavior`) and the shared runner (`PlayerBehaviorRunner`).
-- Owns prefab-level player behavior components (`PlayerMovementViewBehavior`, `PlayerAttackViewBehavior`) that run through `PlayerBehaviorRunner`. Knockback on hit uses `DamageKnockbackReceiver` from `Madbox.Entities` on the hero root. Combat presentation: `DamageReactor` (`Madbox.Animation`) on hurt/death clips.
+- Owns prefab-level player behavior components (`PlayerMovementViewBehavior`, `PlayerAttackViewBehavior`) that run through `PlayerBehaviorRunner`. Knockback on hit uses `DamageKnockbackReceiver` from `Madbox.Entities` on the hero root. Combat presentation: `DamageReactor` (`Madbox.Animation`) on hurt/death clips. Post-hit damage cooldown uses `Damageable.damageDelaySeconds` on the hero (mitigates `OnTriggerStay` multi-hit).
 - Owns player weapon visual synchronization helpers (`WeaponVisualController`, `PlayerWeaponController`) used by bootstrap loadout spawn flow.
 - Owns lightweight animation-facing hookups inside player behaviors (for example animation parameters and animation-hit event routing) while keeping shared entity/domain primitives in `Madbox.Entities`.
 
@@ -29,7 +29,6 @@
 | `PlayerAttackViewBehavior` | Attack capability: acquires enemy targets, keeps facing, reacts to animation-hit event, and applies damage through `Damageable`. |
 | `WeaponVisualController` | Maintains weapon sockets, active slot, and selection change event. |
 | `PlayerWeaponController` | Subscribes to `Player.EquippedWeaponChanged` and updates `WeaponVisualController`. |
-| `DamageInvulnerabilityFrames` | Listens to `Damageable.BeforeDamageApplied` and blocks extra hits for `invulnerabilityFramesAfterHit` Unity frames after each successful damage (mitigates `OnTriggerStay` multi-hit). |
 | `DamageKnockbackReceiver` | Lives in `Madbox.Entities`; add on the hero root (references child `Damageable`). Short knockback when `TryApplyDamage` includes attacker position (e.g. enemy contact). |
 | `PlayerWorldHealthHudBinder` | World-space TMP label showing current/max HP from `Damageable`; creates a small canvas child at runtime if unassigned. |
 

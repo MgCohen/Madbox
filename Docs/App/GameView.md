@@ -124,6 +124,6 @@ void OnRelease(AnimationEventContext context)
 
 ## Changelog
 
-- 2026-03-23: Moved safe shared player orchestration/weapon types (`PlayerBehaviorRunner`, `IPlayerBehavior`, `PlayerInputContext`, `WeaponVisualController`, `PlayerWeaponController`) to `Madbox.Player`; kept GameView-specific player view behaviors (`PlayerMovementViewBehavior`, `PlayerAttackViewBehavior`) in `Madbox.GameView`. Attribute → animator uses `EntityAttributeAnimatorDriver` in `Madbox.Animation`.
-- 2026-03-23: Documented `WeaponVisualController` and pointed loadout authoring (`PlayerLoadoutDefinition` in `Madbox.Levels`) + `PlayerService` / `PlayerFactory` in bootstrap to keep `Madbox.GameView` free of Addressables references.
-- 2026-03-22: Initial module doc for animation event routing, player view behaviors, and attack speed multiplier.
+- Moved safe shared player orchestration/weapon types (`PlayerBehaviorRunner`, `IPlayerBehavior`, `PlayerInputContext`, `WeaponVisualController`, `PlayerWeaponController`) to `Madbox.Player`; kept GameView-specific player view behaviors (`PlayerMovementViewBehavior`, `PlayerAttackViewBehavior`) in `Madbox.GameView`. Attribute → animator uses `EntityAttributeAnimatorDriver` in `Madbox.Animation`.
+- Documented `WeaponVisualController` and pointed loadout authoring (`PlayerLoadoutDefinition` in `Madbox.Levels`) + `PlayerService` / `PlayerFactory` in bootstrap to keep `Madbox.GameView` free of Addressables references.
+- Initial module doc for animation event routing, player view behaviors, and attack speed multiplier.

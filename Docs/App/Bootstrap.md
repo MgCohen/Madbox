@@ -77,7 +77,7 @@ sequenceDiagram
 
 ## Changelog
 
-- 2026-03-22: Added standalone `LoadingView` for caller-owned transition UI; infra installers use `LayerInstallerBase.Install(builder, IInstaller)`; removed default `Madbox.SceneFlow` registration from `BootstrapInfraInstaller`.
-- 2026-03-21: Migrated bootstrap composition to single-tree `LayerInstallerBase` flow and updated startup sequence documentation.
-- 2026-03-18: Introduced asset-first startup layer (`BootstrapAssetInstaller`) before infra and documented Addressables preload availability for downstream scopes.
-- 2026-03-16: Refactored Bootstrap to project-specific composition only; moved generic layered startup orchestration to `Madbox.Scope`.
+- Added standalone `LoadingView` for caller-owned transition UI; infra installers use `LayerInstallerBase.Install(builder, IInstaller)`; removed default `Madbox.SceneFlow` registration from `BootstrapInfraInstaller`.
+- Migrated bootstrap composition to single-tree `LayerInstallerBase` flow and updated startup sequence documentation.
+- Introduced asset-first startup layer (`BootstrapAssetInstaller`) before infra and documented Addressables preload availability for downstream scopes.
+- Refactored Bootstrap to project-specific composition only; moved generic layered startup orchestration to `Madbox.Scope`.

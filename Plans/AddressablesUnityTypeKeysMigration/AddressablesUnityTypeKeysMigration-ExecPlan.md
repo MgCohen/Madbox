@@ -1,4 +1,4 @@
-﻿# Migrate Addressables Contracts to Unity Reference Types
+# Migrate Addressables Contracts to Unity Reference Types
 
 This ExecPlan is a living document. The sections `Progress`, `Surprises & Discoveries`, `Decision Log`, and `Outcomes & Retrospective` must be kept up to date as work proceeds.
 
@@ -12,12 +12,12 @@ The user-visible outcome is simpler and more recognizable Addressables APIs: les
 
 ## Progress
 
-- [x] (2026-03-18 01:20Z) Authored migration ExecPlan with phased compatibility and validation gates.
-- [x] (2026-03-18 02:05Z) Execute Milestone 1: Baseline validated; characterization tests expanded to cover Unity `AssetReference` and `AssetReferenceT<T>` load paths.
-- [x] (2026-03-18 02:14Z) Execute Milestone 2: Added Unity-native overloads in contracts and implementation (`AssetReference`, `AssetReferenceT<T>`, `AssetLabelReference`).
-- [x] (2026-03-18 02:22Z) Execute Milestone 3: Migrated tests/docs/preload registration usage to Unity-native reference and label APIs.
-- [x] (2026-03-18 02:28Z) Execute Milestone 4: Deprecated legacy wrappers (`AssetReferenceKey`, `CatalogKey`) and passed full `.agents/scripts/validate-changes.cmd` with analyzers clean.
-- [x] (2026-03-18 02:29Z) Record final retrospective and close migration plan.
+- [x] Authored migration ExecPlan with phased compatibility and validation gates.
+- [x] Execute Milestone 1: Baseline validated; characterization tests expanded to cover Unity `AssetReference` and `AssetReferenceT<T>` load paths.
+- [x] Execute Milestone 2: Added Unity-native overloads in contracts and implementation (`AssetReference`, `AssetReferenceT<T>`, `AssetLabelReference`).
+- [x] Execute Milestone 3: Migrated tests/docs/preload registration usage to Unity-native reference and label APIs.
+- [x] Execute Milestone 4: Deprecated legacy wrappers (`AssetReferenceKey`, `CatalogKey`) and passed full `.agents/scripts/validate-changes.cmd` with analyzers clean.
+- [x] Record final retrospective and close migration plan.
 
 ## Surprises & Discoveries
 
@@ -31,11 +31,11 @@ The user-visible outcome is simpler and more recognizable Addressables APIs: les
 
 - Decision: Use additive migration first (introduce new overloads before deleting old ones).
   Rationale: Keeps behavior stable and allows progressive caller migration with minimal break risk.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Keep strict quality gate at each milestone (`validate-changes.cmd`).
   Rationale: Contract migrations can cause wide compile ripple; frequent gate checks reduce regression blast radius.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 ## Outcomes & Retrospective
 
@@ -166,5 +166,5 @@ Non-goals for this migration:
 
 ---
 
-Revision Note (2026-03-18 / Codex): Created initial migration ExecPlan focused on replacing custom key wrappers with Unity-native Addressables reference types via phased compatibility.
-Revision Note (2026-03-18 / Codex): Executed all migration milestones, updated contracts/tests/docs, deprecated legacy wrappers, and validated full quality gate clean.
+Revision Note (Codex): Created initial migration ExecPlan focused on replacing custom key wrappers with Unity-native Addressables reference types via phased compatibility.
+Revision Note (Codex): Executed all migration milestones, updated contracts/tests/docs, deprecated legacy wrappers, and validated full quality gate clean.

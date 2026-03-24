@@ -118,11 +118,11 @@ Prefer additive code changes followed by subtractions that keep tests passing. P
 
     Use a list with checkboxes to summarize granular steps. Every stopping point must be documented here, even if it requires splitting a partially completed task into two (“done” vs. “remaining”). This section must always reflect the actual current state of the work.
 
-    - [x] (2025-10-01 13:00Z) Example completed step.
+    - [x] Example completed step.
     - [ ] Example incomplete step.
     - [ ] Example partially completed step (completed: X; remaining: Y).
 
-    Use timestamps to measure rates of progress.
+    Use the checklist to measure rates of progress.
 
     ## Surprises & Discoveries
 
@@ -137,7 +137,7 @@ Prefer additive code changes followed by subtractions that keep tests passing. P
 
     - Decision: …
       Rationale: …
-      Date/Author: …
+      Author: …
 
     ## Outcomes & Retrospective
 

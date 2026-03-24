@@ -12,17 +12,17 @@ What remains is **Unity Cloud** work only: link the Editor to your cloud project
 
 ## Progress
 
-- [x] (2026-03-22 00:00Z) Authored initial ExecPlan with weapon prefab sample and local HTTP hosting.
-- [x] (2026-03-22) Revised plan to use **Unity Cloud Content Delivery (CCD)** integrated with Addressables; removed self-hosted static server as the primary path.
+- [x] Authored initial ExecPlan with weapon prefab sample and local HTTP hosting.
+- [x] Revised plan to use **Unity Cloud Content Delivery (CCD)** integrated with Addressables; removed self-hosted static server as the primary path.
 - [ ] Link the Unity Editor project to the correct **Unity Cloud Project** (Project Settings) and confirm **CCD** is available in the Unity Dashboard for that project.
 - [ ] Create a CCD **bucket** (for example `Madbox Addressables Sample`) in the **development** environment; note **Project ID** and **Bucket ID** (or use the Editor-linked flow so IDs are implicit when picking the bucket in Addressables).
-- [x] (2026-03-22) Added **CCD Management** `com.unity.services.ccd.management` **3.0.3** to `Packages/manifest.json` and `Packages/packages-lock.json` (compatible with Addressables **1.22.2**). Open the project in Unity once so the Editor reconciles packages if versions drift.
+- [x] Added **CCD Management** `com.unity.services.ccd.management` **3.0.3** to `Packages/manifest.json` and `Packages/packages-lock.json` (compatible with Addressables **1.22.2**). Open the project in Unity once so the Editor reconciles packages if versions drift.
 - [ ] In **Addressables** profile used for development: set the **Remote** path source to **Cloud Content Delivery**. Bind the profile to the sample **development** bucket so **RemoteLoadPath** is the real HTTPS CCD base (replaces placeholder `http://localhost/[BuildTarget]` in the Default profile until you do this).
-- [x] (2026-03-22) Created group **Remote Weapons (Sample)** with bundled + content-update schemas; **Build Path** / **Load Path** use profile IDs **RemoteBuildPath** / **RemoteLoadPath**. Moved `GreatSword`, `CurvedSword`, `LongSword` out of **Default Local Group**.
-- [x] (2026-03-22) **Addressable Asset Settings:** **Build Remote Catalog** on, **CCD** on, **Remote Catalog Build/Load Path** set to **RemoteBuildPath** / **RemoteLoadPath** (same as remote bundles).
+- [x] Created group **Remote Weapons (Sample)** with bundled + content-update schemas; **Build Path** / **Load Path** use profile IDs **RemoteBuildPath** / **RemoteLoadPath**. Moved `GreatSword`, `CurvedSword`, `LongSword` out of **Default Local Group**.
+- [x] **Addressable Asset Settings:** **Build Remote Catalog** on, **CCD** on, **Remote Catalog Build/Load Path** set to **RemoteBuildPath** / **RemoteLoadPath** (same as remote bundles).
 - [ ] Run **Build > Build & Release** (CCD Management) or manual build + Dashboard **Create Release** so **`latest`** points at uploaded catalog and bundles.
 - [ ] Validate in Editor (**Play Mode Script: Use Existing Build** or equivalent) or in a **development player** that loading `GreatSword` succeeds after catalog sync.
-- [x] (2026-03-22) Updated `Docs/Infra/Addressables.md` with **CCD** subsection and corrected module paths to `Assets/Scripts/Assets/Addressables/`.
+- [x] Updated `Docs/Infra/Addressables.md` with **CCD** subsection and corrected module paths to `Assets/Scripts/Assets/Addressables/`.
 - [ ] Run `.agents/scripts/validate-changes.cmd` from the repository root on a Windows machine with Unity and PowerShell; fix failures until clean (skipped in headless Linux agent: see Surprises).
 
 ## Surprises & Discoveries
@@ -34,23 +34,23 @@ What remains is **Unity Cloud** work only: link the Editor to your cloud project
 
 - Decision: Use the three existing sword prefabs (`GreatSword`, `CurvedSword`, `LongSword`) as the sample remote content instead of inventing new assets.
   Rationale: They were already addressable entries in **Default Local Group** and map to real files under `Assets/Prefabs/Weapons/` (now in **Remote Weapons (Sample)**).
-  Date/Author: 2026-03-22 / Codex
+  Author: Codex
 
 - Decision: Put the sample entries in a **new** Addressables group (for example `Remote Weapons (Sample)`) with **remote** build and load paths, and **remove** those entries from **Default Local Group** so the sample is unambiguously loaded from CCD, not from the local default group.
   Rationale: Duplicates in a local group would keep shipping the same assets inside the player and hide whether CCD delivery works.
-  Date/Author: 2026-03-22 / Codex
+  Author: Codex
 
 - Decision: Use **Unity Cloud Content Delivery (CCD)** as the remote host instead of a laptop static file server.
   Rationale: CCD is Unity’s managed delivery layer (HTTPS, global edge, releases/badges); it matches “Unity CDN integration” and avoids operating custom HTTP infrastructure for the sample.
-  Date/Author: 2026-03-22 / Codex
+  Author: Codex
 
 - Decision: Prefer the **CCD Management** package plus Addressables **Build & Release** for build-upload-release in one Editor flow; document the **manual** alternative (local build, Dashboard upload, Create Release) for environments where CI or policy blocks the package.
   Rationale: Unity documents both in “CCD and Addressables walkthrough”; the integrated flow reduces copy/paste URL mistakes.
-  Date/Author: 2026-03-22 / Codex
+  Author: Codex
 
 - Decision: Do **not** add game code in this milestone for **public** buckets. If the team enables **bucket privacy**, require `Addressables.WebRequestOverride` to attach the **Bucket Access Token** (Unity documents `Authorization: Basic` plus base64-encoded token) before loads; record that in module docs and a follow-up task if Madbox uses private buckets.
   Rationale: Private buckets fail all downloads without the header; public dev buckets keep the first integration test minimal.
-  Date/Author: 2026-03-22 / Codex
+  Author: Codex
 
 ## Outcomes & Retrospective
 
@@ -153,6 +153,6 @@ Indented template for manual **RemoteLoadPath** base (replace placeholders):
 
 ---
 
-Revision: 2026-03-22 — Replaced self-hosted HTTP server workflow with Unity **Cloud Content Delivery (CCD)** and **CCD Management** / **Build & Release**; documented manual upload alternative, `RemoteLoadPath` template, and private bucket token note.
+Revision: Replaced self-hosted HTTP server workflow with Unity **Cloud Content Delivery (CCD)** and **CCD Management** / **Build & Release**; documented manual upload alternative, `RemoteLoadPath` template, and private bucket token note.
 
-Revision: 2026-03-22 — Execution pass: committed Addressables YAML (**Remote Weapons (Sample)**, remote catalog + CCD flags), CCD Management package, and `Docs/Infra/Addressables.md`; Progress updated; validate-changes not run on headless Linux.
+Revision: Execution pass: committed Addressables YAML (**Remote Weapons (Sample)**, remote catalog + CCD flags), CCD Management package, and `Docs/Infra/Addressables.md`; Progress updated; validate-changes not run on headless Linux.

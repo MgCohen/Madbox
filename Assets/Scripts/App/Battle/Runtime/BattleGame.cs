@@ -15,7 +15,9 @@ namespace Madbox.Battle
             EnemyService enemyService,
             RuleHandlerRegistry ruleRegistry,
             Transform enemySpawnParent = null,
-            Bounds? enemySpawnBounds = null)
+            Bounds? enemySpawnBounds = null,
+            Vector3? playerSpawnExclusionCenter = null,
+            float minHorizontalDistanceFromPlayer = 0f)
         {
             Level = level;
             this.enemyService = enemyService ?? throw new ArgumentNullException(nameof(enemyService));
@@ -26,6 +28,8 @@ namespace Madbox.Battle
 
             this.enemySpawnParent = enemySpawnParent;
             this.enemySpawnBounds = enemySpawnBounds;
+            this.playerSpawnExclusionCenter = playerSpawnExclusionCenter;
+            this.minHorizontalDistanceFromPlayer = Mathf.Max(0f, minHorizontalDistanceFromPlayer);
             randomRange = UnityEngine.Random.Range;
             ruleHandlers = ruleRegistry.CreateHandlers(level.GameRules);
             CurrentState = BattleGameState.NotRunning;
@@ -37,8 +41,10 @@ namespace Madbox.Battle
             RuleHandlerRegistry ruleRegistry,
             Transform enemySpawnParent,
             Func<float, float, float> randomRange,
-            Bounds? enemySpawnBounds = null)
-            : this(level, enemyService, ruleRegistry, enemySpawnParent, enemySpawnBounds)
+            Bounds? enemySpawnBounds = null,
+            Vector3? playerSpawnExclusionCenter = null,
+            float minHorizontalDistanceFromPlayer = 0f)
+            : this(level, enemyService, ruleRegistry, enemySpawnParent, enemySpawnBounds, playerSpawnExclusionCenter, minHorizontalDistanceFromPlayer)
         {
             this.randomRange = randomRange ?? throw new ArgumentNullException(nameof(randomRange));
         }
@@ -64,13 +70,17 @@ namespace Madbox.Battle
 
         private readonly Bounds? enemySpawnBounds;
 
+        private readonly Vector3? playerSpawnExclusionCenter;
+
+        private readonly float minHorizontalDistanceFromPlayer;
+
         private Func<float, float, float> randomRange;
 
         private readonly IReadOnlyList<IRuleHandler> ruleHandlers;
 
         private readonly List<Vector3> spawnedEnemyPositions = new List<Vector3>(32);
 
-        public event Action<GameEndReason> OnCompleted;
+        public event Action<GameEndOutcome> OnCompleted;
 
         public void SetSessionPlayer(Player player)
         {
@@ -98,6 +108,11 @@ namespace Madbox.Battle
             float radiusForFallback = Mathf.Max(spacing * 2f, spacing * Mathf.Max(1f, count - 1f));
             float minSeparation = spacing * 0.75f;
             float minSeparationSqr = minSeparation * minSeparation;
+            float minPlayerDistSqr = 0f;
+            if (playerSpawnExclusionCenter.HasValue && minHorizontalDistanceFromPlayer > 0f)
+            {
+                minPlayerDistSqr = minHorizontalDistanceFromPlayer * minHorizontalDistanceFromPlayer;
+            }
 
             for (int i = 0; i < count; i++)
             {
@@ -106,7 +121,10 @@ namespace Madbox.Battle
                 for (int attempt = 0; attempt < maxAttempts; attempt++)
                 {
                     position = GenerateCandidateSpawnPosition(origin, radiusForFallback);
-                    if (spawnedEnemyPositions.Count == 0 || !IsTooClose(position, spawnedEnemyPositions, minSeparationSqr))
+                    bool sepOk = spawnedEnemyPositions.Count == 0 || !IsTooClose(position, spawnedEnemyPositions, minSeparationSqr);
+                    bool playerOk = minPlayerDistSqr <= 0f
+                        || !IsTooCloseHorizontally(position, playerSpawnExclusionCenter.Value, minPlayerDistSqr);
+                    if (sepOk && playerOk)
                     {
                         break;
                     }
@@ -153,6 +171,13 @@ namespace Madbox.Battle
             return false;
         }
 
+        private static bool IsTooCloseHorizontally(Vector3 candidate, Vector3 center, float minDistanceSqr)
+        {
+            float dx = candidate.x - center.x;
+            float dz = candidate.z - center.z;
+            return dx * dx + dz * dz < minDistanceSqr;
+        }
+
         public void Start()
         {
             if (CurrentState != BattleGameState.NotRunning)
@@ -195,18 +220,18 @@ namespace Madbox.Battle
             for (int i = 0; i < ruleHandlers.Count; i++)
             {
                 IRuleHandler handler = ruleHandlers[i];
-                if (handler.Evaluate(this, out GameEndReason reason) && reason != GameEndReason.None)
+                if (handler.Evaluate(this, out GameEndOutcome outcome) && outcome.Reason != GameEndReason.None)
                 {
-                    Complete(reason);
+                    Complete(outcome);
                     return;
                 }
             }
         }
 
-        private void Complete(GameEndReason reason)
+        private void Complete(GameEndOutcome outcome)
         {
             CurrentState = BattleGameState.Done;
-            OnCompleted?.Invoke(reason);
+            OnCompleted?.Invoke(outcome);
         }
     }
 }

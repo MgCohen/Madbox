@@ -1,0 +1,191 @@
+<linker>
+  <assembly fullname="Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="Madbox.ViewUtility.ButtonPressAnimator" preserve="all" />
+    <type fullname="Madbox.ViewUtility.ButtonPressLayer" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="Cinemachine, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="Cinemachine.CinemachineBrain" preserve="all" />
+    <type fullname="Cinemachine.CinemachineFramingTransposer" preserve="all" />
+    <type fullname="Cinemachine.CinemachinePipeline" preserve="all" />
+    <type fullname="Cinemachine.CinemachineVirtualCamera" preserve="all" />
+    <type fullname="Cinemachine.CinemachineBlendDefinition" preserve="nothing" serialized="true" />
+    <type fullname="Cinemachine.CinemachineBrain/BrainEvent" preserve="nothing" serialized="true" />
+    <type fullname="Cinemachine.CinemachineBrain/VcamActivatedEvent" preserve="nothing" serialized="true" />
+    <type fullname="Cinemachine.CinemachineVirtualCameraBase/TransitionParams" preserve="nothing" serialized="true" />
+    <type fullname="Cinemachine.LensSettings" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="Madbox.Animation, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="Madbox.App.Animation.AnimationAttribute" preserve="all" />
+    <type fullname="Madbox.App.Animation.AnimationController" preserve="all" />
+    <type fullname="Madbox.App.Animation.AnimationEventDefinition" preserve="all" />
+    <type fullname="Madbox.App.Animation.AnimationEventRouter" preserve="all" />
+    <type fullname="Madbox.App.Animation.DamageReactor" preserve="all" />
+    <type fullname="Madbox.App.Animation.EntityAttributeAnimatorDriver" preserve="all" />
+    <type fullname="Madbox.App.Animation.EntityAttributeAnimatorDriver/EntityAttributeAnimatorLink" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="Madbox.Enemies, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="Madbox.Enemies.BeeChaseEnemyBehavior" preserve="all" />
+    <type fullname="Madbox.Enemies.BeeCooldownRepositionEnemyBehavior" preserve="all" />
+    <type fullname="Madbox.Enemies.BeeDashAttackEnemyBehavior" preserve="all" />
+    <type fullname="Madbox.Enemies.Enemy" preserve="all" />
+    <type fullname="Madbox.Enemies.EnemyBehaviorRunner" preserve="all" />
+    <type fullname="Madbox.Enemies.EnemyDamageableDeathCleanup" preserve="all" />
+    <type fullname="Madbox.Enemies.EnemyPlayerContactDamage" preserve="all" />
+    <type fullname="Madbox.Enemies.EnemyWorldHealthBarView" preserve="all" />
+  </assembly>
+  <assembly fullname="Madbox.Entities, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="Madbox.Entities.Damageable" preserve="all" />
+    <type fullname="Madbox.Entities.DamageKnockbackReceiver" preserve="all" />
+    <type fullname="Madbox.Entities.EntityAttribute" preserve="all" />
+    <type fullname="Madbox.Entities.EntityAttributeEntry" preserve="nothing" serialized="true" />
+    <type fullname="Madbox.Entities.EntityAttributeModifierEntry" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="Madbox.Gameplay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="Madbox.App.Gameplay.GameView" preserve="all" />
+    <type fullname="Madbox.App.Gameplay.PlayerHealthHudView" preserve="all" />
+  </assembly>
+  <assembly fullname="Madbox.GameView, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="Madbox.App.GameView.Arenas.Arena" preserve="all" />
+    <type fullname="Madbox.App.GameView.Input.JoystickVisualController" preserve="all" />
+    <type fullname="Madbox.App.GameView.Input.TouchInputRouter" preserve="all" />
+    <type fullname="Madbox.App.GameView.Input.VirtualJoystickInput" preserve="all" />
+    <type fullname="Madbox.App.GameView.Input.VirtualJoystickPlayerInputProvider" preserve="all" />
+  </assembly>
+  <assembly fullname="Madbox.Levels, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="Madbox.Levels.LevelDefinition" preserve="all" />
+    <type fullname="Madbox.Levels.PlayerLoadoutDefinition" preserve="all" />
+    <type fullname="Madbox.Levels.Rules.KillAllEnemiesCompleteRule" preserve="all" />
+    <type fullname="Madbox.Levels.Rules.PlayerDeathLoseRule" preserve="all" />
+    <type fullname="Madbox.Levels.Rules.TimeElapsedCompleteRule" preserve="all" />
+    <type fullname="Madbox.Levels.LevelEnemySpawnEntry" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="Madbox.MainMenu.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="Madbox.App.MainMenu.LevelButtonCollectionHandlerBehaviour" preserve="all" />
+    <type fullname="Madbox.App.MainMenu.MainMenuFloatingTitle" preserve="all" />
+    <type fullname="Madbox.App.MainMenu.MainMenuLevelListItem" preserve="all" />
+    <type fullname="Madbox.App.MainMenu.MainMenuView" preserve="all" />
+  </assembly>
+  <assembly fullname="Madbox.Player, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="Madbox.Players.DamageableWhiteFlash" preserve="all" />
+    <type fullname="Madbox.Players.Player" preserve="all" />
+    <type fullname="Madbox.Players.PlayerAttackViewBehavior" preserve="all" />
+    <type fullname="Madbox.Players.PlayerBehaviorRunner" preserve="all" />
+    <type fullname="Madbox.Players.PlayerMovementViewBehavior" preserve="all" />
+    <type fullname="Madbox.Players.Weapon" preserve="all" />
+    <type fullname="Madbox.Players.WeaponVisualController" preserve="all" />
+  </assembly>
+  <assembly fullname="Scaffold.MVVM.View, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="Scaffold.MVVM.UiFloatBehaviour" preserve="all" />
+  </assembly>
+  <assembly fullname="Scaffold.Navigation, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="Scaffold.Navigation.NavigationSettings" preserve="all" />
+    <type fullname="Scaffold.Navigation.ViewConfig" preserve="all" />
+  </assembly>
+  <assembly fullname="Unity.Addressables, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all">
+    <type fullname="UnityEngine.AddressableAssets.Addressables" preserve="all" />
+    <type fullname="UnityEngine.AddressableAssets.AssetReference" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="Unity.RenderPipelines.Universal.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.Rendering.Universal.UniversalAdditionalCameraData" preserve="all" />
+    <type fullname="UnityEngine.Rendering.Universal.UniversalAdditionalLightData" preserve="all" />
+    <type fullname="UnityEngine.Rendering.Universal.TemporalAA/Settings" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="Unity.ResourceManager, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all">
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.AssetBundleProvider" preserve="all" />
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.AtlasSpriteProvider" preserve="all" />
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.BundledAssetProvider" preserve="all" />
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.InstanceProvider" preserve="all" />
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.LegacyResourcesProvider" preserve="all" />
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.SceneProvider" preserve="all" />
+  </assembly>
+  <assembly fullname="Unity.TextMeshPro, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="TMPro.TextMeshProUGUI" preserve="all" />
+    <type fullname="TMPro.TMP_FontAsset" preserve="all" />
+    <type fullname="TMPro.FaceInfo_Legacy" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.FontAssetCreationSettings" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.KerningTable" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.TMP_Character" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.TMP_FontFeatureTable" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.TMP_FontWeightPair" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.TMP_GlyphAdjustmentRecord" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.TMP_GlyphPairAdjustmentRecord" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.TMP_GlyphValueRecord" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.VertexGradient" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="UnityEngine.AnimationModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.AnimationClip" preserve="all" />
+    <type fullname="UnityEngine.Animator" preserve="all" />
+    <type fullname="UnityEngine.Avatar" preserve="all" />
+    <type fullname="UnityEngine.RuntimeAnimatorController" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.Camera" preserve="all" />
+    <type fullname="UnityEngine.Cubemap" preserve="all" />
+    <type fullname="UnityEngine.GameObject" preserve="all" />
+    <type fullname="UnityEngine.Light" preserve="all" />
+    <type fullname="UnityEngine.LightingSettings" preserve="all" />
+    <type fullname="UnityEngine.LightmapSettings" preserve="all" />
+    <type fullname="UnityEngine.Material" preserve="all" />
+    <type fullname="UnityEngine.Mesh" preserve="all" />
+    <type fullname="UnityEngine.MeshFilter" preserve="all" />
+    <type fullname="UnityEngine.MeshRenderer" preserve="all" />
+    <type fullname="UnityEngine.Object" preserve="all" />
+    <type fullname="UnityEngine.RectTransform" preserve="all" />
+    <type fullname="UnityEngine.RenderSettings" preserve="all" />
+    <type fullname="UnityEngine.Shader" preserve="all" />
+    <type fullname="UnityEngine.SkinnedMeshRenderer" preserve="all" />
+    <type fullname="UnityEngine.Sprite" preserve="all" />
+    <type fullname="UnityEngine.Texture2D" preserve="all" />
+    <type fullname="UnityEngine.Transform" preserve="all" />
+    <type fullname="UnityEngine.U2D.SpriteAtlas" preserve="all" />
+    <type fullname="UnityEngine.Events.PersistentCallGroup" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.RectOffset" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="UnityEngine.PhysicsModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.BoxCollider" preserve="all" />
+    <type fullname="UnityEngine.CapsuleCollider" preserve="all" />
+    <type fullname="UnityEngine.Rigidbody" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.TextRenderingModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.Font" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.UI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.EventSystems.EventSystem" preserve="all" />
+    <type fullname="UnityEngine.EventSystems.StandaloneInputModule" preserve="all" />
+    <type fullname="UnityEngine.UI.Button" preserve="all" />
+    <type fullname="UnityEngine.UI.CanvasScaler" preserve="all" />
+    <type fullname="UnityEngine.UI.ContentSizeFitter" preserve="all" />
+    <type fullname="UnityEngine.UI.GraphicRaycaster" preserve="all" />
+    <type fullname="UnityEngine.UI.HorizontalLayoutGroup" preserve="all" />
+    <type fullname="UnityEngine.UI.Image" preserve="all" />
+    <type fullname="UnityEngine.UI.Mask" preserve="all" />
+    <type fullname="UnityEngine.UI.ScrollRect" preserve="all" />
+    <type fullname="UnityEngine.UI.Slider" preserve="all" />
+    <type fullname="UnityEngine.UI.VerticalLayoutGroup" preserve="all" />
+    <type fullname="UnityEngine.UI.AnimationTriggers" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.UI.ColorBlock" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.UI.MaskableGraphic/CullStateChangedEvent" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.UI.Navigation" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.UI.Slider/SliderEvent" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.UI.SpriteState" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.UI.Button/ButtonClickedEvent" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.UI.ScrollRect/ScrollRectEvent" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="UnityEngine.UIModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.Canvas" preserve="all" />
+    <type fullname="UnityEngine.CanvasGroup" preserve="all" />
+    <type fullname="UnityEngine.CanvasRenderer" preserve="all" />
+  </assembly>
+  <assembly fullname="Scaffold.Schemas">
+    <type fullname="Scaffold.Schemas.SchemaSet" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="Scaffold.Types">
+    <type fullname="Scaffold.Types.TypeReference" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="UnityEngine.TextCoreFontEngineModule">
+    <type fullname="UnityEngine.TextCore.FaceInfo" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.TextCore.Glyph" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.TextCore.GlyphMetrics" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.TextCore.GlyphRect" preserve="nothing" serialized="true" />
+  </assembly>
+</linker>

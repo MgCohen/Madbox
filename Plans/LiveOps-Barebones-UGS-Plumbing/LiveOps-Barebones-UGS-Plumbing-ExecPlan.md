@@ -33,15 +33,15 @@ DTO types are not hand-duplicated in Unity scripts; Unity references the generat
 
 ## Progress
 
-- [x] (2026-03-21 00:00Z) Authored initial ExecPlan for initial plumbing scope (no module system yet), including milestones, validation loop, and recovery notes.
-- [x] (2026-03-21 00:10Z) Reordered milestones to start from Cloud Code + Unity bridge first per product direction.
-- [x] (2026-03-21 00:15Z) Reordered milestones again so Unity service bridge is implemented first as a hard prerequisite for load path.
-- [x] (2026-03-21 00:45Z) Execute Milestone 1: Added Unity bridge module (`Madbox.LiveOps`) with installer wiring, `ILiveOpsService`, and fallback response mode enabled by default for load-safe startup.
-- [x] (2026-03-21 00:57Z) Execute Milestone 2: Added backend Cloud Code project (`Backend/LiveOps/LiveOps.CloudCode`) with ping function entrypoint and connected Unity bridge to call module endpoint when fallback is disabled.
-- [x] (2026-03-21 01:22Z) Execute Milestone 3: Added DTO project, solution wiring, and Cloud Code reference to shared contracts.
-- [x] (2026-03-21 01:28Z) Execute Milestone 4: Added `LiveOpsBootstrapProbe` verification component and reran validation gate (compilation PASS, EditMode PASS; PlayMode failures pre-existing).
-- [x] (2026-03-21) Refactor: **Cloud Code** under `Infra/CloudCode`, **LiveOps** client under `Core/LiveOps` (UGS in **`Madbox.Ugs`**); LiveOps depends on Cloud Code only; DTOs supplied via **`Madbox.LiveOps.DTO`** DLL; plan text updated for current layout.
-- [x] (2026-03-21) Refactor: Canonical UGS types (`IUgsInitializationService`, `UgsInitializationService`) live only in **`Madbox.Ugs`** (`Infra/Ugs`); removed duplicate `Madbox.LiveOps.Ugs` sources; **`LiveOpsInstaller`** registers **`Madbox.Ugs`** implementations.
+- [x] Authored initial ExecPlan for initial plumbing scope (no module system yet), including milestones, validation loop, and recovery notes.
+- [x] Reordered milestones to start from Cloud Code + Unity bridge first per product direction.
+- [x] Reordered milestones again so Unity service bridge is implemented first as a hard prerequisite for load path.
+- [x] Execute Milestone 1: Added Unity bridge module (`Madbox.LiveOps`) with installer wiring, `ILiveOpsService`, and fallback response mode enabled by default for load-safe startup.
+- [x] Execute Milestone 2: Added backend Cloud Code project (`Backend/LiveOps/LiveOps.CloudCode`) with ping function entrypoint and connected Unity bridge to call module endpoint when fallback is disabled.
+- [x] Execute Milestone 3: Added DTO project, solution wiring, and Cloud Code reference to shared contracts.
+- [x] Execute Milestone 4: Added `LiveOpsBootstrapProbe` verification component and reran validation gate (compilation PASS, EditMode PASS; PlayMode failures pre-existing).
+- [x] Refactor: **Cloud Code** under `Infra/CloudCode`, **LiveOps** client under `Core/LiveOps` (UGS in **`Madbox.Ugs`**); LiveOps depends on Cloud Code only; DTOs supplied via **`Madbox.LiveOps.DTO`** DLL; plan text updated for current layout.
+- [x] Refactor: Canonical UGS types (`IUgsInitializationService`, `UgsInitializationService`) live only in **`Madbox.Ugs`** (`Infra/Ugs`); removed duplicate `Madbox.LiveOps.Ugs` sources; **`LiveOpsInstaller`** registers **`Madbox.Ugs`** implementations.
 
 ## Surprises & Discoveries
 
@@ -68,27 +68,27 @@ DTO types are not hand-duplicated in Unity scripts; Unity references the generat
 
 - Decision: Start with one end-to-end request/response (`PingRequest`/`PingResponse`) before introducing module orchestration.
   Rationale: A single vertical slice validates transport, serialization, package boundaries, and deployment assumptions at the lowest complexity.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Keep shared contracts in a dedicated DTO project targeting `netstandard2.1`, built as **`Madbox.LiveOps.DTO.dll`** and copied into Unity `Assets/Plugins/Madbox.LiveOps.DTO/`.
   Rationale: Matches the “other project” pattern: single source of truth in the backend; Unity consumes the binary; no hand-maintained duplicate DTO scripts.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Separate **UGS**, **Cloud Code**, and **LiveOps** as three logical modules (namespaces + services), with LiveOps depending on Cloud Code only—not UGS directly.
   Rationale: UGS remains available for other systems; LiveOps stays a thin app/backend layer; Cloud Code owns “needs UGS initialized first.”
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Scope this plan to plumbing only, not full game-module architecture.
   Rationale: The user requested initial plumbing first; module orchestration can be layered after transport reliability is proven.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Keep `LiveOpsService.UseFallback = true` by default and perform UGS initialization on-demand when backend calls are explicitly enabled (via Cloud Code module).
   Rationale: Preserves startup/load behavior in local or CI contexts where Unity project linking is unavailable while still enabling a real backend call path.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Use **`Assets/csc.rsp`** to reference `Madbox.LiveOps.DTO.dll` for Unity compilation when asmdef-only reference is insufficient for the batch compiler.
   Rationale: Ensures Roslyn sees the plugin assembly; revisit if a Unity-supported asmdef + precompiled reference path is verified in-Editor.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 ## Outcomes & Retrospective
 
@@ -213,8 +213,8 @@ All dependency choices and version pins must be recorded in this ExecPlan as the
 
 ---
 
-Revision Note (2026-03-21 / Codex): Created initial plumbing-focused ExecPlan for a barebones LiveOps vertical slice (DTO + Cloud Code entrypoint + Unity UGS bridge), intentionally excluding full module orchestration until transport is validated.
+Revision Note (Codex): Created initial plumbing-focused ExecPlan for a barebones LiveOps vertical slice (DTO + Cloud Code entrypoint + Unity UGS bridge), intentionally excluding full module orchestration until transport is validated.
 
-Revision Note (2026-03-21 / Codex): Documented three-module separation (UGS / Cloud Code / LiveOps), DTO DLL workflow, `csc.rsp`, and current class names; aligned paths with `dok` worktree.
+Revision Note (Codex): Documented three-module separation (UGS / Cloud Code / LiveOps), DTO DLL workflow, `csc.rsp`, and current class names; aligned paths with `dok` worktree.
 
-Revision Note (2026-03-21 / Codex): UGS initialization types consolidated into **`Madbox.Ugs`** only; ExecPlan table, assembly layout, artifacts, and interface list updated (no `Madbox.LiveOps.Ugs` duplicate).
+Revision Note (Codex): UGS initialization types consolidated into **`Madbox.Ugs`** only; ExecPlan table, assembly layout, artifacts, and interface list updated (no `Madbox.LiveOps.Ugs` duplicate).

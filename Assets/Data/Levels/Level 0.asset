@@ -27,4 +27,5 @@ MonoBehaviour:
     count: 1
   gameRules:
   - {fileID: 11400000, guid: b2c3d4e5f6a748596a7b8c9d0e1f2a3b, type: 2}
+  - {fileID: 11400000, guid: a37b559c6c684ff4988a8f99f536d99e, type: 2}
   - {fileID: 11400000, guid: 75033461c939d214698895046ca7d6d0, type: 2}

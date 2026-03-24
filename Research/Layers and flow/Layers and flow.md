@@ -1,6 +1,5 @@
 # Initialization Flow Research (Based on High-Level Diagram)
 
-Date: 2026-03-17
 Related: `Research/Archero-Sample-Research-Plan.md`, `Architecture.md`
 
 ![Initialization flow diagram](C:/Users/mtgco/.codex/worktrees/b2b7/Madbox/Research/Layers and flow/Flow Diagram.png)

@@ -10,7 +10,8 @@
         "Madbox.Gameplay",
         "Madbox.Levels",
         "VContainer",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

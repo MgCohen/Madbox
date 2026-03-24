@@ -12,19 +12,19 @@ You can see this working by running the scene, touching near all screen edges, a
 
 ## Progress
 
-- [x] (2026-03-21 20:42Z) Create this ExecPlan file and align it with `C:\Unity\Madbox\PLANS.md`.
-- [x] (2026-03-21 20:42Z) Implement joystick simplification in `Assets/Scripts/App/GameView/Runtime/VirtualJoystickInput.cs` (root follows pointer position using straightforward coordinate conversion).
-- [x] (2026-03-21 20:42Z) Add joystick boundary clamping so the stick root cannot move off the visible parent rect.
-- [x] (2026-03-21 20:42Z) Add regression test covering out-of-bounds pointer placement and asserting clamped anchored position within parent bounds.
-- [x] (2026-03-21) Add `TouchInputRouter` in `Assets/Scripts/App/GameView/Runtime/` to own pointer down/drag/up routing and pointer ownership.
-- [x] (2026-03-21) Define and wire minimal `InputContext` (`JoystickDrag` + `PointerEventData`) through an `IInputContextProvider` implementation (`PlayerInputProvider`).
-- [x] (2026-03-21) Implement swipe detection in router (distance and duration thresholds) with detect/log behavior only.
-- [x] (2026-03-21) Wire `TouchInputRouter` and joystick references in `Assets/Scenes/MainScene.unity` (joystick logic on `Joystick` child; full-screen `Touch Area` receives raycasts; joystick graphic `RaycastTarget` off).
-- [x] (2026-03-21) Introduce explicit player view data component (`PlayerViewData`) and `PlayerCore` snapshot used by behaviors.
-- [x] (2026-03-21) Add `PlayerBehaviorRunner` with ordered behaviors and first-accept-wins control flow.
-- [x] (2026-03-21) Refactor movement into `IPlayerBehavior` (`PlayerMovementViewBehavior`) consuming `InputContext` when a `PlayerInputProvider` exists in the scene; legacy joystick `Update` path retained for tests without a provider.
-- [x] (2026-03-21) Wire attack as `PlayerAttackViewBehavior` (`IPlayerBehavior`) ahead of centralized animation; debug Space handled there; `Hero` prefab disables duplicate debug attack on `PlayerAttackAnimationBehavior`.
-- [x] (2026-03-21) Animator controller has no parameters; movement/attack remain crossfade-driven with behavior-owned calls (`SetMoving` / `TriggerAttack`). Parameter migration deferred until controller exposes bools/triggers.
+- [x] Create this ExecPlan file and align it with `C:\Unity\Madbox\PLANS.md`.
+- [x] Implement joystick simplification in `Assets/Scripts/App/GameView/Runtime/VirtualJoystickInput.cs` (root follows pointer position using straightforward coordinate conversion).
+- [x] Add joystick boundary clamping so the stick root cannot move off the visible parent rect.
+- [x] Add regression test covering out-of-bounds pointer placement and asserting clamped anchored position within parent bounds.
+- [x] Add `TouchInputRouter` in `Assets/Scripts/App/GameView/Runtime/` to own pointer down/drag/up routing and pointer ownership.
+- [x] Define and wire minimal `InputContext` (`JoystickDrag` + `PointerEventData`) through an `IInputContextProvider` implementation (`PlayerInputProvider`).
+- [x] Implement swipe detection in router (distance and duration thresholds) with detect/log behavior only.
+- [x] Wire `TouchInputRouter` and joystick references in `Assets/Scenes/MainScene.unity` (joystick logic on `Joystick` child; full-screen `Touch Area` receives raycasts; joystick graphic `RaycastTarget` off).
+- [x] Introduce explicit player view data component (`PlayerViewData`) and `PlayerCore` snapshot used by behaviors.
+- [x] Add `PlayerBehaviorRunner` with ordered behaviors and first-accept-wins control flow.
+- [x] Refactor movement into `IPlayerBehavior` (`PlayerMovementViewBehavior`) consuming `InputContext` when a `PlayerInputProvider` exists in the scene; legacy joystick `Update` path retained for tests without a provider.
+- [x] Wire attack as `PlayerAttackViewBehavior` (`IPlayerBehavior`) ahead of centralized animation; debug Space handled there; `Hero` prefab disables duplicate debug attack on `PlayerAttackAnimationBehavior`.
+- [x] Animator controller has no parameters; movement/attack remain crossfade-driven with behavior-owned calls (`SetMoving` / `TriggerAttack`). Parameter migration deferred until controller exposes bools/triggers.
 - [ ] Run targeted test commands and `.agents/scripts/validate-changes.cmd` until clean (blocked here: Unity project already open in another Editor instance; rerun locally after closing the other instance).
 - [ ] Commit milestone changes.
 
@@ -40,29 +40,29 @@ You can see this working by running the scene, touching near all screen edges, a
   Evidence: Current runtime scripts in `Assets/Scripts/App/GameView/Runtime/` use movement/attack animation helpers that can be decomposed.
 
 - Observation: Full validation gate is currently not clean due unrelated baseline failures outside milestone scope (PlayMode addressables bootstrap timeout and many analyzer diagnostics in other modules).
-  Evidence: `.agents/scripts/validate-changes.cmd` run on 2026-03-21 completed with failing PlayMode test `Madbox.Addressables.Tests.PlayMode.AddressablesBootstrapPlayModeTests.BootstrapScene_ResolvesGateway_LoadsAndReleasesAddressable` and analyzer diagnostics in `Assets/Scripts/Core/*` and `Assets/Scripts/Infra/Scope/*`.
+  Evidence: `.agents/scripts/validate-changes.cmd` completed with failing PlayMode test `Madbox.Addressables.Tests.PlayMode.AddressablesBootstrapPlayModeTests.BootstrapScene_ResolvesGateway_LoadsAndReleasesAddressable` and analyzer diagnostics in `Assets/Scripts/Core/*` and `Assets/Scripts/Infra/Scope/*`.
 
 ## Decision Log
 
 - Decision: Keep this iteration strictly in the view/input layer; do not refactor `Core/Battle` now.
   Rationale: User explicitly requested view-first scope and fast progress on joystick/touch/player control behavior.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Implement swipe as detect/log only.
   Rationale: User selected swipe detection without gameplay binding for this first pass; this keeps risk low and preserves forward compatibility.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Use a top-level touch router component to decide routing to joystick vs gesture recognition.
   Rationale: Centralized touch ownership prevents duplicated touch logic and enables future actions (dash, charged shot, etc.) without rewriting joystick internals.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Move toward Animator parameter/flag control owned by behavior components.
   Rationale: It removes unnecessary animation centralization and matches the intended architecture where each behavior sets only what it owns.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Use an ordered behavior loop with first-accept-wins semantics in the player view layer.
   Rationale: This provides a simple, explicit state-machine-like system where movement preempts attack when joystick input exists, and attack becomes active only when movement does not accept control.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 ## Outcomes & Retrospective
 
@@ -443,8 +443,8 @@ Recommended runner order for current goals: `MoveBehavior` first, `AttackBehavio
 
 ---
 
-Revision Note (2026-03-21): Created this initial PLANS.md-compliant ExecPlan to replace prior chat-only planning format. Reason: repository requires ExecPlans to follow `C:\Unity\Madbox\PLANS.md` structure and file-location conventions so execution can proceed from a self-contained document.
-Revision Note (2026-03-21): Clarified player architecture as a simple state-machine-like ordered behavior loop with first-accept-wins semantics (movement preempts attack while input exists). Reason: align implementation contract with user-requested control flow and remove ambiguity in behavior ownership per frame.
-Revision Note (2026-03-21): Appended explicit API and boundary snippets for `InputContext`, behavior contract, runner semantics, and required player MonoBehaviours. Updated input model to remain abstract interaction data (clicks, positions, directions, pointer counts) with no gameplay-specific flags. Reason: lock implementation to clean boundaries and future extensibility.
-Revision Note (2026-03-21): Simplified `InputContext` for immediate scope to include only joystick drag vector plus latest `PointerEventData`. Reason: implement only what is required now and avoid premature generalization.
-Revision Note (2026-03-21): Added concrete `IInputContextProvider` population snippets and router integration example showing how joystick drag and `PointerEventData` are written each pointer event. Reason: remove ambiguity about where and how input data enters the behavior loop.
+Revision Note : Created this initial PLANS.md-compliant ExecPlan to replace prior chat-only planning format. Reason: repository requires ExecPlans to follow `C:\Unity\Madbox\PLANS.md` structure and file-location conventions so execution can proceed from a self-contained document.
+Revision Note : Clarified player architecture as a simple state-machine-like ordered behavior loop with first-accept-wins semantics (movement preempts attack while input exists). Reason: align implementation contract with user-requested control flow and remove ambiguity in behavior ownership per frame.
+Revision Note : Appended explicit API and boundary snippets for `InputContext`, behavior contract, runner semantics, and required player MonoBehaviours. Updated input model to remain abstract interaction data (clicks, positions, directions, pointer counts) with no gameplay-specific flags. Reason: lock implementation to clean boundaries and future extensibility.
+Revision Note : Simplified `InputContext` for immediate scope to include only joystick drag vector plus latest `PointerEventData`. Reason: implement only what is required now and avoid premature generalization.
+Revision Note : Added concrete `IInputContextProvider` population snippets and router integration example showing how joystick drag and `PointerEventData` are written each pointer event. Reason: remove ambiguity about where and how input data enters the behavior loop.

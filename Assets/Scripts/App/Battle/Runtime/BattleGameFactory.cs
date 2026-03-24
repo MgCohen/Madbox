@@ -20,6 +20,9 @@ namespace Madbox.Battle
     {
         private const float DefaultEnemySpacingPerIndex = 4f;
 
+        /// <summary>Minimum horizontal distance between enemy spawn positions and the player spawn point (doubled from 4f).</summary>
+        private const float MinEnemySpawnDistanceFromPlayer = 8f;
+
         public BattleGameFactory(
             IAddressablesGateway addressablesGateway,
             PlayerFactory playerFactory = null,
@@ -50,6 +53,7 @@ namespace Madbox.Battle
         public async Task<BattleGame> CreatePrepareStartAfterAdditiveSceneLoadAsync(
             SceneFlowLoadResult loadResult,
             LevelDefinition level,
+            IList<IAssetHandle> sessionAddressableHandles,
             Transform gameViewRoot = null,
             CancellationToken cancellationToken = default)
         {
@@ -61,6 +65,11 @@ namespace Madbox.Battle
             if (level == null)
             {
                 throw new ArgumentNullException(nameof(level));
+            }
+
+            if (sessionAddressableHandles == null)
+            {
+                throw new ArgumentNullException(nameof(sessionAddressableHandles));
             }
 
             Scene levelScene = SceneManager.GetSceneByName(loadResult.SceneName);
@@ -80,6 +89,7 @@ namespace Madbox.Battle
                 worldRoot.transform,
                 gameViewRoot,
                 DefaultEnemySpacingPerIndex,
+                sessionAddressableHandles,
                 cancellationToken);
         }
 
@@ -94,6 +104,7 @@ namespace Madbox.Battle
             Transform sessionWorldRoot,
             Transform gameViewRoot,
             float enemySpacingPerIndex,
+            IList<IAssetHandle> sessionAddressableHandles,
             CancellationToken cancellationToken = default)
         {
             if (level == null)
@@ -111,6 +122,11 @@ namespace Madbox.Battle
                 throw new ArgumentNullException(nameof(sessionWorldRoot));
             }
 
+            if (sessionAddressableHandles == null)
+            {
+                throw new ArgumentNullException(nameof(sessionAddressableHandles));
+            }
+
             Vector3 enemySpawnOrigin = Vector3.zero;
             Vector3 playerPos = Vector3.zero;
             Quaternion playerRot = Quaternion.identity;
@@ -126,11 +142,18 @@ namespace Madbox.Battle
                 }
             }
 
-            BattleGame game = new BattleGame(level, enemyService, ruleRegistry, sessionWorldRoot, enemySpawnBounds);
+            BattleGame game = new BattleGame(
+                level,
+                enemyService,
+                ruleRegistry,
+                sessionWorldRoot,
+                enemySpawnBounds,
+                playerPos,
+                MinEnemySpawnDistanceFromPlayer);
             EnemyFrameContextProvider sharedEnemyFrameContext = new EnemyFrameContextProvider();
-            await PrepareAndSpawnEnemiesFromLevelAsync(game, enemySpawnOrigin, enemySpacingPerIndex, cancellationToken);
+            await PrepareAndSpawnEnemiesFromLevelAsync(game, enemySpawnOrigin, enemySpacingPerIndex, sessionAddressableHandles, cancellationToken);
 
-            Player player = await playerFactory.CreateReadyPlayerAsync(sessionWorldRoot, playerPos, playerRot, cancellationToken);
+            Player player = await playerFactory.CreateReadyPlayerAsync(sessionWorldRoot, playerPos, playerRot, sessionAddressableHandles, cancellationToken);
             game.SetSessionPlayer(player);
             IEntityFrameInputProvider<PlayerInputContext> inputProvider = ResolvePlayerInputProvider(arena, gameViewRoot, sessionWorldRoot);
             PlayerBehaviorRunner runner = player.GetComponentInChildren<PlayerBehaviorRunner>(true);
@@ -159,11 +182,21 @@ namespace Madbox.Battle
             return game;
         }
 
-        public async Task PrepareAndSpawnEnemiesFromLevelAsync(BattleGame game, Vector3 origin, float spacingPerIndex, CancellationToken cancellationToken = default)
+        public async Task PrepareAndSpawnEnemiesFromLevelAsync(
+            BattleGame game,
+            Vector3 origin,
+            float spacingPerIndex,
+            IList<IAssetHandle> sessionAddressableHandles,
+            CancellationToken cancellationToken = default)
         {
             if (game == null)
             {
                 throw new ArgumentNullException(nameof(game));
+            }
+
+            if (sessionAddressableHandles == null)
+            {
+                throw new ArgumentNullException(nameof(sessionAddressableHandles));
             }
 
             IReadOnlyList<LevelEnemySpawnEntry> entries = game.Level.EnemyEntries;
@@ -172,40 +205,54 @@ namespace Madbox.Battle
                 return;
             }
 
-            await RunAllEnemyEntriesAsync(game, entries, origin, spacingPerIndex, cancellationToken);
+            await RunAllEnemyEntriesAsync(game, entries, origin, spacingPerIndex, sessionAddressableHandles, cancellationToken);
         }
 
-        private async Task RunAllEnemyEntriesAsync(BattleGame game, IReadOnlyList<LevelEnemySpawnEntry> entries, Vector3 origin, float spacingPerIndex, CancellationToken cancellationToken)
+        private async Task RunAllEnemyEntriesAsync(
+            BattleGame game,
+            IReadOnlyList<LevelEnemySpawnEntry> entries,
+            Vector3 origin,
+            float spacingPerIndex,
+            IList<IAssetHandle> sessionAddressableHandles,
+            CancellationToken cancellationToken)
         {
             for (int i = 0; i < entries.Count; i++)
             {
-                await TrySpawnFromEntryAsync(game, entries[i], i, origin, spacingPerIndex, cancellationToken);
+                await TrySpawnFromEntryAsync(game, entries[i], i, origin, spacingPerIndex, sessionAddressableHandles, cancellationToken);
             }
         }
 
-        private async Task TrySpawnFromEntryAsync(BattleGame game, LevelEnemySpawnEntry entry, int entryIndex, Vector3 origin, float spacingPerIndex, CancellationToken cancellationToken)
+        private async Task TrySpawnFromEntryAsync(
+            BattleGame game,
+            LevelEnemySpawnEntry entry,
+            int entryIndex,
+            Vector3 origin,
+            float spacingPerIndex,
+            IList<IAssetHandle> sessionAddressableHandles,
+            CancellationToken cancellationToken)
         {
             if (entry == null || entry.Count <= 0)
             {
                 return;
             }
 
-            await SpawnFromLoadedEntryAsync(game, entry, entryIndex, origin, spacingPerIndex, cancellationToken);
+            await SpawnFromLoadedEntryAsync(game, entry, entryIndex, origin, spacingPerIndex, sessionAddressableHandles, cancellationToken);
         }
 
-        private async Task SpawnFromLoadedEntryAsync(BattleGame game, LevelEnemySpawnEntry entry, int entryIndex, Vector3 origin, float spacingPerIndex, CancellationToken cancellationToken)
+        private async Task SpawnFromLoadedEntryAsync(
+            BattleGame game,
+            LevelEnemySpawnEntry entry,
+            int entryIndex,
+            Vector3 origin,
+            float spacingPerIndex,
+            IList<IAssetHandle> sessionAddressableHandles,
+            CancellationToken cancellationToken)
         {
             IAssetHandle<GameObject> handle = await addressablesGateway.LoadAsync<GameObject>(entry.EnemyAssetReference, cancellationToken);
-            try
-            {
-                GameObject prefabRoot = handle.Asset;
-                Enemy enemyPrefab = FromEnemyPrefab(prefabRoot, entryIndex);
-                game.SpawnEnemyCopies(enemyPrefab, entry.Count, origin, spacingPerIndex);
-            }
-            finally
-            {
-                handle.Release();
-            }
+            sessionAddressableHandles.Add(handle);
+            GameObject prefabRoot = handle.Asset;
+            Enemy enemyPrefab = FromEnemyPrefab(prefabRoot, entryIndex);
+            game.SpawnEnemyCopies(enemyPrefab, entry.Count, origin, spacingPerIndex);
         }
 
         private Enemy FromEnemyPrefab(GameObject prefabRoot, int entryIndex)

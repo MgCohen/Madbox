@@ -12,12 +12,12 @@ The user-visible behavior is that preload authoring becomes deterministic and in
 
 ## Progress
 
-- [x] (2026-03-18 15:26Z) Authored initial ExecPlan with architecture context, typed config design, usage snippets, and validation/acceptance criteria.
-- [x] (2026-03-18 15:35Z) Revised architecture to config-wrapper group discovery in Addressables startup, removed public preload API dependency from target design, and added property drawer scope.
-- [x] (2026-03-18 16:10Z) Execute Milestone 1: Added preload config wrapper model with `TypeReference`, `AssetReference`/`AssetLabelReference`, and `PreloadReferenceType`.
-- [x] (2026-03-18 16:12Z) Execute Milestone 2: Implemented startup wrapper discovery (`addressables-preload-config`) and direct preload-apply flow in startup coordinator.
-- [x] (2026-03-18 16:13Z) Execute Milestone 3: Added side-by-side custom property drawer for preload entry authoring under new Addressables editor assembly.
-- [x] (2026-03-18 16:31Z) Execute Milestone 4: Removed obsolete public preload registration surface, added/updated tests, updated docs, and passed `.agents/scripts/validate-changes.cmd`.
+- [x] Authored initial ExecPlan with architecture context, typed config design, usage snippets, and validation/acceptance criteria.
+- [x] Revised architecture to config-wrapper group discovery in Addressables startup, removed public preload API dependency from target design, and added property drawer scope.
+- [x] Execute Milestone 1: Added preload config wrapper model with `TypeReference`, `AssetReference`/`AssetLabelReference`, and `PreloadReferenceType`.
+- [x] Execute Milestone 2: Implemented startup wrapper discovery (`addressables-preload-config`) and direct preload-apply flow in startup coordinator.
+- [x] Execute Milestone 3: Added side-by-side custom property drawer for preload entry authoring under new Addressables editor assembly.
+- [x] Execute Milestone 4: Removed obsolete public preload registration surface, added/updated tests, updated docs, and passed `.agents/scripts/validate-changes.cmd`.
 
 ## Surprises & Discoveries
 
@@ -37,19 +37,19 @@ The user-visible behavior is that preload authoring becomes deterministic and in
 
 - Decision: Move preload config discovery into Addressables startup using one config-wrapper label group and remove bootstrap build-callback registration.
   Rationale: Makes preload flow single-point and config-driven, removes per-system preload iteration, and avoids requiring public preload registration API for feature composition.
-  Date/Author: 2026-03-18 / Codex + User direction
+  Author: Codex + User direction
 
 - Decision: Use `Scaffold.Types.TypeReference` in preload entries to serialize concrete asset types.
   Rationale: Existing utility is repository-standard for serializable type metadata and avoids custom type-string plumbing.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Replace string preload source value with explicit serialized `AssetReference` and `AssetLabelReference` fields, selected by an enum named `PreloadReferenceType`.
   Rationale: Avoids raw string authoring errors and enables safer inspector UX with conditional display.
-  Date/Author: 2026-03-18 / Codex + User direction
+  Author: Codex + User direction
 
 - Decision: Avoid `sealed` for newly introduced preload config classes and drawer classes in this change.
   Rationale: Aligns with requested style and keeps extension points open.
-  Date/Author: 2026-03-18 / Codex + User direction
+  Author: Codex + User direction
 
 ## Outcomes & Retrospective
 
@@ -295,5 +295,5 @@ Dependencies and boundaries:
 
 ---
 
-Revision Note (2026-03-18 / Codex): Created initial ExecPlan to introduce ScriptableObject-based typed preload configs using `TypeReference`, with explicit bootstrap registration flow and behavior-preserving gateway integration.
-Revision Note (2026-03-18 / Codex): Updated per user direction to make preload fully config-driven from Addressables wrapper label discovery at startup, rename entry enum to `PreloadReferenceType`, replace string source with `AssetReference`/`AssetLabelReference`, add custom property drawer scope, avoid `sealed` in proposed new classes, and remove build-callback-centric flow.
+Revision Note (Codex): Created initial ExecPlan to introduce ScriptableObject-based typed preload configs using `TypeReference`, with explicit bootstrap registration flow and behavior-preserving gateway integration.
+Revision Note (Codex): Updated per user direction to make preload fully config-driven from Addressables wrapper label discovery at startup, rename entry enum to `PreloadReferenceType`, replace string source with `AssetReference`/`AssetLabelReference`, add custom property drawer scope, avoid `sealed` in proposed new classes, and remove build-callback-centric flow.

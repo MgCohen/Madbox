@@ -1,6 +1,5 @@
 # Entity Addressables Specs
 
-Date: 2026-03-17
 Scope: Addressables organization and usage for entity/level authoring flow
 
 Related document:

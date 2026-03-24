@@ -1,6 +1,5 @@
 # Entity Research and Specs
 
-Date: 2026-03-17
 Scope: Entity authoring and runtime boundaries, based on `Research/Entities/Entity Definition.png`
 
 ![Entity Definition](./Entity%20Definition.png)

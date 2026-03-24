@@ -12,7 +12,7 @@ This milestone is intentionally simple. It is a confidence slice to prove startu
 
 ## Progress
 
-- [x] (2026-03-18 20:10Z) Authored initial ExecPlan with module boundaries, implementation sequence, and acceptance criteria.
+- [x] Authored initial ExecPlan with module boundaries, implementation sequence, and acceptance criteria.
 - [ ] Execute Milestone 1: Create `App/MainMenu` module and add module docs.
 - [ ] Execute Milestone 2: Add Gold runtime service + DI container registration that exposes observable state to presentation.
 - [ ] Execute Milestone 3: Implement Main Menu Model/ViewModel/View + prefab + navigation asset wiring + bootstrap open.
@@ -34,19 +34,19 @@ This milestone is intentionally simple. It is a confidence slice to prove startu
 
 - Decision: Keep `GoldWallet` as pure domain state and add a separate observable presentation-facing model/service path.
   Rationale: This keeps domain invariants in `GoldWallet` while giving MVVM binding a property-changed source.
-  Date/Author: 2026-03-18 / Codex + User
+  Author: Codex + User
 
 - Decision: Introduce `Meta/Gold` DI registration through a `Container` slice (`Madbox.Gold.Container`) and consume it from `BootstrapInfraInstaller`.
   Rationale: This validates injection wiring explicitly and avoids ad-hoc object creation in ViewModel.
-  Date/Author: 2026-03-18 / Codex + User
+  Author: Codex + User
 
 - Decision: Use an Addressables-backed Main Menu prefab (non-context view) mapped by `ViewConfig` in `Navigation Settings`.
   Rationale: This directly validates the Addressables + Navigation integration path instead of bypassing it with a scene-resident context view.
-  Date/Author: 2026-03-18 / Codex + User
+  Author: Codex + User
 
 - Decision: Start with one simple button action (`AddOneGold`) and one bound text value.
   Rationale: This keeps the slice minimal while still validating click input, DI service call, and bind propagation.
-  Date/Author: 2026-03-18 / Codex + User
+  Author: Codex + User
 
 ## Outcomes & Retrospective
 
@@ -204,4 +204,4 @@ Non-goals for this slice:
 
 ---
 
-Revision Note (2026-03-18 / Codex): Created initial Main Menu white-box ExecPlan to validate startup flow, Addressables + Navigation, DI wiring, and MVVM bind propagation with a minimal gold increment interaction.
+Revision Note (Codex): Created initial Main Menu white-box ExecPlan to validate startup flow, Addressables + Navigation, DI wiring, and MVVM bind propagation with a minimal gold increment interaction.

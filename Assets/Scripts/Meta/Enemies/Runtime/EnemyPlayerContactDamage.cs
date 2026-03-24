@@ -45,7 +45,7 @@ namespace Madbox.Enemies
                 return;
             }
 
-            Damageable damageable = other.GetComponentInParent<Damageable>();
+            Damageable damageable = PlayerDamageableResolver.TryResolveFromCollider(other);
             if (damageable == null || !damageable.IsAlive)
             {
                 return;

@@ -43,27 +43,27 @@ After this work, a human can **enter Play Mode** on **`Assets/Scenes/Bootstrap.u
 
 - Decision: **Reusable scope hook, not Bootstrap statics.** Progress signaling lives in **`Madbox.Scope`** (**`LayerInstallerBase`** + **`LayeredScope`**). **No** **`BootstrapLayerProgress`** or similar static helper.
   Rationale: Any future **`LayeredScope`** subclass gets the same behavior; Bootstrap stays thin.
-  Date/Author: 2026-03-22 / Agent
+  Author: Agent
 
 - Decision: **Presentation state stays in the loading view.** **`BootstrapLoadingView`** implements **`ILayeredScopeProgress`** and may own child view-only components; the Scope assembly only defines the **contract** and **when** to call it.
   Rationale: User requested no detached static helper; UI owns display logic.
-  Date/Author: 2026-03-22 / Agent
+  Author: Agent
 
 - Decision: **Step boundary** is **after** each layer’s **`OnCompletedAsync`** and **before** **`BuildChildrenAsync`** (same point **`LayerInstallerLifecycleOrderTests`** already cares about for “parent completed before children”).
   Rationale: One notification per **`LayerInstallerBase`** node, aligned with the existing pipeline.
-  Date/Author: 2026-03-22 / Agent
+  Author: Agent
 
 - Decision: **Throwaway product scope** for **`BootstrapLoadingView`** art (solid colors OK), no **`INavigation`** registration, no analytics.
   Rationale: Prototype loader; replace later if needed.
-  Date/Author: 2026-03-22 / Agent
+  Author: Agent
 
 - Decision: **Hide the loader** from **`BootstrapScope.OnBootstrapCompleted`** (or override **`OnBootstrapCompleted`** in a subclass) **before** opening the first screen—not inside **`NavigationInstaller`**.
   Rationale: Bootstrap owns post-scope app entry; navigation owns stacked screens after.
-  Date/Author: 2026-03-22 / Agent
+  Author: Agent
 
 - Decision: **Spec vs. shipped:** This file is the design source until implemented; earlier static-helper approach is **obsolete**.
   Rationale: User direction.
-  Date/Author: 2026-03-22 / Agent
+  Author: Agent
 
 ## Outcomes & Retrospective
 
@@ -130,4 +130,4 @@ Safe to replay Play Mode. If **`ILayeredScopeProgress`** reference is **null**, 
 
 ---
 
-**Revision note:** 2026-03-22 — Reworked plan: **Scope-first** **`ILayeredScopeProgress`**, **no** static layer-progress helper, **no** installer call sites in Bootstrap; loading view owns UI and optional child view components.
+**Revision note:** Reworked plan: **Scope-first** **`ILayeredScopeProgress`**, **no** static layer-progress helper, **no** installer call sites in Bootstrap; loading view owns UI and optional child view components.

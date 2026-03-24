@@ -120,7 +120,7 @@ public partial class InventoryModel : Model, INestedObservableProperties
 
 ## Changelog
 
-- 2026-03-15: Added split module file.
-- 2026-03-15: Reorganized from legacy combined MVVM doc and expanded to module standard.
+- Added split module file.
+- Reorganized from legacy combined MVVM doc and expanded to module standard.
 
-- 2026-03-16: Added contract-attribute coverage for `NestedPropertyAttribute` and `NestedObservableObjectAttribute` usage constraints.
+- Added contract-attribute coverage for `NestedPropertyAttribute` and `NestedObservableObjectAttribute` usage constraints.

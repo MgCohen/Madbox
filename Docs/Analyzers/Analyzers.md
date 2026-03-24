@@ -136,8 +136,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\.agents\scripts\check-ana
 
 ## Changelog
 
-- 2026-03-15: Added architecture/location details and rule quick-start guidance.
-- 2026-03-15: Added module-standard top sections while preserving full rules reference below.
+- Added architecture/location details and rule quick-start guidance.
+- Added module-standard top sections while preserving full rules reference below.
 
 ## Architecture & Locations
 

@@ -1,4 +1,4 @@
-﻿# Refactor and Thin Addressables Gateway Without Behavior Regressions
+# Refactor and Thin Addressables Gateway Without Behavior Regressions
 
 This ExecPlan is a living document. The sections `Progress`, `Surprises & Discoveries`, `Decision Log`, and `Outcomes & Retrospective` must be kept up to date as work proceeds.
 
@@ -12,12 +12,12 @@ The user-visible outcome is stability plus easier iteration speed: no API break 
 
 ## Progress
 
-- [x] (2026-03-18 00:00Z) Authored initial ExecPlan with architecture context, phased migration, validation steps, and acceptance criteria.
-- [x] (2026-03-18 00:24Z) Execute Milestone 1: Established behavior baseline and added characterization tests for initialization idempotence, duplicate normal preload registration, catalog preload handoff, and reference-key loading.
-- [x] (2026-03-18 00:33Z) Execute Milestone 2: Added `AddressablesStartupCoordinator` and migrated initialization/preload-request orchestration out of `AddressablesGateway`.
-- [x] (2026-03-18 00:39Z) Execute Milestone 3: Added `AddressablesLeaseStore` and `AddressablesPreloadBuffer`, and migrated load/ref-count/release + normal-preload handoff internals out of `AddressablesGateway`.
-- [x] (2026-03-18 00:55Z) Execute Milestone 4: Kept thin `AddressablesLayerInitializer` adapter, updated `Docs/Infra/Addressables.md`, and passed full `.agents/scripts/validate-changes.cmd` quality gate with analyzers clean.
-- [x] (2026-03-18 00:56Z) Record retrospective and close the ExecPlan with completed evidence and final architecture decisions.
+- [x] Authored initial ExecPlan with architecture context, phased migration, validation steps, and acceptance criteria.
+- [x] Execute Milestone 1: Established behavior baseline and added characterization tests for initialization idempotence, duplicate normal preload registration, catalog preload handoff, and reference-key loading.
+- [x] Execute Milestone 2: Added `AddressablesStartupCoordinator` and migrated initialization/preload-request orchestration out of `AddressablesGateway`.
+- [x] Execute Milestone 3: Added `AddressablesLeaseStore` and `AddressablesPreloadBuffer`, and migrated load/ref-count/release + normal-preload handoff internals out of `AddressablesGateway`.
+- [x] Execute Milestone 4: Kept thin `AddressablesLayerInitializer` adapter, updated `Docs/Infra/Addressables.md`, and passed full `.agents/scripts/validate-changes.cmd` quality gate with analyzers clean.
+- [x] Record retrospective and close the ExecPlan with completed evidence and final architecture decisions.
 
 ## Surprises & Discoveries
 
@@ -37,19 +37,19 @@ The user-visible outcome is stability plus easier iteration speed: no API break 
 
 - Decision: Keep `IAddressablesGateway` public contract unchanged during this refactor.
   Rationale: This preserves all existing feature callers and minimizes migration risk while we improve internals.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Refactor in additive phases (introduce new internal collaborators first, then move logic, then remove dead code).
   Rationale: Additive migration makes failures easier to isolate and keeps tests meaningful at each step.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Treat initializer merge as a late-stage decision after behavior is locked by tests.
   Rationale: The adapter is tiny; removing it early adds DI/rule risk without reducing core complexity.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Keep `AddressablesLayerInitializer` as the startup adapter in this refactor.
   Rationale: It keeps startup wiring explicit and avoids potential dual-interface/single-instance registration ambiguity; complexity reduction target was achieved inside gateway internals without changing bootstrap seams.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 ## Outcomes & Retrospective
 
@@ -187,5 +187,5 @@ Potential follow-up (outside this plan unless explicitly pulled in): align `SCA0
 
 ---
 
-Revision Note (2026-03-18 / Codex): Created initial ExecPlan from audit findings to guide safe, incremental Addressables gateway thinning with behavior-locking tests and milestone quality gates.
-Revision Note (2026-03-18 / Codex): Updated plan after full execution to record completed milestones, final decisions, validation evidence, and retrospective outcomes.
+Revision Note (Codex): Created initial ExecPlan from audit findings to guide safe, incremental Addressables gateway thinning with behavior-locking tests and milestone quality gates.
+Revision Note (Codex): Updated plan after full execution to record completed milestones, final decisions, validation evidence, and retrospective outcomes.

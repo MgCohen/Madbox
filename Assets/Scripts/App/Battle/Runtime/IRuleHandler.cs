@@ -4,6 +4,6 @@ namespace Madbox.Battle
 {
     public interface IRuleHandler
     {
-        bool Evaluate(BattleGame game, out GameEndReason reason);
+        bool Evaluate(BattleGame game, out GameEndOutcome outcome);
     }
 }

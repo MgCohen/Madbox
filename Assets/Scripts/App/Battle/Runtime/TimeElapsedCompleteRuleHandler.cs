@@ -9,15 +9,15 @@ namespace Madbox.Battle
         {
         }
 
-        public override bool Evaluate(BattleGame game, out GameEndReason reason)
+        public override bool Evaluate(BattleGame game, out GameEndOutcome outcome)
         {
             if (game.ElapsedTimeSeconds >= Rule.ElapsedSeconds)
             {
-                reason = Rule.CompletionReason;
+                outcome = new GameEndOutcome(Rule.CompletionReason, Rule.EndMessage);
                 return true;
             }
 
-            reason = GameEndReason.None;
+            outcome = default;
             return false;
         }
     }

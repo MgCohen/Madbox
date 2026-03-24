@@ -1,13 +1,12 @@
 using System;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.Serialization;
 
 namespace Madbox.Entities
 {
     /// <summary>
     /// One named attribute on <see cref="Entity"/>; <see cref="Value"/> is base plus modifiers.
-    /// Optional inspector callback when the effective value changes.
+    /// Optional runtime callback when the effective value changes (not serialized).
     /// </summary>
     [Serializable]
     public class EntityAttributeEntry
@@ -34,8 +33,8 @@ namespace Madbox.Entities
         [NonSerialized]
         private float effectiveValue;
 
-        [SerializeField]
-        private UnityEvent<float> onValueChanged;
+        [NonSerialized]
+        public Action<float> OnValueChanged = delegate { };
 
         public bool SetBaseValue(float newBaseValue)
         {
@@ -56,7 +55,7 @@ namespace Madbox.Entities
             }
 
             effectiveValue = newEffectiveValue;
-            onValueChanged?.Invoke(effectiveValue);
+            OnValueChanged?.Invoke(effectiveValue);
             return true;
         }
     }

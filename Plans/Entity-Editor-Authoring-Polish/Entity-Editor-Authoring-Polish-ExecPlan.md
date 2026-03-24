@@ -12,12 +12,12 @@ This polish plan is a follow-up to `Plans/Entity-Editor-Authoring/Entity-Editor-
 
 ## Progress
 
-- [x] (2026-03-18 18:10Z) Reviewed planning standards (`PLANS.md`, `MILESTONE.md`) and architecture/testing context required for an ExecPlan polish pass.
-- [x] (2026-03-18 18:20Z) Execute Milestone 1: added regression tests for behavior-definition serializability and `LevelCatalogSO` null-list handling; captured fail-before evidence (2 failing tests).
-- [x] (2026-03-18 18:24Z) Execute Milestone 2: hardened authoring serialization for behavior definitions and made custom editor rule-add mutations explicitly persisted.
-- [x] (2026-03-18 18:26Z) Execute Milestone 3: tightened SCA0024 config by disabling broad unknown-suffix placement and added analyzer regression test covering default strict behavior.
-- [x] (2026-03-18 18:27Z) Execute Milestone 4: closed catalog guard gap (`levels == null`) and validated provider/catalog behavior through updated tests.
-- [x] (2026-03-18 18:29Z) Execute Milestone 5: reran targeted tests and full quality gate; all checks clean (`validate-changes.cmd` PASS, analyzers `TOTAL:0`).
+- [x] Reviewed planning standards (`PLANS.md`, `MILESTONE.md`) and architecture/testing context required for an ExecPlan polish pass.
+- [x] Execute Milestone 1: added regression tests for behavior-definition serializability and `LevelCatalogSO` null-list handling; captured fail-before evidence (2 failing tests).
+- [x] Execute Milestone 2: hardened authoring serialization for behavior definitions and made custom editor rule-add mutations explicitly persisted.
+- [x] Execute Milestone 3: tightened SCA0024 config by disabling broad unknown-suffix placement and added analyzer regression test covering default strict behavior.
+- [x] Execute Milestone 4: closed catalog guard gap (`levels == null`) and validated provider/catalog behavior through updated tests.
+- [x] Execute Milestone 5: reran targeted tests and full quality gate; all checks clean (`validate-changes.cmd` PASS, analyzers `TOTAL:0`).
 
 ## Surprises & Discoveries
 
@@ -37,23 +37,23 @@ This polish plan is a follow-up to `Plans/Entity-Editor-Authoring/Entity-Editor-
 
 - Decision: Keep this polish plan scoped to correctness, analyzer strictness, and test robustness; do not add new gameplay/runtime features.
   Rationale: The previous plan already delivered feature baseline, so this pass should reduce risk and improve confidence before future expansion.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: Use regression-first workflow for every bug-level fix in this plan.
   Rationale: AGENTS and `PLANS.md` require fail-before/pass-after verification for bug fixes, and this area includes serialization-sensitive behavior.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: Preserve module boundaries and avoid moving domain logic into Unity-facing assemblies during polish.
   Rationale: Architecture invariants require core runtime modules to remain Unity-agnostic and explicitly bounded by asmdefs.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: Keep behavior definitions in runtime and add `[Serializable]` attributes instead of introducing parallel authoring DTO types in this pass.
   Rationale: This fixes `[SerializeReference]` authoring reliability with minimal change surface and no new mapping indirection.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: Tighten policy through config (`allow_unknown_suffix_in_any_subfolder=false`) and add analyzer test coverage for strict-default behavior.
   Rationale: Enforces module ownership convention without removing configurable analyzer capability.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 ## Outcomes & Retrospective
 
@@ -200,5 +200,5 @@ Non-goals for this polish plan:
 
 ---
 
-Revision Note (2026-03-18 / Codex): Initial polish ExecPlan created as follow-up to entity editor authoring foundation, with scope focused on serialization reliability, analyzer strictness, and regression test hardening.
-Revision Note (2026-03-18 / Codex): Executed plan end-to-end, including fail-before/pass-after regression verification, analyzer strictness tightening, and full clean quality-gate validation.
+Revision Note (Codex): Initial polish ExecPlan created as follow-up to entity editor authoring foundation, with scope focused on serialization reliability, analyzer strictness, and regression test hardening.
+Revision Note (Codex): Executed plan end-to-end, including fail-before/pass-after regression verification, analyzer strictness tightening, and full clean quality-gate validation.

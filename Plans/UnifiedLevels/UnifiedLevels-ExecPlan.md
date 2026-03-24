@@ -16,12 +16,12 @@ A developer can verify success with **automated tests** for state derivation and
 
 ## Progress
 
-- [x] (2026-03-22) **`LevelDefinition.LevelId`** added; must match remote-config ordered IDs.
-- [x] (2026-03-22) Simplified **DTOs**: **`LevelPersistence`**, **`LevelConfig`**, **`LevelGameData`**, **`LevelProgression`**, **`LevelStateEntry`**, **`LevelAvailabilityState`**; Cloud Code **`Initialize`** / **`CompleteLevel`** updated. **Migration:** old **`LevelPersistence`** JSON with **`_progress`** no longer deserializes into completed IDs; treat as empty completed set until a migration path is added if needed.
-- [x] (2026-03-22) **`CompleteLevelResponse(bool succeeded)`**; Cloud Code returns **`Succeeded`** only (no embedded **`LevelGameData`**).
-- [x] (2026-03-22) **`LevelService.CompleteLevelAsync`** on client; **`IAvailableLevelsService`** / **`AvailableLevelsService`** registered in **`BootstrapMetaInstaller`** with default empty **`IReadOnlyList<LevelDefinition>`**.
+- [x] **`LevelDefinition.LevelId`** added; must match remote-config ordered IDs.
+- [x] Simplified **DTOs**: **`LevelPersistence`**, **`LevelConfig`**, **`LevelGameData`**, **`LevelProgression`**, **`LevelStateEntry`**, **`LevelAvailabilityState`**; Cloud Code **`Initialize`** / **`CompleteLevel`** updated. **Migration:** old **`LevelPersistence`** JSON with **`_progress`** no longer deserializes into completed IDs; treat as empty completed set until a migration path is added if needed.
+- [x] **`CompleteLevelResponse(bool succeeded)`**; Cloud Code returns **`Succeeded`** only (no embedded **`LevelGameData`**).
+- [x] **`LevelService.CompleteLevelAsync`** on client; **`IAvailableLevelsService`** / **`AvailableLevelsService`** registered in **`BootstrapMetaInstaller`** with default empty **`IReadOnlyList<LevelDefinition>`**.
 - [ ] (deferred) Wire **MainMenu** to **`IAvailableLevelsService`** (optional follow-up).
-- [x] (2026-03-22) **`Docs/Core/LiveOpsLevel.md`**, **`Docs/Core/Levels.md`** updated.
+- [x] **`Docs/Core/LiveOpsLevel.md`**, **`Docs/Core/Levels.md`** updated.
 - [ ] Run **`.agents/scripts/validate-changes.cmd`** when Unity is not locking the project (batchmode requires exclusive project access).
 
 ## Surprises & Discoveries
@@ -33,39 +33,39 @@ A developer can verify success with **automated tests** for state derivation and
 
 - Decision: **Level module only: stop using `MultiProgressModuleData`.** **`LevelPersistence`** and **`LevelGameData`** must **not** inherit **`MultiProgressModuleData`**. Replace with persistence focused on **completed level IDs** plus optional **`LastSelectedLevelId`**, and with **`LevelGameData`** as explicit derived-state snapshots (see **Explicit type sketches**). Server-side code derives **blocked / unlocked / complete** for every ID in config; clients do not re-implement progression rules except for local UX caching if explicitly allowed.
   Rationale: User request to simplify LiveOps level progression; single source of truth on the server for gating and rewards.
-  Date/Author: 2026-03-22 / Agent (planning)
+  Author: Agent (planning)
 
 - Decision: **Tutorial keeps `MultiProgressModuleData` for now; delete the base class later.** **`TutorialPersistence`** and **`TutorialGameData`** continue to inherit **`MultiProgressModuleData`** until a **future** refactor. **`LiveOps/LiveOps.DTO/Modules/Common/MultiProgressModuleData.cs`** stays in the repository for that reason. Deleting the file and refactoring Tutorial is **explicitly out of scope** for this ExecPlan.
   Rationale: User asked to decouple level work from Tutorial; avoid a wide DTO churn in one milestone.
-  Date/Author: 2026-03-22 / Agent (planning)
+  Author: Agent (planning)
 
 - Decision: **Progression rule (default)** — Config publishes an **ordered** list of level IDs (and optional per-entry schedule). Let **C** be the maximum completed ID in persistence **that appears in config order** (if none, treat as “no completed step”). Then: every ID **before** the next playable step in order is **Complete**; the **first** ID in order that is not completed is **Unlocked** if it is the immediate successor of the completed prefix (equivalently: exactly one **frontier** unlocked level in strict linear progression); all **later** IDs are **Blocked**. Example: config order `1,2,3,4`, completed `{1}` → `1` Complete, `2` Unlocked, `3` and `4` Blocked.
   Rationale: Matches the user’s worked example and existing Cloud Code intent in `LevelService.CompleteLevel` (sequential completion).
-  Date/Author: 2026-03-22 / Agent (planning)
+  Author: Agent (planning)
 
 - Decision: **“Tease”** is an **optional** visibility mode: a level may appear in UI as **preview-only** (not playable) when **Blocked**, controlled by **config** (per-level flag or separate list), without changing **Unlocked** semantics for actual play.
   Rationale: User allowed “some may tease”; keeps binary lock/unlock for gameplay while supporting marketing.
-  Date/Author: 2026-03-22 / Agent (planning)
+  Author: Agent (planning)
 
 - Decision: **Unified client type** — Expose **`IReadOnlyList<AvailableLevel>`** (name illustrative) where each item contains at minimum **`int LevelId`**, **`LevelDefinition Definition`** (nullable if asset missing for that ID), and **`LevelAvailabilityState`** (enum: e.g. `Blocked`, `Unlocked`, `Complete`, optional `TeaseBlocked`). Prefer a **list** over a bare dictionary for stable UI ordering (order = config order merged with definition load order; exact ordering rule to be fixed in implementation).
   Rationale: Main menu and other presenters need both **content** and **state** in one place; list preserves order; dictionary can be built by callers if needed.
-  Date/Author: 2026-03-22 / Agent (planning)
+  Author: Agent (planning)
 
 - Decision: **Naming** — Keep **`Madbox.Level.LevelService`** as the LiveOps **`GameClientModuleBase<LevelGameData>`** holder if the DTO name stays; introduce a **different** type name for the unified facade (e.g. **`UnifiedLevelSelectionService`** / **`IAvailableLevelsService`**) to avoid colliding with the existing `LevelService` type in `Assets/Scripts/Meta/Levels/LiveOps/`.
   Rationale: Existing `MainMenuLevelsIntegration` ExecPlan already reserved `LevelService` vs catalog naming; unified service is a third, composition role.
-  Date/Author: 2026-03-22 / Agent (planning)
+  Author: Agent (planning)
 
 - Decision: **`Plans/MainMenuLevelsIntegration/MainMenuLevelsIntegration-ExecPlan.md`** assumed LiveOps and definition catalog stay separate; **this ExecPlan supersedes that separation** for **presentation-level** consumption—implementation should **update** that plan’s Decision Log or mark it superseded when unified API lands.
   Rationale: Avoid contradictory documentation.
-  Date/Author: 2026-03-22 / Agent (planning)
+  Author: Agent (planning)
 
 - Decision: **`CompleteLevelResponse` v1** carries **no** embedded `LevelGameData`. It exposes **only** whether the server accepted the completion (e.g. a **`bool`** such as **`Succeeded`**, in addition to whatever **`ModuleResponse`** already exposes for status). Callers that need updated progression **later** obtain **`LevelGameData`** through the normal **aggregated game data** path (refetch or next session), not through this response.
   Rationale: User asked for minimal dynamics on the complete endpoint; keeps payload and client parsing trivial.
-  Date/Author: 2026-03-22 / Agent (planning)
+  Author: Agent (planning)
 
 - Decision: **`CompleteLevelRequest`** carries **only** the **level id** (`int`). Callers that have an **`AvailableLevel`** (or unified row) pass **`availableLevel.LevelId`** (or equivalent). No separate “level structure” DTO is required on the wire unless product later demands audit metadata.
   Rationale: Single identifier matches simplified persistence and config.
-  Date/Author: 2026-03-22 / Agent (planning)
+  Author: Agent (planning)
 
 ## Outcomes & Retrospective
 
@@ -248,12 +248,12 @@ Example acceptance scenario (indented narrative):
 
 **Revision history**
 
-- 2026-03-22: Initial ExecPlan authored from repository inspection and user specification; progression rule and unified client contract recorded in **Decision Log**.
+- Initial ExecPlan authored from repository inspection and user specification; progression rule and unified client contract recorded in **Decision Log**.
 
-- 2026-03-22: Added **Explicit type sketches** (minimal config, persistence, complete-level DTOs, `LevelService.CompleteLevelAsync`); **Decision Log** entries for bool-only **`CompleteLevelResponse`** and request-by-id only; clarified deferred wiring for post-complete data refresh.
+- Added **Explicit type sketches** (minimal config, persistence, complete-level DTOs, `LevelService.CompleteLevelAsync`); **Decision Log** entries for bool-only **`CompleteLevelResponse`** and request-by-id only; clarified deferred wiring for post-complete data refresh.
 
-- 2026-03-22: (Superseded) Earlier draft added **repo-wide deletion** of **`MultiProgressModuleData.cs`** and **Tutorial** migration in the same plan.
+- (Superseded) Earlier draft added **repo-wide deletion** of **`MultiProgressModuleData.cs`** and **Tutorial** migration in the same plan.
 
-- 2026-03-22: **Scoped** `MultiProgressModuleData` to **Level only**: Level DTOs stop using the base; **Tutorial** and **`MultiProgressModuleData.cs`** stay until a **later** refactor; removed former step 10, Progress item, and deletion-focused validation.
+- **Scoped** `MultiProgressModuleData` to **Level only**: Level DTOs stop using the base; **Tutorial** and **`MultiProgressModuleData.cs`** stay until a **later** refactor; removed former step 10, Progress item, and deletion-focused validation.
 
-- 2026-03-22: **Implementation pass:** DTO + Cloud Code + client **`LevelService`**, **`IAvailableLevelsService`**, docs, tests; **`validate-changes`** may require closing Unity for compilation precheck.
+- **Implementation pass:** DTO + Cloud Code + client **`LevelService`**, **`IAvailableLevelsService`**, docs, tests; **`validate-changes`** may require closing Unity for compilation precheck.

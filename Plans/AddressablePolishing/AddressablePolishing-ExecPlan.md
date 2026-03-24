@@ -12,13 +12,13 @@ This plan intentionally excludes concurrency hardening (for example parallel `In
 
 ## Progress
 
-- [x] (2026-03-18 09:05Z) Authored merged ExecPlan by combining simplification scope with bootstrap-driven PlayMode E2E scope.
-- [x] (2026-03-18 09:16Z) Execute Milestone 1: Added regression tests for untyped preload registration and captured fail-before state (3 failing tests).
-- [x] (2026-03-18 09:20Z) Execute Milestone 2: Simplified preload registration semantics by making untyped `Register(...)` paths explicitly unsupported and keeping typed `Register<T>(...)` as the valid path.
-- [x] (2026-03-18 09:22Z) Execute Milestone 3: Removed dead `AddressablesPreloadBuffer` artifact and simplified preload dispatch setup in `AddressablesLeaseStore`.
-- [x] (2026-03-18 09:24Z) Execute Milestone 4: Updated `Docs/Infra/Addressables.md` to reflect typed preload-only guidance and PlayMode E2E coverage.
-- [x] (2026-03-18 09:27Z) Execute Milestone 5: Added module-owned bootstrap-driven PlayMode E2E assembly and test (`Madbox.Addressables.PlayModeTests`).
-- [x] (2026-03-18 09:31Z) Ran `.agents/scripts/validate-changes.cmd` and resolved analyzer issues; final quality gate clean (`TOTAL:0`).
+- [x] Authored merged ExecPlan by combining simplification scope with bootstrap-driven PlayMode E2E scope.
+- [x] Execute Milestone 1: Added regression tests for untyped preload registration and captured fail-before state (3 failing tests).
+- [x] Execute Milestone 2: Simplified preload registration semantics by making untyped `Register(...)` paths explicitly unsupported and keeping typed `Register<T>(...)` as the valid path.
+- [x] Execute Milestone 3: Removed dead `AddressablesPreloadBuffer` artifact and simplified preload dispatch setup in `AddressablesLeaseStore`.
+- [x] Execute Milestone 4: Updated `Docs/Infra/Addressables.md` to reflect typed preload-only guidance and PlayMode E2E coverage.
+- [x] Execute Milestone 5: Added module-owned bootstrap-driven PlayMode E2E assembly and test (`Madbox.Addressables.PlayModeTests`).
+- [x] Ran `.agents/scripts/validate-changes.cmd` and resolved analyzer issues; final quality gate clean (`TOTAL:0`).
 
 ## Surprises & Discoveries
 
@@ -44,27 +44,27 @@ This plan intentionally excludes concurrency hardening (for example parallel `In
 
 - Decision: Merge simplification and PlayMode E2E scopes into one plan, with E2E as the final milestone.
   Rationale: This creates one linear implementation and validation story, ending with full runtime proof after internal polish.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Keep concurrency changes out of scope.
   Rationale: User explicitly requested to skip concurrency issues for now.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Preserve consumer-facing gateway usage while simplifying internals and preload registration semantics.
   Rationale: Refactor value should come from reduced internal complexity without forcing broad consumer migration.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Require tests-first for bug-prone behavior changes.
   Rationale: Preload/release semantics are sensitive and must be protected by regression coverage before refactor edits.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Keep untyped preload `Register(...)` signatures but make them throw `NotSupportedException`.
   Rationale: This avoids silent ambiguous behavior and preserves API discoverability while directing callers to typed `Register<T>(...)` overloads.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Resolve `IAddressablesGateway` in PlayMode E2E by scanning active `LifetimeScope` instances and attempting container resolution.
   Rationale: This validates real runtime wiring without changing production bootstrap/runtime types solely for test visibility.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 ## Outcomes & Retrospective
 
@@ -200,5 +200,5 @@ Non-goals:
 
 ---
 
-Revision Note (2026-03-18 / Codex): Created merged plan by combining `AddressablesDirectnessPass` and `AddressablesPlayModeE2ETest`, with PlayMode E2E explicitly positioned as the final milestone and concurrency fixes excluded per user request.
-Revision Note (2026-03-18 / Codex): Executed all milestones, updated progress/decisions/evidence, and recorded final clean quality-gate outcomes.
+Revision Note (Codex): Created merged plan by combining `AddressablesDirectnessPass` and `AddressablesPlayModeE2ETest`, with PlayMode E2E explicitly positioned as the final milestone and concurrency fixes excluded per user request.
+Revision Note (Codex): Executed all milestones, updated progress/decisions/evidence, and recorded final clean quality-gate outcomes.

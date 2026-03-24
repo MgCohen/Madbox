@@ -9,7 +9,7 @@ This document is the architecture entrypoint for Madbox. It describes the curren
 - UI and app-specific presentation stay in App/Infra; keep cross-module dependencies explicit and avoid leaking view concerns into unrelated modules.
 - Architecture enforcement is layered: docs standards, `.asmdef` dependency boundaries, and custom Roslyn analyzers.
 - Startup composition follows deterministic phases (`Infra -> Core -> Meta -> Game -> App`) aligned with research flows.
-- Current state updated on 2026-03-23.
+- Current state reflects the repository.
 
 ## Architectural Drivers
 
@@ -250,7 +250,7 @@ Architecture controls and policy files:
 
 ## Change Log
 
-- 2026-03-23: Documented that Core script folders may include Unity-engine references (notably `Madbox.Entities`); removed the outdated invariant that all Core/domain assemblies must be Unity-free.
-- 2026-03-22: Moved `Madbox.Battle` from Core to App (`Assets/Scripts/App/Battle/`); updated module diagram and runtime source path.
-- 2026-03-18: Reorganized the document to match architecture documentation standard; added system context, module dependency, startup/battle/runtime state diagrams, invariants, and quality-tradeoff sections.
-- 2026-03-18: Synced docs map with current module docs and aligned startup/runtime language with research flow documents.
+- Documented that Core script folders may include Unity-engine references (notably `Madbox.Entities`); removed the outdated invariant that all Core/domain assemblies must be Unity-free.
+- Moved `Madbox.Battle` from Core to App (`Assets/Scripts/App/Battle/`); updated module diagram and runtime source path.
+- Reorganized the document to match architecture documentation standard; added system context, module dependency, startup/battle/runtime state diagrams, invariants, and quality-tradeoff sections.
+- Synced docs map with current module docs and aligned startup/runtime language with research flow documents.

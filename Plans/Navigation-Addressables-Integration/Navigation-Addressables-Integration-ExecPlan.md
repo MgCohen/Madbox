@@ -1,4 +1,4 @@
-﻿# Make Navigation Load Views Through Addressables
+# Make Navigation Load Views Through Addressables
 
 This ExecPlan is a living document. The sections `Progress`, `Surprises & Discoveries`, `Decision Log`, and `Outcomes & Retrospective` must be kept up to date as work proceeds.
 
@@ -12,14 +12,14 @@ This plan keeps `INavigation` API unchanged. Transition orchestration remains th
 
 ## Progress
 
-- [x] (2026-03-18 14:55Z) Authored initial ExecPlan and executed first migration pass (Addressables integration + tests + clean quality gate).
-- [x] (2026-03-18 16:07Z) Completed first migration pass with clean `.agents/scripts/validate-changes.cmd`.
-- [x] (2026-03-18 16:20Z) Re-scoped plan to cache/residency model based on review feedback: remove navigation preload registration, keep startup-driven config load policy external, add runtime instance cache, keep `INavigation` unchanged.
-- [x] (2026-03-18 16:35Z) Execute Milestone 1: Removed preload registration logic from `NavigationInstaller` and reverted container asmdef dependencies to navigation-only wiring scope.
-- [x] (2026-03-18 16:48Z) Execute Milestone 2: Added `NavigationPrefabStore` resident handle service and warmed all valid navigation asset references at provider startup.
-- [x] (2026-03-18 16:54Z) Execute Milestone 3: Added `NavigationViewInstanceBuffer` and wired non-context point disposal to return instances to buffer (with bounded cache size policy).
-- [x] (2026-03-18 17:03Z) Execute Milestone 4: Updated `NavigationPoint` readiness model and `NavigationTransitions` processing to await target readiness before opening transitions.
-- [x] (2026-03-18 17:15Z) Execute Milestone 5: Expanded tests/docs and passed `.agents/scripts/validate-changes.cmd` with clean gate (`TOTAL:0`).
+- [x] Authored initial ExecPlan and executed first migration pass (Addressables integration + tests + clean quality gate).
+- [x] Completed first migration pass with clean `.agents/scripts/validate-changes.cmd`.
+- [x] Re-scoped plan to cache/residency model based on review feedback: remove navigation preload registration, keep startup-driven config load policy external, add runtime instance cache, keep `INavigation` unchanged.
+- [x] Execute Milestone 1: Removed preload registration logic from `NavigationInstaller` and reverted container asmdef dependencies to navigation-only wiring scope.
+- [x] Execute Milestone 2: Added `NavigationPrefabStore` resident handle service and warmed all valid navigation asset references at provider startup.
+- [x] Execute Milestone 3: Added `NavigationViewInstanceBuffer` and wired non-context point disposal to return instances to buffer (with bounded cache size policy).
+- [x] Execute Milestone 4: Updated `NavigationPoint` readiness model and `NavigationTransitions` processing to await target readiness before opening transitions.
+- [x] Execute Milestone 5: Expanded tests/docs and passed `.agents/scripts/validate-changes.cmd` with clean gate (`TOTAL:0`).
 
 ## Surprises & Discoveries
 
@@ -39,23 +39,23 @@ This plan keeps `INavigation` API unchanged. Transition orchestration remains th
 
 - Decision: Remove preload registration responsibilities from `NavigationInstaller`.
   Rationale: Preload policy is being centralized in a separate config-driven branch and should not live in controllers/navigation DI wiring.
-  Date/Author: 2026-03-18 / Codex + User
+  Author: Codex + User
 
 - Decision: Treat addressable load result as prefab source, never as a persistent instance.
   Rationale: Prevent lifecycle confusion; loaded asset stays resident, instances remain Navigation-owned runtime objects.
-  Date/Author: 2026-03-18 / Codex + User
+  Author: Codex + User
 
 - Decision: Keep prefab handles resident for app lifetime after startup load.
   Rationale: Remove runtime unload churn for navigation prefabs and guarantee predictable open latency.
-  Date/Author: 2026-03-18 / Codex + User
+  Author: Codex + User
 
 - Decision: Add instance buffer/cache for opened views with explicit release policy.
   Rationale: Improve back-and-forth performance while keeping memory policy explicit and testable.
-  Date/Author: 2026-03-18 / Codex + User
+  Author: Codex + User
 
 - Decision: Do not introduce new public Navigation API.
   Rationale: Transitions already provide orchestration seam; readiness waiting should be internal.
-  Date/Author: 2026-03-18 / Codex + User
+  Author: Codex + User
 
 ## Outcomes & Retrospective
 
@@ -190,7 +190,7 @@ Non-goals:
 
 ---
 
-Revision Note (2026-03-18 / Codex): Created initial ExecPlan for migrating Navigation to Addressables.
-Revision Note (2026-03-18 / Codex): Executed first migration pass with clean quality gate.
-Revision Note (2026-03-18 / Codex): Re-scoped to second-pass refactor for preload decoupling, prefab residency, instance cache, and readiness-aware transitions without API changes.
-Revision Note (2026-03-18 / Codex): Executed second-pass refactor end-to-end, updated docs/tests, and validated clean full quality gate.
+Revision Note (Codex): Created initial ExecPlan for migrating Navigation to Addressables.
+Revision Note (Codex): Executed first migration pass with clean quality gate.
+Revision Note (Codex): Re-scoped to second-pass refactor for preload decoupling, prefab residency, instance cache, and readiness-aware transitions without API changes.
+Revision Note (Codex): Executed second-pass refactor end-to-end, updated docs/tests, and validated clean full quality gate.

@@ -21,6 +21,10 @@ namespace Madbox.App.Animation
         [SerializeField]
         private string deathStateName = "Die";
 
+        [SerializeField]
+        [Tooltip("When false, hit reactions skip the hurt state (death still plays when HP reaches zero).")]
+        private bool playDamagedStateOnHit = true;
+
         private void Awake()
         {
             if (damageable == null)
@@ -77,7 +81,7 @@ namespace Madbox.App.Animation
                 return;
             }
 
-            if (!string.IsNullOrEmpty(damagedStateName))
+            if (playDamagedStateOnHit && !string.IsNullOrEmpty(damagedStateName))
             {
                 animationController.Play(damagedStateName);
             }

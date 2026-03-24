@@ -1,4 +1,4 @@
-﻿# Move Addressables Preload to Bootstrap Provider/Registrar Flow and Thin the Gateway
+# Move Addressables Preload to Bootstrap Provider/Registrar Flow and Thin the Gateway
 
 This ExecPlan is a living document. The sections `Progress`, `Surprises & Discoveries`, `Decision Log`, and `Outcomes & Retrospective` must be kept up to date as work proceeds.
 
@@ -12,7 +12,7 @@ A developer can verify the outcome by checking that: (1) `LayerInstallerBase` ru
 
 ## Progress
 
-- [x] (2026-03-21 00:00Z) Authored initial ExecPlan with provider-first architecture and simplification goals.
+- [x] Authored initial ExecPlan with provider-first architecture and simplification goals.
 - [ ] Execute Milestone 1: Add regression test proving parent completion currently happens too late for child registration needs, then fix `LayerInstallerBase` order.
 - [ ] Execute Milestone 2: Introduce `IAssetProvider` and `IAssetRegistrar` split contracts plus concrete provider pattern.
 - [ ] Execute Milestone 3: Move preload orchestration to `BootstrapAssetInstaller.OnCompletedAsync` and local cache, then register in `ConfigureChildBuilder`.
@@ -34,19 +34,19 @@ A developer can verify the outcome by checking that: (1) `LayerInstallerBase` ru
 
 - Decision: Keep `IAddressablesGateway` as the stable loading contract for consumers, but remove preload ownership from it.
   Rationale: This keeps feature-call sites stable while shrinking gateway responsibility to one job.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Split responsibilities into `IAssetProvider` (obtain/hold asset) and `IAssetRegistrar` (register typed services to child builder), with concrete providers implementing both.
   Rationale: This avoids overloading one interface with unrelated concerns and keeps contracts explicit.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Fix build order bug in `LayerInstallerBase` so parent can complete preload before child creation.
   Rationale: `BootstrapAssetInstaller` must preload in `OnCompletedAsync` and consume results during child creation.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Remove gateway-exposed preload dictionary contract after provider/registrar wiring is complete.
   Rationale: Eliminates untyped dictionary + reflection path and directly supports the objective of reducing lines and complexity.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 ## Outcomes & Retrospective
 
@@ -343,5 +343,5 @@ Architectural constraints to preserve:
 
 ---
 
-Revision Note (2026-03-21 / Codex): Created initial provider-first ExecPlan focused on reducing lines and complexity by removing preload logic from `AddressablesGateway`, with explicit create/touch/remove class map and implementation snippets.
-Revision Note (2026-03-21 / Codex): Updated plan to include `LayerInstallerBase` pipeline bug fix (`InitializeAsync -> OnCompletedAsync -> BuildChildrenAsync`), moved preload orchestration to `BootstrapAssetInstaller` local state, split contracts into `IAssetProvider` and `IAssetRegistrar`, and removed optional coordinator path.
+Revision Note (Codex): Created initial provider-first ExecPlan focused on reducing lines and complexity by removing preload logic from `AddressablesGateway`, with explicit create/touch/remove class map and implementation snippets.
+Revision Note (Codex): Updated plan to include `LayerInstallerBase` pipeline bug fix (`InitializeAsync -> OnCompletedAsync -> BuildChildrenAsync`), moved preload orchestration to `BootstrapAssetInstaller` local state, split contracts into `IAssetProvider` and `IAssetRegistrar`, and removed optional coordinator path.

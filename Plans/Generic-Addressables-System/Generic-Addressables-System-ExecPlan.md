@@ -12,10 +12,10 @@ This work is observable when bootstrap can initialize the gateway once, request 
 
 ## Progress
 
-- [x] (2026-03-17 23:30Z) Authored initial ExecPlan aligned to `Research/Entities/Entity-Research-and-Specs.md`, `Research/Entities/Entity-Addressables-Specs.md`, and `Research/Layers and flow/Layers and flow.md`.
-- [x] (2026-03-18 03:40Z) Executed Milestone 1 (Plans/Generic-Addressables-System/milestones/ExecPlan-Milestone-1.md): delivered the generic runtime gateway, strict handle ownership with `Release`, preload registry modes, scope initializer integration, tests, and docs.
-- [ ] (2026-03-18 03:40Z) Execute Milestone 2 (Plans/Generic-Addressables-System/milestones/ExecPlan-Milestone-2.md): completed catalog update/download sync in initialization and failure-path tests; remaining: explicit CDN configuration abstraction.
-- [ ] (2026-03-18 03:40Z) Run final repository quality gate and confirm the full plan is complete with clean diagnostics (blocked by missing analyzer tests project file in repository).
+- [x] Authored initial ExecPlan aligned to `Research/Entities/Entity-Research-and-Specs.md`, `Research/Entities/Entity-Addressables-Specs.md`, and `Research/Layers and flow/Layers and flow.md`.
+- [x] Executed Milestone 1 (Plans/Generic-Addressables-System/milestones/ExecPlan-Milestone-1.md): delivered the generic runtime gateway, strict handle ownership with `Release`, preload registry modes, scope initializer integration, tests, and docs.
+- [ ] Execute Milestone 2 (Plans/Generic-Addressables-System/milestones/ExecPlan-Milestone-2.md): completed catalog update/download sync in initialization and failure-path tests; remaining: explicit CDN configuration abstraction.
+- [ ] Run final repository quality gate and confirm the full plan is complete with clean diagnostics (blocked by missing analyzer tests project file in repository).
 
 ## Surprises & Discoveries
 
@@ -28,19 +28,19 @@ This work is observable when bootstrap can initialize the gateway once, request 
 
 - Decision: Split the work into exactly two milestones: generic runtime first, remote update/CDN second.
   Rationale: This matches the requested delivery order and keeps the first playable initialization path independent from live content rollout complexity.
-  Date/Author: 2026-03-17 / Codex
+  Author: Codex
 - Decision: Release ownership is handle-driven (`IAssetHandle.Release()`) instead of gateway-driven (`Gateway.Unload(handle)`).
   Rationale: This creates strict ownership semantics and avoids service-locator style release calls from feature modules.
-  Date/Author: 2026-03-17 / Codex
+  Author: Codex
 - Decision: Use one type-agnostic provider/controller with generic methods instead of per-asset-type providers.
   Rationale: This satisfies the requirement that entities, levels, and future asset types use the same gateway without creating dedicated loaders.
-  Date/Author: 2026-03-17 / Codex
+  Author: Codex
 - Decision: Preloading is centralized in a generic preload registry/service with explicit ownership modes (`Normal`, `NeverDie`) and is not implemented per feature service.
   Rationale: This prevents duplicated preload caches in services like `EnemiesService` and keeps preload policy consistent across modules.
-  Date/Author: 2026-03-17 / Codex
+  Author: Codex
 - Decision: Catalog/content sync failures during initialization degrade gracefully (warning + continue) instead of aborting startup by default.
   Rationale: Startup should stay alive for non-critical remote failures while still allowing local content and preloads to work.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 ## Outcomes & Retrospective
 
@@ -304,9 +304,9 @@ Dependencies and ownership rules:
 
 ## Revision Note
 
-2026-03-17: Initial ExecPlan created to deliver a generic, centralized addressables system in two milestones, with Milestone 1 focused on core generic loading and Milestone 2 focused on catalog update, download, and CDN behavior.
-2026-03-17: Added explicit `EnemiesService` sample flow and snippet expectations (single load, load-all, preload, release) to guide consumer-facing usage documentation and tests.
-2026-03-17: Updated the main entry point to Scope-driven startup via `IAsyncLayerInitializable` and switched all API signatures in plan contracts from `ValueTask` to `Task`.
-2026-03-17: Added full concrete code snippets for `EnemiesService` and `AddressablesLayerInitializer` so startup entry-point and consumer usage are immediately actionable.
-2026-03-17: Changed ownership model to handle-driven release (`IAssetHandle.Release`), removed feature-level preload caching, and added a generic preload registry with `Normal` and `NeverDie` ownership modes.
-2026-03-18: Executed Milestone 1 implementation, added Milestone 2 catalog/content sync internals with graceful failure test coverage, and recorded quality gate blocker caused by missing analyzer tests project file.
+Initial ExecPlan created to deliver a generic, centralized addressables system in two milestones, with Milestone 1 focused on core generic loading and Milestone 2 focused on catalog update, download, and CDN behavior.
+Added explicit `EnemiesService` sample flow and snippet expectations (single load, load-all, preload, release) to guide consumer-facing usage documentation and tests.
+Updated the main entry point to Scope-driven startup via `IAsyncLayerInitializable` and switched all API signatures in plan contracts from `ValueTask` to `Task`.
+Added full concrete code snippets for `EnemiesService` and `AddressablesLayerInitializer` so startup entry-point and consumer usage are immediately actionable.
+Changed ownership model to handle-driven release (`IAssetHandle.Release`), removed feature-level preload caching, and added a generic preload registry with `Normal` and `NeverDie` ownership modes.
+Executed Milestone 1 implementation, added Milestone 2 catalog/content sync internals with graceful failure test coverage, and recorded quality gate blocker caused by missing analyzer tests project file.

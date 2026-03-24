@@ -9,7 +9,6 @@ namespace Scaffold.MVVM
     [DisallowMultipleComponent]
     public sealed class UiFloatBehaviour : MonoBehaviour
     {
-        [SerializeField] private RectTransform floatTarget;
         [SerializeField] private float floatDistance = 8f;
         [SerializeField] private float cycleDuration = 1.8f;
         [SerializeField] private bool useUnscaledTime = true;
@@ -18,11 +17,9 @@ namespace Scaffold.MVVM
         private float startTime;
         private bool hasStartTime;
 
-        private RectTransform Target => floatTarget != null ? floatTarget : transform as RectTransform;
-
         private void OnEnable()
         {
-            RectTransform target = Target;
+            RectTransform target = transform as RectTransform;
             if (target == null)
             {
                 return;
@@ -35,7 +32,7 @@ namespace Scaffold.MVVM
 
         private void LateUpdate()
         {
-            RectTransform target = Target;
+            RectTransform target = transform as RectTransform;
             if (target == null || !hasStartTime || floatDistance <= 0f || cycleDuration <= 0f)
             {
                 return;
@@ -50,7 +47,7 @@ namespace Scaffold.MVVM
 
         private void OnDisable()
         {
-            RectTransform target = Target;
+            RectTransform target = transform as RectTransform;
             if (target != null)
             {
                 target.anchoredPosition = baseAnchoredPosition;

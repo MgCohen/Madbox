@@ -86,6 +86,27 @@ namespace Madbox.Enemies.Tests
             Assert.IsNotNull(so.FindProperty("maxHpAttribute").objectReferenceValue, "Damageable must reference a MaxHp attribute.");
         }
 
+        [Test]
+        public void BeePrefab_HasEnemyWorldHealthBarWiredToDamageable()
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BeePrefabPath);
+            Assert.IsNotNull(prefab, $"Missing prefab at {BeePrefabPath}");
+
+            EnemyWorldHealthBarView healthBar = prefab.GetComponentInChildren<EnemyWorldHealthBarView>(true);
+            Assert.IsNotNull(healthBar, "Bee prefab should include EnemyWorldHealthBarView (world-space HP bar).");
+
+            Damageable damageableOnPrefab = prefab.GetComponentInChildren<Damageable>(true);
+            Assert.IsNotNull(damageableOnPrefab);
+
+            SerializedObject healthBarSo = new SerializedObject(healthBar);
+            Object wired = healthBarSo.FindProperty("damageable").objectReferenceValue;
+            Assert.IsNotNull(wired, "EnemyWorldHealthBarView.damageable must reference the bee Damageable.");
+            Assert.AreSame(damageableOnPrefab, wired as Damageable, "Health bar must use the hierarchy Damageable.");
+
+            Object prefabRef = healthBarSo.FindProperty("healthBarUiPrefab").objectReferenceValue;
+            Assert.IsNotNull(prefabRef, "EnemyWorldHealthBarView.healthBarUiPrefab should reference the authored EnemyWorldHealthBar prefab.");
+        }
+
         private static void AssertContainsEnemy(EnemyService service, Enemy enemy, bool expectPresent = true)
         {
             bool found = false;

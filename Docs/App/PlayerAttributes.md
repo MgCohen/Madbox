@@ -10,7 +10,7 @@ Types **`Player`** and **`PlayerAttribute`** live in **`Madbox.Player`** (see **
 |------|------|
 | `PlayerAttribute` | **`EntityAttribute`** subclass; `AttributeName` is the human-readable id. |
 | `AnimationAttribute` | In **`Madbox.Animation`**: `ParameterName` matches the asset name (used by `AnimationController` and `EntityAttributeAnimatorDriver`). |
-| `EntityAttributeEntry` | Base serialized list item on **`Entity`**: attribute reference, float value, optional `UnityEvent<float>` when the value changes. |
+| `EntityAttributeEntry` | Base serialized list item on **`Entity`**: attribute reference, float value; optional non-serialized `Action<float>` when the effective value changes. |
 | `Player` | Extends **`Entity`**: references `isAliveAttribute` and `canMoveAttribute`, inherits `attributeEntries`, exposes `IsAlive` / `CanMove` (via attributes) plus inherited attribute getters/setters and `AttributeValueChanged`. |
 | `EntityAttributeAnimatorDriver` | In **`Madbox.Animation`**: maps each `EntityAttribute` (including `PlayerAttribute`) to an `AnimationAttribute` on `AnimationController`; assign `Player` as the entity reference. |
 

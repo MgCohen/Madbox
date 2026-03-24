@@ -10,14 +10,14 @@ After this change, designers and engineers can build gameplay content directly w
 
 ## Progress
 
-- [x] (2026-03-21 00:00Z) Captured migration objective and architecture direction in an initial draft plan.
-- [x] (2026-03-21 00:00Z) Reframed plan into repository-required ExecPlan structure from `PLANS.md`.
-- [x] (2026-03-21 00:00Z) Created `Plans/UnityEntityCleanup/UnityEntityCleanup-ExecPlan.md` with the full plan content.
-- [x] (2026-03-21 00:00Z) Reordered milestones to start with a full enemy pass before levels.
-- [x] (2026-03-21) Implement Milestone 1 (Enemies V2 full pass: prefab, factory, runtime manager, dumb forward behavior). Validation: PlayMode gateway test fix + analyzer cleanup still required for a fully green `.agents/scripts/validate-changes.cmd`.
-- [x] (2026-03-21) Implement Milestone 2 (Levels V2 foundation consuming enemy prefabs). Same validation note as Milestone 1.
-- [x] (2026-03-21 00:00Z) Simplified Levels V2 schema to Addressables-first references: `LevelEnemySpawnEntryV2` now stores enemy `AssetReference`, `LevelDefinitionV2` stores scene `AssetReference`, and unused ID fields were removed from the V2 level model.
-- [x] (2026-03-21) Implement Milestone 3 core (Battle + Addressables V2 path): `BattleBootstrapV2` + `BattleBootstrapResultV2` orchestrate scene load from `LevelDefinitionV2.SceneAssetReference`, `GameFactoryV2` enemy spawn, and `GameV2.Start`; docs at `Docs/V2/Battle.md`. Remaining: wire an optional legacy/V2 toggle in app bootstrap when product asks, migrate one authored vertical slice in Addressables, and clear repo-wide analyzer debt for a green gate.
+- [x] Captured migration objective and architecture direction in an initial draft plan.
+- [x] Reframed plan into repository-required ExecPlan structure from `PLANS.md`.
+- [x] Created `Plans/UnityEntityCleanup/UnityEntityCleanup-ExecPlan.md` with the full plan content.
+- [x] Reordered milestones to start with a full enemy pass before levels.
+- [x] Implement Milestone 1 (Enemies V2 full pass: prefab, factory, runtime manager, dumb forward behavior). Validation: PlayMode gateway test fix + analyzer cleanup still required for a fully green `.agents/scripts/validate-changes.cmd`.
+- [x] Implement Milestone 2 (Levels V2 foundation consuming enemy prefabs). Same validation note as Milestone 1.
+- [x] Simplified Levels V2 schema to Addressables-first references: `LevelEnemySpawnEntryV2` now stores enemy `AssetReference`, `LevelDefinitionV2` stores scene `AssetReference`, and unused ID fields were removed from the V2 level model.
+- [x] Implement Milestone 3 core (Battle + Addressables V2 path): `BattleBootstrapV2` + `BattleBootstrapResultV2` orchestrate scene load from `LevelDefinitionV2.SceneAssetReference`, `GameFactoryV2` enemy spawn, and `GameV2.Start`; docs at `Docs/V2/Battle.md`. Remaining: wire an optional legacy/V2 toggle in app bootstrap when product asks, migrate one authored vertical slice in Addressables, and clear repo-wide analyzer debt for a green gate.
 - [ ] Run full regression/acceptance checks, remove migration blockers, and commit milestone outputs.
 - [ ] Complete V2 migration for targeted content and decommission legacy paths.
 
@@ -31,50 +31,50 @@ After this change, designers and engineers can build gameplay content directly w
   Evidence: `.agents/scripts/validate-changes.cmd` reports EditMode `Passed: 189`; remaining failures are the same existing PlayMode bootstrap test plus repository-wide analyzer backlog in non-V2 files.
 - Observation: `AddressablesBootstrapPlayModeTests` failed to resolve `IAddressablesGateway` because `FindObjectsByType<LifetimeScope>` order tried shallow scopes first; VContainer registers the gateway on nested child scopes, so the root `LayeredScope` container cannot resolve it.
   Evidence: Layer build uses `CreateChild` per `LayerInstallerBase`; `AddressablesInstaller` runs on the asset layer child, not on the root scope.
-- Observation: `check-analyzers.ps1` reports `TOTAL:196` (2026-03-21) concentrated in legacy App/Core/Addressables files; clearing it is a repository-wide refactor, not specific to V2 assemblies.
+- Observation: `check-analyzers.ps1` reports `TOTAL:196` concentrated in legacy App/Core/Addressables files; clearing it is a repository-wide refactor, not specific to V2 assemblies.
   Evidence: Rule histogram dominated by SCA0002/SCA0006 on `GameView`, `PlayerMovementViewBehavior`, battle event commands, etc.
 
 ## Decision Log
 
 - Decision: Use an additive migration with a runtime toggle so legacy and V2 paths can coexist temporarily.
   Rationale: Reduces delivery risk and allows incremental validation while keeping the game runnable.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Introduce isolated V2 assemblies and namespaces for levels and enemies.
   Rationale: Prevents type collisions and circular dependencies during migration.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Enemies in V2 are prefab-only (MonoBehaviour composition), no new ScriptableObject enemy definition layer.
   Rationale: Matches requested simplification and removes duplicate model maintenance.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Start execution with a full enemy pass before introducing Levels V2.
   Rationale: Enemies are standalone and can validate the runtime model (prefab + services + behavior) before level schema dependencies are added.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Use V2-first folder layout (`V2/Levels`, `V2/Enemies`) instead of domain-first (`Levels/V2`, `Enemies/V2`).
   Rationale: Keeps versioned architecture grouped at the top level and makes future migrations easier to navigate.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Use `AssetReference` (not raw strings) for scene and enemy entries in Levels V2, and remove V2 IDs that currently have no runtime value (for now).
   Rationale: Keeps level authoring aligned with the Addressables pipeline and reduces schema noise until identifiers are required by concrete gameplay features.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Introduce V2 battle as a separate assembly (`Madbox.V2.Battle`) with `GameFactoryV2` and rule handlers; `LevelDefinitionV2` owns all battle configuration (scene, enemy spawn entries, rule assets). No legacy `Game`/`GameService` migration in this step.
   Rationale: Keeps the new vertical slice isolated and lets the level ScriptableObject remain the single source of truth for what runs in a battle.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Replace per-rule `GameContextV2` + `TryEvaluate` on ScriptableObjects with **data-only** `LevelRuleDefinitionV2` assets, **`RuleHandler<TRule>`** implementations (each handler is constructed with its rule asset), and a **`RuleHandlerRegistryV2`** that builds handlers from `LevelDefinitionV2.GameRules` via **`CreateHandlers`**; **`Evaluate(GameV2 game, out GameEndReasonV2 reason)`** receives the full **`GameV2`** so handlers can read elapsed time, enemy registry, level, and later player/services without a slim state interface.
   Rationale: Keeps level assets as pure configuration while logic lives in testable handlers with access to full battle state.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Use **`AssetReferenceT<EnemyActor>`** on `LevelEnemySpawnEntryV2`; remove **`EnemySpawnRequestV2` / `runtimeId`** and track enemies in **`EnemyServiceV2`** by instance; remove **`BattleFactoryV2`** / **`IEnemyPrefabResolverV2`** in favor of **`EnemyServiceV2.Spawn`** (which delegates to **`EnemyFactoryV2`**) at the composition boundary (future **`GameFactoryV2`** can load scene + wire services).
   Rationale: Less indirection for spawning; identity is the spawned `EnemyActor` instance unless a system truly needs stable IDs later.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: **`BattleBootstrapV2`** loads the level scene via **`Addressables.LoadSceneAsync(level.SceneAssetReference, ...)`**, then uses **`GameFactoryV2`** for enemy instantiation; no separate **`V2AssetResolver`** type in-repo (Addressables calls live on bootstrap/factory). Callers own releasing the returned **`AsyncOperationHandle<SceneInstance>`**.
   Rationale: Matches existing `GameFactoryV2` enemy loading style and keeps one obvious entry type for vertical-slice startup.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 ## Outcomes & Retrospective
 
@@ -84,7 +84,7 @@ Milestone 1 produced a working V2 enemy runtime surface (`EnemyActor`, `EnemyFac
 
 Milestone 2 produced `LevelDefinitionV2`, `LevelEnemySpawnEntryV2`, and tests; runtime consumes `Level.EnemyEntries` through `GameFactoryV2` / `GameV2`.
 
-Milestone 3 added `BattleBootstrapV2` / `BattleBootstrapResultV2` as the documented integration entry, module doc `Docs/V2/Battle.md`, and a PlayMode test fix so `IAddressablesGateway` resolves from deepest `LifetimeScope` instances first. Full `.agents/scripts/validate-changes.cmd` green still depends on clearing the repository-wide Roslyn backlog (~196 diagnostics as of 2026-03-21) and running PlayMode tests when Unity can open the project (no concurrent Editor lock).
+Milestone 3 added `BattleBootstrapV2` / `BattleBootstrapResultV2` as the documented integration entry, module doc `Docs/V2/Battle.md`, and a PlayMode test fix so `IAddressablesGateway` resolves from deepest `LifetimeScope` instances first. Full `.agents/scripts/validate-changes.cmd` green still depends on clearing the repository-wide Roslyn backlog (~196 diagnostics) and running PlayMode tests when Unity can open the project (no concurrent Editor lock).
 
 Milestone 4 (content migration, legacy decommission, optional runtime toggle) remains intentionally open until migrated assets and parity checks exist.
 
@@ -256,8 +256,8 @@ Dependencies:
 
 ---
 
-Revision Note (2026-03-21 / Codex): Replaced non-compliant planning output with a `PLANS.md`-compliant ExecPlan structure, added mandatory living-document sections, mandatory file location, milestone execution loop, and explicit validation requirements.
-Revision Note (2026-03-21 / Codex): Reordered milestones to execute an enemy-first full pass (prefab + factory + runtime manager + forward movement behavior) before levels, and updated validation/acceptance criteria accordingly.
-Revision Note (2026-03-21 / Codex): Executed Milestone 1 implementation pass and updated progress/discoveries to reflect current validation blockers outside the new V2 enemy code.
-Revision Note (2026-03-21 / Codex): Executed Milestone 2 implementation pass for V2 level definitions and runtime adapter models, then updated living sections with current validation state.
-Revision Note (2026-03-21 / Codex): Closed Milestone 3 integration surface with `BattleBootstrapV2`, PlayMode gateway resolution fix, `Docs/V2/Battle.md`, and ExecPlan interface updates; Milestone 4 migration/decommission still open.
+Revision Note (Codex): Replaced non-compliant planning output with a `PLANS.md`-compliant ExecPlan structure, added mandatory living-document sections, mandatory file location, milestone execution loop, and explicit validation requirements.
+Revision Note (Codex): Reordered milestones to execute an enemy-first full pass (prefab + factory + runtime manager + forward movement behavior) before levels, and updated validation/acceptance criteria accordingly.
+Revision Note (Codex): Executed Milestone 1 implementation pass and updated progress/discoveries to reflect current validation blockers outside the new V2 enemy code.
+Revision Note (Codex): Executed Milestone 2 implementation pass for V2 level definitions and runtime adapter models, then updated living sections with current validation state.
+Revision Note (Codex): Closed Milestone 3 integration surface with `BattleBootstrapV2`, PlayMode gateway resolution fix, `Docs/V2/Battle.md`, and ExecPlan interface updates; Milestone 4 migration/decommission still open.

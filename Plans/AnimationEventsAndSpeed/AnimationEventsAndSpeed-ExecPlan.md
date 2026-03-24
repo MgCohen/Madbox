@@ -14,13 +14,13 @@ Separately, attack (or other) animations can play faster or slower based on stat
 
 ## Progress
 
-- [x] (2026-03-22) Authored ExecPlan: animation event bridge, ScriptableObject identity, registry routing, service/battle integration shape, and per-animation speed strategy.
-- [x] (2026-03-22) Added explicit milestones and Progress checklist items (PLANS.md compliance).
-- [x] (2026-03-22) Execute Milestone 1: `AnimationEventDefinition` SO, sample assets under `Assets/Data/AnimationEvents/`, `Docs/App/GameView.md`.
-- [x] (2026-03-22) Execute Milestone 2: `AnimationEventRouter`, register/unregister, `Madbox.Animation.Tests` EditMode coverage.
-- [x] (2026-03-22) Execute Milestone 3: Hero `Alice` prefab wiring (router on Animator object), `HeroAttack.anim` event int 1001, `CombatAnimationEventResponse` + `DebugProjectile.prefab`.
-- [x] (2026-03-22) Execute Milestone 4: Bee + BeeEnemy prefabs: router + response + `AttackSpeedMultiplierDriver`; `BeeAttack.fbx` clip event int 1002; shared pattern documented in `Docs/App/GameView.md`.
-- [x] (2026-03-22) Execute Milestone 5: `AttackSpeedMultiplier` parameter on hero/bee controllers; attack states use speed parameter; `PlayerViewData.AttackSpeedStat` drives hero multiplier.
+- [x] Authored ExecPlan: animation event bridge, ScriptableObject identity, registry routing, service/battle integration shape, and per-animation speed strategy.
+- [x] Added explicit milestones and Progress checklist items (PLANS.md compliance).
+- [x] Execute Milestone 1: `AnimationEventDefinition` SO, sample assets under `Assets/Data/AnimationEvents/`, `Docs/App/GameView.md`.
+- [x] Execute Milestone 2: `AnimationEventRouter`, register/unregister, `Madbox.Animation.Tests` EditMode coverage.
+- [x] Execute Milestone 3: Hero `Alice` prefab wiring (router on Animator object), `HeroAttack.anim` event int 1001, `CombatAnimationEventResponse` + `DebugProjectile.prefab`.
+- [x] Execute Milestone 4: Bee + BeeEnemy prefabs: router + response + `AttackSpeedMultiplierDriver`; `BeeAttack.fbx` clip event int 1002; shared pattern documented in `Docs/App/GameView.md`.
+- [x] Execute Milestone 5: `AttackSpeedMultiplier` parameter on hero/bee controllers; attack states use speed parameter; `PlayerViewData.AttackSpeedStat` drives hero multiplier.
 - [ ] Execute Milestone 6: Run `.agents/scripts/validate-changes.cmd` until clean in an environment with Unity; finalize `Outcomes & Retrospective` with test transcript.
 
 ## Milestones
@@ -52,27 +52,27 @@ Milestone 6 is **closure**. Finish module documentation, run the repository qual
 
 - Decision: Treat animation timing as a view/presentation concern; any authoritative state change (damage, cooldown consumption, spawn requests that affect simulation) crosses into core through existing battle or intent APIs rather than mutating domain from arbitrary animation callbacks.
   Rationale: Matches `Architecture.md` (no Unity in core assemblies; core stays testable).
-  Date/Author: 2026-03-22 / Planning
+  Author: Planning
 
 - Decision: Use a ScriptableObject asset as the authoring-time identity for an animation event, backed by a stable integer or GUID serialized on the asset, and duplicate that value into each clip event’s payload (for Unity animation events, the integer parameter field is the practical carrier).
   Rationale: Clips cannot reference ScriptableObject assets directly in the event payload in a type-safe way; a numeric or string key authored to match the SO keeps clips and code in sync without scattering magic strings in C# call sites.
-  Date/Author: 2026-03-22 / Planning
+  Author: Planning
 
 - Decision: Prefer a dedicated router component (or small subsystem) on the character that receives Unity’s callback and dispatches to registered delegates keyed by the SO identity, instead of implementing dozens of `public void OnFoo()` methods per clip function name.
   Rationale: Unity animation events are traditionally string-function-name based; one entry point keeps naming stable and moves all branching to data-driven registration.
-  Date/Author: 2026-03-22 / Planning
+  Author: Planning
 
 - Decision: Scale attack speed with animator-driven multipliers (float parameters and/or state machine configuration) rather than `Animator.speed` on the whole component.
   Rationale: `Animator.speed` multiplies every layer and state; the requirement is to affect only specific motions (for example attack) while leaving locomotion unchanged.
-  Date/Author: 2026-03-22 / Planning
+  Author: Planning
 
 - Decision: Add `Madbox.GameView` assembly with no Core references; use `CombatAnimationEventResponse` as a view-only spawn demo until a battle intent bridge exists.
   Rationale: Preserves Architecture boundary; projectile is visual-only (`Projectile`), not authoritative simulation.
-  Date/Author: 2026-03-22 / Implementation
+  Author: Implementation
 
 - Decision: Use `AttackSpeedMultiplierDriver` on enemies to drive the same animator float without a `PlayerViewData` component.
   Rationale: Reuses one controller parameter name across hero and bee; designers tune per-prefab multiplier.
-  Date/Author: 2026-03-22 / Implementation
+  Author: Implementation
 
 ## Outcomes & Retrospective
 
@@ -228,8 +228,8 @@ By the end of implementation, the following should exist (exact names flexible b
 - `IAttackAnimationSpeed` or behavior method that sets animator float `AttackSpeedMultiplier` (name fixed in implementation) from stats.
 - `.asmdef` references updated so core assemblies do not reference Unity animation types; bridge interfaces live on the correct side of the boundary.
 
-Revision note (2026-03-22): Initial plan authored from architecture docs and existing registry/event patterns; implementation should fill exact file paths after repository search.
+Revision note : Initial plan authored from architecture docs and existing registry/event patterns; implementation should fill exact file paths after repository search.
 
-Revision note (2026-03-22): Added Milestones section and six Progress checklist items; `PLANS.md` was always available at repository root—milestones were omitted in the first draft by oversight, not missing inputs.
+Revision note : Added Milestones section and six Progress checklist items; `PLANS.md` was always available at repository root—milestones were omitted in the first draft by oversight, not missing inputs.
 
-Revision note (2026-03-22): Milestones 1–5 implemented in codebase; Milestone 6 quality gate pending Unity-backed validation run.
+Revision note : Milestones 1–5 implemented in codebase; Milestone 6 quality gate pending Unity-backed validation run.

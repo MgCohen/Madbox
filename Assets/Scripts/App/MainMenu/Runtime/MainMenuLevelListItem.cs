@@ -13,13 +13,15 @@ namespace Madbox.App.MainMenu
     public sealed class MainMenuLevelListItem : MonoBehaviour
     {
         [SerializeField] private Button button;
-        [SerializeField] private TextMeshProUGUI label;
+        [SerializeField] private TextMeshProUGUI levelLabel;
+        [SerializeField] private TextMeshProUGUI stateLabel;
         private AvailableLevel level;
 
         public void Set(AvailableLevel level)
         {
             this.level = level;
-            label.text = $"{level.Definition.LevelId} - {level.AvailabilityState}";
+            levelLabel.text = level.Definition.LevelId.ToString();
+            stateLabel.text = level.AvailabilityState.ToString();
             bool playable = !level.IsBlocked;
             button.interactable = playable;
             button.onClick.RemoveListener(Clicked);

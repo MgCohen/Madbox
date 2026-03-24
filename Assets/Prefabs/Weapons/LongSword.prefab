@@ -98,8 +98,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   modifiers:
   - attribute: {fileID: 11400000, guid: bc66254c33fd93842943804225d04d8d, type: 2}
-    delta: 0
+    delta: 1
   - attribute: {fileID: 11400000, guid: 535fa1712d20e774dbee0ed0287c50f9, type: 2}
-    delta: 0
+    delta: 1
   - attribute: {fileID: 11400000, guid: 7de37186e22818e4fadf9ec09c96210a, type: 2}
-    delta: 0
+    delta: 1

@@ -12,13 +12,13 @@ A contributor can verify the improvement by running analyzer tests and observing
 
 ## Progress
 
-- [x] (2026-03-21 00:00Z) Authored initial ExecPlan with architecture, test-harness strategy, and phased migration path.
-- [x] (2026-03-21 00:40Z) Implemented `StructuralTestGraph` fixture model and fluent builder utilities in analyzer tests.
-- [x] (2026-03-21 00:48Z) Integrated fixture model into `AnalyzerTestHarness` via graph overloads while preserving string-based APIs.
-- [x] (2026-03-21 00:55Z) Added structural coverage for `SCA0012`/`SCA0017` external usage scenarios by migrating invariant/constructor suites to shared graph fixtures.
-- [x] (2026-03-21 01:00Z) Added structural call-chain coverage for `SCA0026` with multi-file graph scenarios.
-- [x] (2026-03-21 01:05Z) Refactored `SCA0022` tests to remove duplicated temp-workspace setup and use shared structural graph fixtures.
-- [x] (2026-03-21 01:08Z) Updated analyzer/testing docs with structural fixture guidance.
+- [x] Authored initial ExecPlan with architecture, test-harness strategy, and phased migration path.
+- [x] Implemented `StructuralTestGraph` fixture model and fluent builder utilities in analyzer tests.
+- [x] Integrated fixture model into `AnalyzerTestHarness` via graph overloads while preserving string-based APIs.
+- [x] Added structural coverage for `SCA0012`/`SCA0017` external usage scenarios by migrating invariant/constructor suites to shared graph fixtures.
+- [x] Added structural call-chain coverage for `SCA0026` with multi-file graph scenarios.
+- [x] Refactored `SCA0022` tests to remove duplicated temp-workspace setup and use shared structural graph fixtures.
+- [x] Updated analyzer/testing docs with structural fixture guidance.
 - [ ] Run analyzer tests, analyzer build, and `.agents/scripts/validate-changes.cmd`; iterate until clean. (Analyzer tests + analyzer build are clean; repository gate still reports pre-existing PlayMode/analyzer debt outside this plan scope.)
 
 ## Surprises & Discoveries
@@ -39,15 +39,15 @@ A contributor can verify the improvement by running analyzer tests and observing
 
 - Decision: Start with a test-only structural graph fixture before introducing shared production analyzer graph services.
   Rationale: This captures value quickly, reduces regression risk, and avoids prematurely coupling analyzer runtime logic to a new abstraction.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Model two graph dimensions explicitly in tests: assembly graph and source usage graph.
   Rationale: Current rules need both kinds of evidence (assembly references, file path layer ownership, call chains, external consumer mentions).
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Preserve backwards compatibility for existing analyzer tests while gradually migrating graph-dependent suites.
   Rationale: Big-bang harness rewrites are fragile; staged migration keeps feedback loops short.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 ## Outcomes & Retrospective
 
@@ -184,4 +184,4 @@ Avoid introducing external packages for graph modeling unless there is a demonst
 
 ---
 
-Revision Note (2026-03-21 / Codex): Created initial ExecPlan to add structural graph-based analyzer test infrastructure, with staged migration for `SCA0012`, `SCA0017`, `SCA0022`, and `SCA0026`.
+Revision Note (Codex): Created initial ExecPlan to add structural graph-based analyzer test infrastructure, with staged migration for `SCA0012`, `SCA0017`, `SCA0022`, and `SCA0026`.

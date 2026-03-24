@@ -1,4 +1,4 @@
-﻿# Main Menu and Addressables Polish
+# Main Menu and Addressables Polish
 
 This ExecPlan is a living document. The sections `Progress`, `Surprises & Discoveries`, `Decision Log`, and `Outcomes & Retrospective` must be kept up to date as work proceeds.
 
@@ -12,12 +12,12 @@ A contributor can verify the outcome by running module tests plus the milestone 
 
 ## Progress
 
-- [x] (2026-03-18 03:05Z) Collected current state and authored this ExecPlan at `Plans/MainMenuAddressablesPolish/MainMenuAddressablesPolish-ExecPlan.md`.
-- [x] (2026-03-18 21:20Z) Executed Milestone 1: removed `MainMenuModel`, moved Main Menu state ownership to `GoldWallet` in `MainMenuViewModel`, and deleted obsolete model source/meta files.
-- [x] (2026-03-18 21:25Z) Executed Milestone 2: kept Bootstrap PlayMode tests scoped to Bootstrap startup only by removing Main Menu UI assertions from Bootstrap test assembly.
-- [x] (2026-03-18 21:45Z) Executed Milestone 3: removed duplicated preload bootstrap/wrapper runtime classes, introduced single-config preload loading with shared request provider, and migrated Addressables tests to the unified config flow.
-- [x] (2026-03-18 21:55Z) Executed Milestone 4: documented preload setup steps for the single config path and updated module docs to reflect new ownership/boundaries.
-- [x] (2026-03-18 22:01Z) Ran full milestone quality loop; `validate-changes.cmd` passed clean (`TOTAL:0` analyzers, all tests green).
+- [x] Collected current state and authored this ExecPlan at `Plans/MainMenuAddressablesPolish/MainMenuAddressablesPolish-ExecPlan.md`.
+- [x] Executed Milestone 1: removed `MainMenuModel`, moved Main Menu state ownership to `GoldWallet` in `MainMenuViewModel`, and deleted obsolete model source/meta files.
+- [x] Executed Milestone 2: kept Bootstrap PlayMode tests scoped to Bootstrap startup only by removing Main Menu UI assertions from Bootstrap test assembly.
+- [x] Executed Milestone 3: removed duplicated preload bootstrap/wrapper runtime classes, introduced single-config preload loading with shared request provider, and migrated Addressables tests to the unified config flow.
+- [x] Executed Milestone 4: documented preload setup steps for the single config path and updated module docs to reflect new ownership/boundaries.
+- [x] Ran full milestone quality loop; `validate-changes.cmd` passed clean (`TOTAL:0` analyzers, all tests green).
 
 ## Surprises & Discoveries
 
@@ -37,23 +37,23 @@ A contributor can verify the outcome by running module tests plus the milestone 
 
 - Decision: Keep this plan inline (no separate milestone detail files).
   Rationale: scope is substantial but still coherent in one handoff-safe document, and each milestone can be described unambiguously here.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: Use `GoldWallet` as the authoritative menu-domain state container and remove `MainMenuModel`.
   Rationale: user requirement explicitly calls out `MainMenuModel` as unnecessary and requests using Gold; this also removes one MVVM-level duplication.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: Consolidate preload configuration to one scriptable asset type and one parsing path shared by startup consumers.
   Rationale: user requirement explicitly asks to remove duplicated config wrappers and duplicated preload flow.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: Keep `AddressablesStartupCoordinator` but remove duplicated config parsing by introducing `AddressablesPreloadRequestProvider`.
   Rationale: preserves existing startup orchestration responsibilities while deleting repeated preload parsing logic.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 - Decision: Migrate Preload Addressables group entry to `Assets/Data/Preload/AddressablesPreloadConfig.asset` with address `addressables/preload/config`.
   Rationale: single-config loading requires the config asset itself to be the keyed addressable entry.
-  Date/Author: 2026-03-18 / Codex.
+  Author: Codex.
 
 ## Outcomes & Retrospective
 
@@ -190,5 +190,5 @@ Required end-state interfaces and dependencies:
 - Addressables preload config type is singular and directly represents preload entries.
 - Addressables preload request parsing/loading logic exists in one implementation used by both startup consumers.
 
-Plan revision note: 2026-03-18 - Initial ExecPlan authored to implement requested polish across MainMenu state modeling, test boundary ownership, Addressables preload simplification, and preload setup documentation.
-Plan revision note: 2026-03-18 - Executed all milestones, updated tests/docs/assets/runtime code, and recorded clean validation gate results.
+Plan revision note: Initial ExecPlan authored to implement requested polish across MainMenu state modeling, test boundary ownership, Addressables preload simplification, and preload setup documentation.
+Plan revision note: Executed all milestones, updated tests/docs/assets/runtime code, and recorded clean validation gate results.

@@ -14,13 +14,13 @@ This builds on the LiveOps plumbing described in `Plans/LiveOps-Barebones-UGS-Pl
 
 ## Progress
 
-- [x] (2026-03-21) Author initial ExecPlan (ModuleInitializer scope, Ads sample module, LiveOps helper API).
-- [x] (2026-03-21) Backend **`GameDataRequest`**: treat **null or empty `ModuleKeys`** as **no filter** (all server modules) in `LiveOps/Project/Core/GameModule/GameModulesController.cs`.
-- [x] (2026-03-21) **`Madbox.LiveOps`**: references **`Madbox.Scope`**, **`Madbox.Ugs`**, **`VContainer`**; **`LiveOpsService`** implements **`IAsyncLayerInitializable`**, **`GetGameDataAsync`**, **`RefreshGameDataAsync`**; constructor-injected **`IEnumerable<IGameClientModule>`**; helper **`LiveOpsServiceDispatch`** (same file) for Roslyn ordering / static rules.
-- [x] (2026-03-21) **`IGameClientModule`** in **`Madbox.LiveOps`**; **`GameClientModuleBase<T>`** in **`Madbox.GameModules`**; tests under **`Madbox.GameModules.Tests`**.
-- [x] (2026-03-21) **Bootstrap:** **`LiveOpsInstaller`** from **`BootstrapCoreInstaller`**; **`AdsInstaller`** runs **before** **`LiveOpsInstaller`**; **`BootstrapScope`** sample **`WatchAd`** uses **`AdsClientModule.WatchAdAsync(ILiveOpsService)`** (avoids **`LiveOpsService` ↔ `AdsClientModule`** DI cycle).
-- [x] (2026-03-21) **`Madbox.Ads`** module + **`Docs/Core/Ads.md`**, **`Docs/Core/GameModules.md`**, updated **`Docs/Core/LiveOps.md`**, **`Architecture.md`** module doc map.
-- [x] (2026-03-21) **Tests:** **`GetGameDataAsync`**, **`LiveOpsInitializationTests`** (VContainer + mock cloud), **`AdsClientModuleTests`**, **`GameClientModuleBaseTests`**.
+- [x] Author initial ExecPlan (ModuleInitializer scope, Ads sample module, LiveOps helper API).
+- [x] Backend **`GameDataRequest`**: treat **null or empty `ModuleKeys`** as **no filter** (all server modules) in `LiveOps/Project/Core/GameModule/GameModulesController.cs`.
+- [x] **`Madbox.LiveOps`**: references **`Madbox.Scope`**, **`Madbox.Ugs`**, **`VContainer`**; **`LiveOpsService`** implements **`IAsyncLayerInitializable`**, **`GetGameDataAsync`**, **`RefreshGameDataAsync`**; constructor-injected **`IEnumerable<IGameClientModule>`**; helper **`LiveOpsServiceDispatch`** (same file) for Roslyn ordering / static rules.
+- [x] **`IGameClientModule`** in **`Madbox.LiveOps`**; **`GameClientModuleBase<T>`** in **`Madbox.GameModules`**; tests under **`Madbox.GameModules.Tests`**.
+- [x] **Bootstrap:** **`LiveOpsInstaller`** from **`BootstrapCoreInstaller`**; **`AdsInstaller`** runs **before** **`LiveOpsInstaller`**; **`BootstrapScope`** sample **`WatchAd`** uses **`AdsClientModule.WatchAdAsync(ILiveOpsService)`** (avoids **`LiveOpsService` ↔ `AdsClientModule`** DI cycle).
+- [x] **`Madbox.Ads`** module + **`Docs/Core/Ads.md`**, **`Docs/Core/GameModules.md`**, updated **`Docs/Core/LiveOps.md`**, **`Architecture.md`** module doc map.
+- [x] **Tests:** **`GetGameDataAsync`**, **`LiveOpsInitializationTests`** (VContainer + mock cloud), **`AdsClientModuleTests`**, **`GameClientModuleBaseTests`**.
 - [ ] Run `.agents/scripts/validate-changes.cmd` when the workspace compiles cleanly (precheck may fail if unrelated `.csproj` references missing files, or if Unity holds the project lock). Commit when green.
 
 ## Surprises & Discoveries
@@ -38,35 +38,35 @@ This builds on the LiveOps plumbing described in `Plans/LiveOps-Barebones-UGS-Pl
 
 - Decision: Treat `C:\Unity\Scaffold\Assets\Scripts\Meta\GameModules\Runtime` as a **behavioral reference** (orchestration + typed module base + Ads sample), not as something to copy file-for-file into Madbox paths.
   Rationale: Scaffold uses different DI, namespaces, and `MonoBehaviour`-based `GameModule<T>`, which conflicts with Madbox **Core** rules (no UnityEngine in domain Core assemblies).
-  Date/Author: 2026-03-21 / Agent
+  Author: Agent
 
 - Decision: Implement client module bases as **plain C# types** registered through VContainer, not as `MonoBehaviour` subclasses in Core.
   Rationale: `Architecture.md` states Core/domain assemblies must not depend on UnityEngine APIs; `Assets/Scripts/Meta/Gold/Runtime/Madbox.Gold.asmdef` already uses `noEngineReferences: true` as a precedent for non-Unity Core/Meta-style modules.
-  Date/Author: 2026-03-21 / Agent
+  Author: Agent
 
 - Decision: Place the Ads **sample module** under `Assets/Scripts/Core/Ads/` (Runtime / Container / Tests) rather than under `Assets/Scripts/Meta/GameModules/Implementation/Modules/Ads` like Scaffold.
   Rationale: User direction to make Ads a first-class Core module in this repo; mirror the structural pattern used by `Assets/Scripts/Core/LiveOps/`.
-  Date/Author: 2026-03-21 / Agent
+  Author: Agent
 
 - Decision: **No `IGameModulesInitializationService` and no extra orchestrator type.** **`LiveOpsService`** implements **`IAsyncLayerInitializable`** and owns the initial **`GameDataRequest`** plus fan-out to **`IEnumerable<IGameClientModule>`**.
   Rationale: User request to avoid a separate service type; one class already performs LiveOps calls.
-  Date/Author: 2026-03-21 / Agent
+  Author: Agent
 
 - Decision: Define **`IGameClientModule`** in **`Madbox.LiveOps`** (Runtime), not in **`Madbox.GameModules`**.
   Rationale: **`Madbox.GameModules`** references **`Madbox.LiveOps`** for **`ILiveOpsService`**. If **`LiveOpsService`** referenced **`Madbox.GameModules`** for the module interface, that would create a **circular** assembly dependency. Keeping the small **client-module contract** next to **`ILiveOpsService`** breaks the cycle; **`GameClientModuleBase<T>`** lives in **`Madbox.GameModules`** and implements **`IGameClientModule`**.
-  Date/Author: 2026-03-21 / Agent
+  Author: Agent
 
 - Decision: **`Madbox.LiveOps` Runtime references `Madbox.Scope`** so **`LiveOpsService`** can implement **`IAsyncLayerInitializable`**. This adds a **Core Runtime → Infra** assembly edge; accept for this feature or revisit by splitting a tiny contracts-only assembly later.
   Rationale: The interface type lives in Scope today; user chose not to add another implementing type.
-  Date/Author: 2026-03-21 / Agent
+  Author: Agent
 
 - Decision: Invoke **`LiveOpsInstaller` from `BootstrapCoreInstaller`**, not **`BootstrapInfraInstaller`**, so **`LiveOpsService.InitializeAsync`** runs in the **Core** layer **after** the Infra layer’s initializers (for example **`Ugs`**) complete, and the **Core** container holds registrations for **`IGameClientModule`** implementations that **`InitializeAsync`** must resolve.
   Rationale: **`LayerInstallerBase`** runs a layer’s **`IAsyncLayerInitializable`** instances **before** building **child** scopes. If **`LiveOpsService`** stayed on the Infra scope, its **`InitializeAsync`** would run **before** **`BootstrapCoreInstaller`** created the Core child, so **`IEnumerable<IGameClientModule>`** registered only on Core would **not** exist yet. Moving **LiveOps** registration to **Core** fixes ordering while keeping **Ugs** and **Cloud Code** on Infra; the Core scope’s resolver still resolves **`IUgs`** and **`ICloudCodeModuleService`** from the parent when those are registered on the parent scope (VContainer **LifetimeScope** child inheritance behavior—verify during implementation and adjust if this project uses a non-inheriting child scope).
-  Date/Author: 2026-03-21 / Agent
+  Author: Agent
 
 - Decision: At the **start** of **`LiveOpsService.InitializeAsync`**, ensure **UGS is initialized** before any Cloud Code call when **`IUgs`** is registered and implements **`IAsyncLayerInitializable`** (for example **`await ((IAsyncLayerInitializable)ugs).InitializeAsync(resolver, cancellationToken)`** or an equivalent idempotent gate). This guards against future changes that register **`LiveOpsService`** as **`IAsyncLayerInitializable`** on the **same** layer as **`Ugs`** (parallel **`Task.WhenAll`**); if **LiveOps** and **Ugs** always land on **different** layers as above, the extra await is still a **cheap idempotent** safety net.
   Rationale: **`LayerInstallerBase`** runs pending initializers in the **same** layer **in parallel**; Cloud Code requires UGS to be ready.
-  Date/Author: 2026-03-21 / Agent
+  Author: Agent
 
 ## Outcomes & Retrospective
 
@@ -169,16 +169,16 @@ Madbox uses **`GameDataRequest`** / **`GameDataResponse`** on the server; there 
 
 ---
 
-Revision: 2026-03-21 — Initial authoring from user request and comparison with Scaffold `GameModules` runtime and Madbox LiveOps backend/DTO layout.
+Revision: Initial authoring from user request and comparison with Scaffold `GameModules` runtime and Madbox LiveOps backend/DTO layout.
 
-Revision: 2026-03-21 — Marked ExecPlan authoring step complete in `Progress`.
+Revision: Marked ExecPlan authoring step complete in `Progress`.
 
-Revision: 2026-03-21 — Integrated initial `GameDataRequest` with `IAsyncLayerInitializable`, Core-vs-Infra layer ordering, Bootstrap adapter placement, and architecture note (implement interface, do not add Core → `Madbox.Scope` dependency on the GameModules runtime assembly).
+Revision: Integrated initial `GameDataRequest` with `IAsyncLayerInitializable`, Core-vs-Infra layer ordering, Bootstrap adapter placement, and architecture note (implement interface, do not add Core → `Madbox.Scope` dependency on the GameModules runtime assembly).
 
-Revision: 2026-03-21 — Dropped the separate Bootstrap adapter: **one Container-located concrete type** implements both `IGameModulesInitializationService` and `IAsyncLayerInitializable`; **`Madbox.GameModules.Container`** references **`Madbox.Scope`**; **`BootstrapCoreInstaller`** runs **`GameModulesInstaller`**.
+Revision: Dropped the separate Bootstrap adapter: **one Container-located concrete type** implements both `IGameModulesInitializationService` and `IAsyncLayerInitializable`; **`Madbox.GameModules.Container`** references **`Madbox.Scope`**; **`BootstrapCoreInstaller`** runs **`GameModulesInstaller`**.
 
-Revision: 2026-03-21 — **User direction:** No **`IGameModulesInitializationService`**. **`LiveOpsService`** implements **`IAsyncLayerInitializable`** and performs **`GameDataRequest`** + module fan-out. **`IGameClientModule`** defined in **`Madbox.LiveOps`**. **`LiveOpsInstaller`** moves to **`BootstrapCoreInstaller`** so **`InitializeAsync`** can resolve Core-registered modules; **`Madbox.LiveOps`** references **`Madbox.Scope`**.
+Revision: **User direction:** No **`IGameModulesInitializationService`**. **`LiveOpsService`** implements **`IAsyncLayerInitializable`** and performs **`GameDataRequest`** + module fan-out. **`IGameClientModule`** defined in **`Madbox.LiveOps`**. **`LiveOpsInstaller`** moves to **`BootstrapCoreInstaller`** so **`InitializeAsync`** can resolve Core-registered modules; **`Madbox.LiveOps`** references **`Madbox.Scope`**.
 
-Revision: 2026-03-21 — **Executed:** Implemented **`Madbox.GameModules`**, **`Madbox.Ads`**, **`LiveOpsService`** extensions, server **`ModuleKeys`** filter fix, docs, tests; **`LiveOpsServiceDispatch`** for analyzer compliance; **`Madbox.Bootstrap`** references **`Madbox.GameModules`** for **`AdsClientModule`** inheritance visibility.
+Revision: **Executed:** Implemented **`Madbox.GameModules`**, **`Madbox.Ads`**, **`LiveOpsService`** extensions, server **`ModuleKeys`** filter fix, docs, tests; **`LiveOpsServiceDispatch`** for analyzer compliance; **`Madbox.Bootstrap`** references **`Madbox.GameModules`** for **`AdsClientModule`** inheritance visibility.
 
-Revision: 2026-03-22 — **Superseded assembly split:** **`GameClientModuleBase<T>`** and **`GameClientModuleBaseTests`** moved into **`Madbox.LiveOps`** (`Assets/Scripts/Core/LiveOps/`); **`Madbox.GameModules`** assembly and **`Docs/Core/GameModules.md`** removed. Feature modules (**Ads**, **Tutorial**, **Level**) depend only on **`Madbox.LiveOps`**; no circular dependency because **`LiveOpsService`** does not reference concrete feature assemblies.
+Revision: **Superseded assembly split:** **`GameClientModuleBase<T>`** and **`GameClientModuleBaseTests`** moved into **`Madbox.LiveOps`** (`Assets/Scripts/Core/LiveOps/`); **`Madbox.GameModules`** assembly and **`Docs/Core/GameModules.md`** removed. Feature modules (**Ads**, **Tutorial**, **Level**) depend only on **`Madbox.LiveOps`**; no circular dependency because **`LiveOpsService`** does not reference concrete feature assemblies.

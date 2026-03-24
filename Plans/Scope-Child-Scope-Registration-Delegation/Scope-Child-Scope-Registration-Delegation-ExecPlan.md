@@ -12,10 +12,10 @@ The new behavior is observable when an initializer adds registrations (`service 
 
 ## Progress
 
-- [x] (2026-03-18 12:35Z) Authored initial ExecPlan with child registration delegation scope and milestone validation loop.
-- [x] (2026-03-18 13:12Z) Execute Milestone 1: Added Scope regression tests for delegated child registration behavior (`NextChildOnly`, `AllDescendants`, lifetime validation) and updated existing initializer tests to the new signature.
-- [x] (2026-03-18 13:21Z) Execute Milestone 2: Broke `IAsyncLayerInitializable` to use context+resolver, implemented delegated child registration replay in `LayeredScope`, and updated Addressables initializer integration.
-- [x] (2026-03-18 13:28Z) Execute Milestone 3: Updated `Docs/Infra/Scope.md` with signature and usage snippets, fixed analyzer diagnostics, and achieved clean `.agents/scripts/validate-changes.cmd`.
+- [x] Authored initial ExecPlan with child registration delegation scope and milestone validation loop.
+- [x] Execute Milestone 1: Added Scope regression tests for delegated child registration behavior (`NextChildOnly`, `AllDescendants`, lifetime validation) and updated existing initializer tests to the new signature.
+- [x] Execute Milestone 2: Broke `IAsyncLayerInitializable` to use context+resolver, implemented delegated child registration replay in `LayeredScope`, and updated Addressables initializer integration.
+- [x] Execute Milestone 3: Updated `Docs/Infra/Scope.md` with signature and usage snippets, fixed analyzer diagnostics, and achieved clean `.agents/scripts/validate-changes.cmd`.
 
 ## Surprises & Discoveries
 
@@ -32,16 +32,16 @@ The new behavior is observable when an initializer adds registrations (`service 
 
 - Decision: Break `IAsyncLayerInitializable` to a single required signature that includes both initialization context and `IObjectResolver`.
   Rationale: This removes parallel API paths and keeps one initializer entry point for all modules.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 - Decision: Store delegated registrations in a scope-owned in-memory list and replay them during child scope builder configuration.
   Rationale: This matches the requested flow (collect during async initialize, apply at child build/registration time) and keeps startup deterministic.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 - Decision: Use one context API that directly registers delegated entries instead of separate sink/definition abstraction layers.
   Rationale: A single context surface is easier to understand and reduces extra contracts while preserving explicit policy and type information.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 - Decision: Include `VContainer.Lifetime` in delegated registration APIs and enforce singleton-only lifetime for delegated instances.
   Rationale: This captures requested registration metadata while keeping container semantics explicit and safe.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 ## Outcomes & Retrospective
 
@@ -237,6 +237,6 @@ Dependency and boundary requirements:
 
 ## Revision Note
 
-2026-03-18: Initial ExecPlan created to deliver child scope registration delegation from async initializers.
-2026-03-18: Revised plan to use one breaking `IAsyncLayerInitializable` signature with `ILayerInitializationContext` + `IObjectResolver`, removed parallel initializer/sink API paths, and added concrete usage snippets.
-2026-03-18: Executed plan end-to-end with lifetime-aware delegated registration, updated tests/docs/asmdefs, and closed quality gates cleanly.
+Initial ExecPlan created to deliver child scope registration delegation from async initializers.
+Revised plan to use one breaking `IAsyncLayerInitializable` signature with `ILayerInitializationContext` + `IObjectResolver`, removed parallel initializer/sink API paths, and added concrete usage snippets.
+Executed plan end-to-end with lifetime-aware delegated registration, updated tests/docs/asmdefs, and closed quality gates cleanly.

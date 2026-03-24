@@ -12,15 +12,15 @@ A developer will be able to run battle tests and observe the same gameplay outco
 
 ## Progress
 
-- [x] (2026-03-18 13:25Z) Authored initial ExecPlan with phased migration strategy, explicit file targets, and validation commands.
-- [x] (2026-03-18 13:48Z) Updated flow model after review: commands no longer return result objects, attack/cooldown behavior moved to behavior list ticking, and player/enemy attack flow definitions rewritten.
-- [x] (2026-03-18 14:02Z) Updated enemy-attack ownership to presentation-driven confirmation model.
-- [x] (2026-03-18 14:15Z) Revised attack integration to direct behavior binding in prefab/view (no runtime attack-check request event) and added player auto-attack flow.
-- [x] (2026-03-18 15:10Z) Implemented Milestone 1/2/3/4 in runtime code: command-based routing, player attack migration, enemy-hit migration, projectile-based player auto-attack, and service cleanup.
-- [x] (2026-03-18 15:12Z) Added/updated Battle tests for projectile flow and preserved simulation coverage for existing win/lose rules.
-- [x] (2026-03-18 15:14Z) Analyzer diagnostics clean (`TOTAL:0`) and EditMode tests passing (`130/130`).
-- [x] (2026-03-18 15:33Z) Ran `.agents/scripts/validate-changes.cmd` with clean results: compilation PASS, EditMode PASS, PlayMode PASS, analyzers `TOTAL:0`.
-- [x] (2026-03-18 15:15Z) Updated `Outcomes & Retrospective` with delivered behavior and current environment blocker.
+- [x] Authored initial ExecPlan with phased migration strategy, explicit file targets, and validation commands.
+- [x] Updated flow model after review: commands no longer return result objects, attack/cooldown behavior moved to behavior list ticking, and player/enemy attack flow definitions rewritten.
+- [x] Updated enemy-attack ownership to presentation-driven confirmation model.
+- [x] Revised attack integration to direct behavior binding in prefab/view (no runtime attack-check request event) and added player auto-attack flow.
+- [x] Implemented Milestone 1/2/3/4 in runtime code: command-based routing, player attack migration, enemy-hit migration, projectile-based player auto-attack, and service cleanup.
+- [x] Added/updated Battle tests for projectile flow and preserved simulation coverage for existing win/lose rules.
+- [x] Analyzer diagnostics clean (`TOTAL:0`) and EditMode tests passing (`130/130`).
+- [x] Ran `.agents/scripts/validate-changes.cmd` with clean results: compilation PASS, EditMode PASS, PlayMode PASS, analyzers `TOTAL:0`.
+- [x] Updated `Outcomes & Retrospective` with delivered behavior and current environment blocker.
 
 ## Surprises & Discoveries
 
@@ -37,35 +37,35 @@ A developer will be able to run battle tests and observe the same gameplay outco
 
 - Decision: Keep three semantic message categories (`Intent`, `Command`, `DomainEvent`) but avoid inheritance where intent/command are treated as events.
   Rationale: Intents are requests, commands are executable actions, and events are immutable facts; conflating them causes loop and meaning ambiguity.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Introduce a small common marker (`IBattleMessage`) only for channel transport concerns, not domain semantics.
   Rationale: Supports unified plumbing without sacrificing type meaning.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Migrate incrementally by gameplay flow (attack first, then enemy hit) with parity tests at each step.
   Rationale: Reduces risk and preserves determinism while architecture changes.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Commands publish domain events during execution through the execution context; commands do not return result containers.
   Rationale: Keeps command contract simple and aligns with the requirement that events are the only byproduct channel.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Enemy runtime behavior processing is behavior-list driven; cooldown ticking is delegated to behaviors, and attack triggering is an explicit automatic intent.
   Rationale: Removes hardcoded cooldown logic from service and aligns behavior ownership with rich domain models.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Enemy attack resolution remains presentation-driven and uses direct behavior binding on prefab/view components. Runtime does not emit attack-check request events.
   Rationale: Runtime data layer cannot evaluate line-of-sight or physical blockers reliably; view/physics layer reads behavior readiness and confirms whether attack can connect.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Player auto-attack while idle follows the same presentation-driven pattern as enemy attack checks.
   Rationale: Keeps spatial checks and movement-state awareness in view while preserving authoritative state mutation in runtime commands.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Player auto-attack resolves via projectile lifecycle, not direct instant damage.
   Rationale: Projectile travel and collision are presentation simulation concerns; runtime applies authoritative damage only after hit-observed intent.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 ## Outcomes & Retrospective
 
@@ -368,7 +368,7 @@ Flow:
 9. `Game` forwards `PlayerAttackPerformedEvent` and `EnemyKilledEvent` through `EventTriggered`.
 10. `GameRuleEvaluator` determines completion from updated state on tick.
 
-Revision Note (2026-03-18): Initial ExecPlan created to implement the requested Intent-Command-Event architecture with rich domain models and staged migration safeguards.
-Revision Note (2026-03-18): Updated after review to remove command result return objects, define behavior-list-driven enemy cooldown/attack execution, rename attack command flow around validated intents and resolver commands, and add explicit player/enemy flow definitions (intent origin + event outputs + sequence).
-Revision Note (2026-03-18): Updated attack ownership model to direct behavior binding in prefab/view, removed runtime attack-check request events, and added player idle auto-attack flow using the same view-confirmed intent pattern.
-Revision Note (2026-03-18): Added projectile lifecycle semantics for player idle auto-attack so hit resolution is not treated as direct damage.
+Revision Note : Initial ExecPlan created to implement the requested Intent-Command-Event architecture with rich domain models and staged migration safeguards.
+Revision Note : Updated after review to remove command result return objects, define behavior-list-driven enemy cooldown/attack execution, rename attack command flow around validated intents and resolver commands, and add explicit player/enemy flow definitions (intent origin + event outputs + sequence).
+Revision Note : Updated attack ownership model to direct behavior binding in prefab/view, removed runtime attack-check request events, and added player idle auto-attack flow using the same view-confirmed intent pattern.
+Revision Note : Added projectile lifecycle semantics for player idle auto-attack so hit resolution is not treated as direct damage.

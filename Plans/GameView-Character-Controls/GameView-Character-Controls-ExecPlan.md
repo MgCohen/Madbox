@@ -14,9 +14,9 @@ The goal is to prove that the current scene setup can drive a basic playable cha
 
 ## Progress
 
-- [x] (2026-03-19 18:24Z) Authored initial ExecPlan with milestone order aligned to requested scope: basic controls first, visual behavior mapping next, intent split last.
-- [x] (2026-03-19 18:34Z) Execute Milestone 1: Implemented `VirtualJoystickInput` + `PlayerMovementViewBehavior` and `MainScene` auto-wiring so drag direction drives hero movement and walk/idle animation switching.
-- [x] (2026-03-19 18:34Z) Execute Milestone 2: Implemented `PlayerAttackAnimationBehavior` (animation-only trigger path with debug key) plus tests validating attack lock trigger behavior.
+- [x] Authored initial ExecPlan with milestone order aligned to requested scope: basic controls first, visual behavior mapping next, intent split last.
+- [x] Execute Milestone 1: Implemented `VirtualJoystickInput` + `PlayerMovementViewBehavior` and `MainScene` auto-wiring so drag direction drives hero movement and walk/idle animation switching.
+- [x] Execute Milestone 2: Implemented `PlayerAttackAnimationBehavior` (animation-only trigger path with debug key) plus tests validating attack lock trigger behavior.
 - [ ] Execute Milestone 3: Add lightweight player behavior-definition -> view-component mapper (single registration dictionary in view/app layer).
 - [ ] Execute Milestone 4: Introduce input-intent separation so joystick publishes move intent and movement executes from consumed intent.
 - [ ] Execute Milestone 5: Add/update EditMode and PlayMode tests, run `.agents/scripts/validate-changes.cmd` until clean, and update docs.
@@ -39,15 +39,15 @@ The goal is to prove that the current scene setup can drive a basic playable cha
 
 - Decision: Keep this implementation in view/app-facing modules only (`Assets/Scripts/App/*` or dedicated view-side modules), and do not place Unity presentation logic in `Core` gameplay modules.
   Rationale: Matches architecture invariants and the explicit request to keep this visual integration out of `Game` core logic.
-  Date/Author: 2026-03-19 / Codex + User
+  Author: Codex + User
 
 - Decision: Execute in four functional milestones where each one is independently playable or testable.
   Rationale: Supports quick validation and keeps sample scope small.
-  Date/Author: 2026-03-19 / Codex + User
+  Author: Codex + User
 
 - Decision: If a milestone is blocked by missing non-visual contracts or modules, pause and ask the user instead of inventing new modules.
   Rationale: Explicit request to avoid creating new modules unless needed and confirmed.
-  Date/Author: 2026-03-19 / Codex + User
+  Author: Codex + User
 
 ## Outcomes & Retrospective
 
@@ -162,5 +162,5 @@ Mandatory dependency rules for this work:
 - Core modules remain Unity-agnostic and should only receive intents/events through existing contracts.
 - Do not introduce new `#pragma warning disable` directives without explicit user approval in this thread.
 
-Revision Note (2026-03-19 / Codex): Created initial ExecPlan for phased visual character controls integration: joystick movement and walk animation first, animation-only attack second, behavior mapping third, and input-intent separation last.
-Revision Note (2026-03-19 / Codex): Marked Milestones 1 and 2 complete after implementing view-side joystick movement, walk/idle animation switching, animation-only attack behavior, and focused EditMode/PlayMode validation.
+Revision Note (Codex): Created initial ExecPlan for phased visual character controls integration: joystick movement and walk animation first, animation-only attack second, behavior mapping third, and input-intent separation last.
+Revision Note (Codex): Marked Milestones 1 and 2 complete after implementing view-side joystick movement, walk/idle animation switching, animation-only attack behavior, and focused EditMode/PlayMode validation.

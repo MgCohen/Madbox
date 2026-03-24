@@ -12,14 +12,14 @@ The visible proof will be EditMode tests that drive `Game` with intents such as 
 
 ## Progress
 
-- [x] (2026-03-19 00:49Z) Created this ExecPlan at `Plans/Core-Domain-Model-Expansion/Core-Domain-Model-Expansion-ExecPlan.md` and aligned scope to domain-only expansion (no visual layer work).
-- [x] (2026-03-19 01:08Z) Revised scope after review: removed heavy guard/validation and removed complex interaction logic from pure C# domain scope.
-- [x] (2026-03-19 01:09Z) Execute Milestone 1: Added `WeaponId`, `WeaponProfile`, baseline weapon presets, expanded `Player` equipped-weapon state + equip API, and added `PlayerWeaponTests` (3 tests).
-- [x] (2026-03-19 01:12Z) Ran required milestone quality gate: `.agents/scripts/validate-changes.cmd` passed (`TOTAL:0`, all EditMode/PlayMode tests green).
-- [x] (2026-03-19 01:45Z) Execute Milestone 2: Added minimal movement/target state and attack-data surface to `Player` (`MovementSpeed`, `IsMoving`, `SelectedTargetId`, weapon-derived attack data).
-- [x] (2026-03-19 01:45Z) Execute Milestone 3: Added new battle intents/events and command routing for equip/movement/target/auto-attack-data update flow from component simulation.
-- [x] (2026-03-19 01:45Z) Execute Milestone 4: Added spawn/archetype definitions and spawn event contracts without world-space or planner logic.
-- [x] (2026-03-19 01:45Z) Execute Milestone 5: Added focused contract tests and completed full quality loop with clean gate (`validate-changes.cmd` TOTAL:0).
+- [x] Created this ExecPlan at `Plans/Core-Domain-Model-Expansion/Core-Domain-Model-Expansion-ExecPlan.md` and aligned scope to domain-only expansion (no visual layer work).
+- [x] Revised scope after review: removed heavy guard/validation and removed complex interaction logic from pure C# domain scope.
+- [x] Execute Milestone 1: Added `WeaponId`, `WeaponProfile`, baseline weapon presets, expanded `Player` equipped-weapon state + equip API, and added `PlayerWeaponTests` (3 tests).
+- [x] Ran required milestone quality gate: `.agents/scripts/validate-changes.cmd` passed (`TOTAL:0`, all EditMode/PlayMode tests green).
+- [x] Execute Milestone 2: Added minimal movement/target state and attack-data surface to `Player` (`MovementSpeed`, `IsMoving`, `SelectedTargetId`, weapon-derived attack data).
+- [x] Execute Milestone 3: Added new battle intents/events and command routing for equip/movement/target/auto-attack-data update flow from component simulation.
+- [x] Execute Milestone 4: Added spawn/archetype definitions and spawn event contracts without world-space or planner logic.
+- [x] Execute Milestone 5: Added focused contract tests and completed full quality loop with clean gate (`validate-changes.cmd` TOTAL:0).
 
 ## Surprises & Discoveries
 
@@ -48,15 +48,15 @@ The visible proof will be EditMode tests that drive `Game` with intents such as 
 
 - Decision: Place weapon and player-combat state models in `Madbox.Battle` runtime first, instead of creating a new module now.
   Rationale: this keeps the first domain iteration small and lets us validate behavior with existing `Madbox.Battle.Tests`; extraction to a dedicated weapons module can happen after contracts stabilize.
-  Date/Author: 2026-03-19 / Codex.
+  Author: Codex.
 
 - Decision: Keep movement and targeting in core as minimal state/definition surfaces, not full decision logic.
   Rationale: movement/collision checks are view-side. Core should consume intents/events and keep only the data needed by simulation components.
-  Date/Author: 2026-03-19 / Codex.
+  Author: Codex.
 
 - Decision: Model spawn in this phase as definitions/contracts only, without randomization algorithms in core.
   Rationale: this phase is a modeling baseline; complex world interaction and spatial logic belong to component simulation.
-  Date/Author: 2026-03-19 / Codex.
+  Author: Codex.
 
 ## Outcomes & Retrospective
 
@@ -213,6 +213,6 @@ Dependency constraints to preserve:
 - Keep explicit `.asmdef` boundaries intact and analyzer compliant.
 - Do not couple new domain types to presentation or scene objects.
 
-Plan revision note: 2026-03-19 - Initial ExecPlan authored to expand core domain model for weapons, player combat state, baseline targeting/movement/spawn behaviors, and expected intents/events before visual integration.
-Plan revision note: 2026-03-19 - Revised after review to keep core scope lightweight: minimal behavior definitions/state, no heavy validation, and no complex interaction logic in pure C#.
-Plan revision note: 2026-03-19 - Executed Milestones 2-5, added intent/event command pipeline and spawn definitions/contracts, updated tests/docs, and recorded final clean quality gate evidence.
+Plan revision note: Initial ExecPlan authored to expand core domain model for weapons, player combat state, baseline targeting/movement/spawn behaviors, and expected intents/events before visual integration.
+Plan revision note: Revised after review to keep core scope lightweight: minimal behavior definitions/state, no heavy validation, and no complex interaction logic in pure C#.
+Plan revision note: Executed Milestones 2-5, added intent/event command pipeline and spawn definitions/contracts, updated tests/docs, and recorded final clean quality gate evidence.

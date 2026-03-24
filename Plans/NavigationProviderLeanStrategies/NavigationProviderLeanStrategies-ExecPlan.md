@@ -14,10 +14,10 @@ The goal is strict simplification: minimum code, minimum abstractions, no extra 
 
 ## Progress
 
-- [x] (2026-03-21 00:00Z) Authored ExecPlan with lean internal strategy refactor scope, non-blocking group-load correction, and decision analysis for `NavigationPoint` abstraction.
-- [x] (2026-03-21) Execute Milestone 1: Add/adjust focused regression coverage for non-blocking sync group load behavior. Covered by `Load_ByLabel_ReturnsImmediately_AndCompletesInBackground` in `AddressablesGatewayTests.cs`.
-- [x] (2026-03-21) Execute Milestone 2: Introduce internal strategy chain in `NavigationProvider` with minimum interfaces and no additional invariant validation. Shipped as `INavigationPointStrategy` with `ContextNavigationPointStrategy`, `BufferNavigationPointStrategy`, `AddressablesNavigationPointStrategy` (same contract as planned `*Source` types).
-- [x] (2026-03-21) Execute Milestone 3: Apply Addressables group sync correction and keep behavior parity for existing load/release semantics. `Load<T>(AssetLabelReference)` returns `AssetGroupHandle` immediately; `CompleteGroupLoadAsync` completes label load in background.
+- [x] Authored ExecPlan with lean internal strategy refactor scope, non-blocking group-load correction, and decision analysis for `NavigationPoint` abstraction.
+- [x] Execute Milestone 1: Add/adjust focused regression coverage for non-blocking sync group load behavior. Covered by `Load_ByLabel_ReturnsImmediately_AndCompletesInBackground` in `AddressablesGatewayTests.cs`.
+- [x] Execute Milestone 2: Introduce internal strategy chain in `NavigationProvider` with minimum interfaces and no additional invariant validation. Shipped as `INavigationPointStrategy` with `ContextNavigationPointStrategy`, `BufferNavigationPointStrategy`, `AddressablesNavigationPointStrategy` (same contract as planned `*Source` types).
+- [x] Execute Milestone 3: Apply Addressables group sync correction and keep behavior parity for existing load/release semantics. `Load<T>(AssetLabelReference)` returns `AssetGroupHandle` immediately; `CompleteGroupLoadAsync` completes label load in background.
 - [ ] Execute Milestone 4: Run validation gate and update documentation minimally.
 
 ## Surprises & Discoveries
@@ -35,15 +35,15 @@ The goal is strict simplification: minimum code, minimum abstractions, no extra 
 
 - Decision: Use internal strategy chain in `NavigationProvider` with a tiny internal interface and ordered list.
   Rationale: Reduces cognitive load in `GetNavigationPoint` without introducing public-facing abstractions.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Keep strategy-level validation minimal and rely on existing `NavigationController` constructor checks and provider-level guard entry.
   Rationale: User requested minimum complexity and no extra validation overhead in internal-only classes.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 - Decision: Do not introduce `NavigationPoint` inheritance in this milestone.
   Rationale: Current `NavigationPoint` already supports both ready (scene/buffer) and pending (addressables) flows with minimal state; splitting into abstract/derived types increases file count and branching pressure with low immediate payoff.
-  Date/Author: 2026-03-21 / Codex
+  Author: Codex
 
 ## Outcomes & Retrospective
 
@@ -185,6 +185,6 @@ Reasoning:
 
 ---
 
-Revision Note (2026-03-21 / Codex): Created initial ExecPlan for lean internal strategy refactor in `NavigationProvider` plus non-blocking `AddressablesGateway` sync-group correction, with explicit minimalism constraints and `NavigationPoint` abstraction decision.
+Revision Note (Codex): Created initial ExecPlan for lean internal strategy refactor in `NavigationProvider` plus non-blocking `AddressablesGateway` sync-group correction, with explicit minimalism constraints and `NavigationPoint` abstraction decision.
 
-Revision Note (2026-03-21): Progress updated — Milestones 1–3 marked complete against codebase; Surprises/Outcomes aligned with implementation; `INavigationPointStrategy` naming noted. Milestone 4 pending.
+Revision Note : Progress updated — Milestones 1–3 marked complete against codebase; Surprises/Outcomes aligned with implementation; `INavigationPointStrategy` naming noted. Milestone 4 pending.

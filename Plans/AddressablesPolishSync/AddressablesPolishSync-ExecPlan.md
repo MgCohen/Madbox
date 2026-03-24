@@ -14,8 +14,8 @@ This plan also keeps the previously requested polish scope in one track: shared 
 
 ## Progress
 
-- [x] (2026-03-18 18:20Z) Authored initial polish-and-sync ExecPlan from current Addressables runtime state and user requirements.
-- [x] (2026-03-18 18:49Z) Revised ExecPlan to include Asset-layer bootstrap revamp, single preload file flow, and child-scope delegated registration from Addressables async initialization.
+- [x] Authored initial polish-and-sync ExecPlan from current Addressables runtime state and user requirements.
+- [x] Revised ExecPlan to include Asset-layer bootstrap revamp, single preload file flow, and child-scope delegated registration from Addressables async initialization.
 - [ ] Execute Milestone 1: Introduce Asset bootstrap layer before Infra and move Addressables installer/initializer ownership there.
 - [ ] Execute Milestone 2: Promote preload identifier to one shared source-of-truth constant and convert preload discovery to one preload definition asset file.
 - [ ] Execute Milestone 3: Add regression test for "multiple wrappers loaded, one invalid entry" and verify fail-before/fix/pass-after.
@@ -44,27 +44,27 @@ This plan also keeps the previously requested polish scope in one track: shared 
 
 - Decision: Introduce `BootstrapAssetInstaller` and place it before `BootstrapInfraInstaller` in `BootstrapScope.BuildLayerInstallers()`.
   Rationale: Makes asset warmup and delegated registrations available to Infra scope startup deterministically.
-  Date/Author: 2026-03-18 / Codex + User direction
+  Author: Codex + User direction
 
 - Decision: Keep Addressables runtime assembly location unchanged for this revamp; change startup ownership by layer ordering and installer wiring first.
   Rationale: Delivers behavior quickly with low migration risk; physical module relocation can be a later refactor if still needed.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Use one preload definition asset file as startup input instead of runtime label discovery for multiple wrapper files.
   Rationale: User requested a single preload file and deterministic startup source.
-  Date/Author: 2026-03-18 / Codex + User direction
+  Author: Codex + User direction
 
 - Decision: Delegate preloaded assets to child scopes using `RegisterInstanceForChild(serviceType, instance, Lifetime.Singleton, policy)`.
   Rationale: Enables DI-native consumption by dependent services without Addressables coupling.
-  Date/Author: 2026-03-18 / Codex + User direction
+  Author: Codex + User direction
 
 - Decision: Use `ChildScopeDelegationPolicy.AllDescendants` by default for preloaded asset instances.
   Rationale: Ensures readiness is available not only to immediate Infra child but also to later layers unless explicitly narrowed.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Keep async gateway methods as-is and add deferred synchronous handle methods additively.
   Rationale: Backward-compatible API expansion.
-  Date/Author: 2026-03-18 / Codex + User direction
+  Author: Codex + User direction
 
 ## Outcomes & Retrospective
 
@@ -351,5 +351,5 @@ Keep asmdef dependencies explicit and analyzer-clean.
 
 ---
 
-Revision Note (2026-03-18 / Codex): Created initial polish-focused plan for constants, regression test, and deferred sync handle API.
-Revision Note (2026-03-18 / Codex): Expanded plan with Asset-layer bootstrap revamp, single preload file startup, and child-scope instance delegation during async initialization.
+Revision Note (Codex): Created initial polish-focused plan for constants, regression test, and deferred sync handle API.
+Revision Note (Codex): Expanded plan with Asset-layer bootstrap revamp, single preload file startup, and child-scope instance delegation during async initialization.

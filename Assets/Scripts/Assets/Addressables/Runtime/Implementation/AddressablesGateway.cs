@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Madbox.Addressables.Contracts;
 using Madbox.Scope.Contracts;
 using UnityEngine.AddressableAssets;
+using UnityAddressables = UnityEngine.AddressableAssets.Addressables;
 using VContainer;
 
 namespace Madbox.Addressables
@@ -98,12 +99,31 @@ namespace Madbox.Addressables
             }
 
             UnityEngine.Debug.Log($"[AddressablesGateway] Instance {this.GetHashCode()} is triggering Catalog Sync...");
+            await EnsureAddressablesRuntimeInitializedAsync(cancellationToken);
             await RunCatalogSyncAsync(cancellationToken);
 
             lock (initSync)
             {
                 initialized = true;
                 UnityEngine.Debug.Log($"[AddressablesGateway] Instance {this.GetHashCode()} set initialized=true.");
+            }
+        }
+
+        private static async Task EnsureAddressablesRuntimeInitializedAsync(CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var handle = UnityAddressables.InitializeAsync();
+            try
+            {
+                await handle.Task;
+            }
+            finally
+            {
+                // InitializeAsync may auto-invalidate the handle when the operation completes; Release throws if the handle is stale.
+                if (handle.IsValid())
+                {
+                    UnityAddressables.Release(handle);
+                }
             }
         }
 

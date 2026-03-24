@@ -6,27 +6,28 @@ namespace Madbox.Enemies
 {
     /// <summary>
     /// World-space health bar driven by <see cref="Damageable"/> on the same enemy hierarchy.
-    /// Builds UI at runtime if references are unset.
+    /// Assign <see cref="healthBarUiPrefab"/> (or serialized <see cref="healthSlider"/> / <see cref="worldCanvas"/>)
+    /// so UI is authored in the editor instead of built at runtime.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class EnemyWorldHealthBarView : MonoBehaviour
     {
-        private const float BarWorldWidth = 1.0f;
-
-        private const float BarWorldHeight = 0.12f;
-
         private const float VerticalOffset = 1.35f;
+
+        private const float BarRootScale = 0.01f;
+
+        [SerializeField]
+        [Tooltip("Prefab root must include a world-space Canvas and a UI Slider (fill only) for HP.")]
+        private GameObject healthBarUiPrefab;
 
         [SerializeField]
         private Damageable damageable;
 
         [SerializeField]
-        private RectTransform fillRect;
+        private Slider healthSlider;
 
         [SerializeField]
         private Canvas worldCanvas;
-
-        private float fullFillWidth;
 
         private void Awake()
         {
@@ -35,14 +36,64 @@ namespace Madbox.Enemies
                 damageable = GetComponentInChildren<Damageable>(true);
             }
 
-            if (worldCanvas == null || fillRect == null)
+            if (healthSlider == null)
             {
-                BuildRuntimeBar();
+                if (worldCanvas != null)
+                {
+                    healthSlider = worldCanvas.GetComponentInChildren<Slider>(true);
+                }
+
+                if (healthSlider == null && healthBarUiPrefab != null)
+                {
+                    InstantiateHealthBarFromPrefab();
+                }
             }
 
-            if (fillRect != null)
+            if (healthSlider == null)
             {
-                fullFillWidth = fillRect.sizeDelta.x;
+                Debug.LogError(
+                    $"{nameof(EnemyWorldHealthBarView)} on {name}: assign {nameof(healthBarUiPrefab)} or wire {nameof(worldCanvas)} with a {nameof(Slider)}, or assign {nameof(healthSlider)}.",
+                    this);
+            }
+            else
+            {
+                healthSlider.minValue = 0f;
+                healthSlider.maxValue = 1f;
+                healthSlider.wholeNumbers = false;
+                healthSlider.interactable = false;
+            }
+        }
+
+        private void InstantiateHealthBarFromPrefab()
+        {
+            GameObject root = Instantiate(healthBarUiPrefab, transform, false);
+            root.name = healthBarUiPrefab.name;
+            Transform t = root.transform;
+            t.localPosition = new Vector3(0f, VerticalOffset, 0f);
+            t.localRotation = Quaternion.identity;
+            t.localScale = Vector3.one * BarRootScale;
+
+            worldCanvas = root.GetComponent<Canvas>();
+            if (worldCanvas == null)
+            {
+                worldCanvas = root.GetComponentInChildren<Canvas>(true);
+            }
+
+            if (worldCanvas != null)
+            {
+                worldCanvas.renderMode = RenderMode.WorldSpace;
+                if (Camera.main != null)
+                {
+                    worldCanvas.worldCamera = Camera.main;
+                }
+            }
+
+            healthSlider = root.GetComponentInChildren<Slider>(true);
+            if (healthSlider == null)
+            {
+                Debug.LogError(
+                    $"{nameof(EnemyWorldHealthBarView)}: prefab '{healthBarUiPrefab.name}' must contain a {nameof(Slider)} (e.g. HP fill).",
+                    this);
             }
         }
 
@@ -73,14 +124,29 @@ namespace Madbox.Enemies
                 Transform cam = Camera.main != null ? Camera.main.transform : null;
                 if (cam != null)
                 {
-                    Vector3 toCam = cam.position - worldCanvas.transform.position;
-                    toCam.y = 0f;
-                    if (toCam.sqrMagnitude > 0.0001f)
-                    {
-                        worldCanvas.transform.rotation = Quaternion.LookRotation(-toCam.normalized, Vector3.up);
-                    }
+                    worldCanvas.transform.rotation = BillboardRotationTowardsCamera(
+                        worldCanvas.transform.position,
+                        cam.position,
+                        cam.up);
                 }
             }
+        }
+
+        /// <summary>
+        /// Full camera-facing billboard: canvas forward aligns with view direction (bar toward camera), roll follows camera up.
+        /// </summary>
+        public static Quaternion BillboardRotationTowardsCamera(
+            Vector3 barWorldPosition,
+            Vector3 cameraPosition,
+            Vector3 cameraUp)
+        {
+            Vector3 toCam = cameraPosition - barWorldPosition;
+            if (toCam.sqrMagnitude <= 0.0001f)
+            {
+                return Quaternion.identity;
+            }
+
+            return Quaternion.LookRotation(toCam.normalized, cameraUp);
         }
 
         private void OnHealthChanged(object _, System.EventArgs __)
@@ -90,69 +156,19 @@ namespace Madbox.Enemies
 
         private void RefreshBar()
         {
-            if (damageable == null || fillRect == null)
+            if (damageable == null || healthSlider == null)
             {
                 return;
             }
 
             float max = damageable.MaxHp;
             float t = max > 0f ? Mathf.Clamp01(damageable.CurrentHp / max) : 0f;
-            Vector2 size = fillRect.sizeDelta;
-            size.x = fullFillWidth * t;
-            fillRect.sizeDelta = size;
+            healthSlider.SetValueWithoutNotify(t);
 
             if (worldCanvas != null)
             {
                 worldCanvas.enabled = damageable.IsAlive && max > 0f;
             }
-        }
-
-        private void BuildRuntimeBar()
-        {
-            var canvasGo = new GameObject("EnemyHealthBarCanvas");
-            canvasGo.transform.SetParent(transform, false);
-            canvasGo.transform.localPosition = new Vector3(0f, VerticalOffset, 0f);
-            canvasGo.transform.localRotation = Quaternion.identity;
-            canvasGo.transform.localScale = Vector3.one * 0.01f;
-
-            worldCanvas = canvasGo.AddComponent<Canvas>();
-            worldCanvas.renderMode = RenderMode.WorldSpace;
-            RectTransform canvasRect = canvasGo.GetComponent<RectTransform>();
-            canvasRect.sizeDelta = new Vector2(BarWorldWidth * 100f, BarWorldHeight * 100f);
-
-            canvasGo.AddComponent<CanvasScaler>();
-            canvasGo.AddComponent<GraphicRaycaster>();
-
-            var bgGo = new GameObject("Background");
-            bgGo.transform.SetParent(canvasGo.transform, false);
-            RectTransform bgRt = bgGo.AddComponent<RectTransform>();
-            bgRt.anchorMin = Vector2.zero;
-            bgRt.anchorMax = Vector2.one;
-            bgRt.offsetMin = Vector2.zero;
-            bgRt.offsetMax = Vector2.zero;
-            Image bgImage = bgGo.AddComponent<Image>();
-            bgImage.sprite = CreateUiSprite();
-            bgImage.color = new Color(0.15f, 0.15f, 0.15f, 0.85f);
-
-            var fillGo = new GameObject("Fill");
-            fillGo.transform.SetParent(canvasGo.transform, false);
-            fillRect = fillGo.AddComponent<RectTransform>();
-            fillRect.anchorMin = new Vector2(0f, 0f);
-            fillRect.anchorMax = new Vector2(0f, 1f);
-            fillRect.pivot = new Vector2(0f, 0.5f);
-            fillRect.sizeDelta = new Vector2(BarWorldWidth * 100f - 8f, BarWorldHeight * 100f - 8f);
-            fillRect.anchoredPosition = new Vector2(4f, 0f);
-            Image fillImage = fillGo.AddComponent<Image>();
-            fillImage.sprite = CreateUiSprite();
-            fillImage.color = new Color(0.25f, 0.85f, 0.35f, 0.95f);
-
-            fullFillWidth = fillRect.sizeDelta.x;
-        }
-
-        private static Sprite CreateUiSprite()
-        {
-            Texture2D tex = Texture2D.whiteTexture;
-            return Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
         }
     }
 }

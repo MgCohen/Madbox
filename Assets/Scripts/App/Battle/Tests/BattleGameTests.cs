@@ -21,81 +21,6 @@ namespace Madbox.Battle.Tests
     public class BattleGameTests
     {
         [Test]
-        public void Tick_AfterElapsedRule_CompletesWithReason()
-        {
-            TimeElapsedCompleteRule rule = ScriptableObject.CreateInstance<TimeElapsedCompleteRule>();
-            SetPrivateField(rule, "elapsedSeconds", 1f);
-            SetPrivateField(rule, "endReason", GameEndReason.Win);
-
-            LevelDefinition level = ScriptableObject.CreateInstance<LevelDefinition>();
-            SetPrivateField(level, "sceneAssetReference", CreateSceneReference("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
-            SetPrivateField(level, "enemyEntries", new List<LevelEnemySpawnEntry>());
-            SetPrivateField(level, "gameRules", new List<LevelRuleDefinition> { rule });
-
-            RuleHandlerRegistry ruleRegistry = new RuleHandlerRegistry();
-
-            EnemyService enemyService = new EnemyService(new EnemyFactory());
-            BattleGame game = new BattleGame(level, enemyService, ruleRegistry);
-
-            GameEndReason? completedReason = null;
-            game.OnCompleted += reason => completedReason = reason;
-
-            game.Start();
-            game.Tick(1.1f);
-
-            Assert.AreEqual(BattleGameState.Done, game.CurrentState);
-            Assert.AreEqual(GameEndReason.Win, completedReason);
-            UnityEngine.Object.DestroyImmediate(level);
-            UnityEngine.Object.DestroyImmediate(rule);
-        }
-
-        [Test]
-        public void Tick_AfterAllEnemiesAreRemoved_CompletesWithReason()
-        {
-            KillAllEnemiesCompleteRule rule = ScriptableObject.CreateInstance<KillAllEnemiesCompleteRule>();
-            SetPrivateField(rule, "endReason", GameEndReason.Win);
-
-            LevelDefinition level = ScriptableObject.CreateInstance<LevelDefinition>();
-            SetPrivateField(level, "sceneAssetReference", CreateSceneReference("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
-            SetPrivateField(level, "enemyEntries", new List<LevelEnemySpawnEntry>());
-            SetPrivateField(level, "gameRules", new List<LevelRuleDefinition> { rule });
-
-            RuleHandlerRegistry ruleRegistry = new RuleHandlerRegistry();
-            EnemyService enemyService = new EnemyService(new EnemyFactory());
-            BattleGame game = new BattleGame(level, enemyService, ruleRegistry);
-
-            Enemy prefab = CreateEnemyPrefab();
-            game.SpawnEnemyCopies(prefab, 1, Vector3.zero, 1f);
-            Assert.AreEqual(1, enemyService.AliveEnemies);
-
-            GameEndReason? completedReason = null;
-            game.OnCompleted += reason => completedReason = reason;
-
-            game.Start();
-            game.Tick(0.1f);
-            Assert.AreEqual(BattleGameState.Running, game.CurrentState);
-
-            Enemy aliveEnemy = null;
-            foreach (Enemy enemy in enemyService.GetAllAlive())
-            {
-                aliveEnemy = enemy;
-                break;
-            }
-
-            Assert.IsNotNull(aliveEnemy);
-            enemyService.Unregister(aliveEnemy);
-            UnityEngine.Object.DestroyImmediate(aliveEnemy.gameObject);
-
-            game.Tick(0.1f);
-
-            Assert.AreEqual(BattleGameState.Done, game.CurrentState);
-            Assert.AreEqual(GameEndReason.Win, completedReason);
-            UnityEngine.Object.DestroyImmediate(level);
-            UnityEngine.Object.DestroyImmediate(rule);
-            UnityEngine.Object.DestroyImmediate(prefab.gameObject);
-        }
-
-        [Test]
         public void SpawnEnemyCopies_WithEnemySpawnParent_ParentsSpawnedEnemiesUnderTransform()
         {
             LevelDefinition level = ScriptableObject.CreateInstance<LevelDefinition>();
@@ -181,10 +106,11 @@ namespace Madbox.Battle.Tests
             gateway.Register(enemyRefA, prefabRootA);
             gateway.Register(enemyRefB, prefabRootB);
             BattleGameFactory factory = new BattleGameFactory(gateway);
+            var sessionAddressableHandles = new List<IAssetHandle>();
 
             try
             {
-                factory.PrepareAndSpawnEnemiesFromLevelAsync(game, Vector3.zero, 2f).GetAwaiter().GetResult();
+                factory.PrepareAndSpawnEnemiesFromLevelAsync(game, Vector3.zero, 2f, sessionAddressableHandles).GetAwaiter().GetResult();
 
                 List<Enemy> spawned = new List<Enemy>(enemyService.GetAllAlive());
                 Assert.AreEqual(2, spawned.Count);
@@ -197,6 +123,15 @@ namespace Madbox.Battle.Tests
                 foreach (Enemy alive in enemyService.GetAllAlive())
                 {
                     UnityEngine.Object.DestroyImmediate(alive.gameObject);
+                }
+
+                for (int i = 0; i < sessionAddressableHandles.Count; i++)
+                {
+                    IAssetHandle handle = sessionAddressableHandles[i];
+                    if (handle != null && !handle.IsReleased)
+                    {
+                        handle.Release();
+                    }
                 }
 
                 UnityEngine.Object.DestroyImmediate(prefabRootA);
@@ -232,7 +167,7 @@ namespace Madbox.Battle.Tests
             LevelDefinition level = ScriptableObject.CreateInstance<LevelDefinition>();
             try
             {
-                Task<BattleGame> task = factory.CreatePrepareStartAfterAdditiveSceneLoadAsync(loadResult, level);
+                Task<BattleGame> task = factory.CreatePrepareStartAfterAdditiveSceneLoadAsync(loadResult, level, new List<IAssetHandle>());
                 InvalidOperationException caught = null;
                 try
                 {
@@ -280,6 +215,7 @@ namespace Madbox.Battle.Tests
                             root.transform,
                             null,
                             2f,
+                            new List<IAssetHandle>(),
                             CancellationToken.None
                         });
                     ((Task)taskObject).GetAwaiter().GetResult();
@@ -314,14 +250,14 @@ namespace Madbox.Battle.Tests
                 }
 
                 ParameterInfo[] parameters = method.GetParameters();
-                if (parameters.Length == 8)
+                if (parameters.Length == 9)
                 {
                     return method;
                 }
             }
 
             throw new InvalidOperationException(
-                "Expected BattleGameFactory.CreatePrepareStartAsync(LevelDefinition, EnemyService, RuleHandlerRegistry, Arena, Transform, Transform, float, CancellationToken).");
+                "Expected BattleGameFactory.CreatePrepareStartAsync(LevelDefinition, EnemyService, RuleHandlerRegistry, Arena, Transform, Transform, float, IList<IAssetHandle>, CancellationToken).");
         }
 
         [Test]

@@ -205,9 +205,7 @@ Use this checklist in milestone reviews:
 - Quality decision: `PASS`, `PASS WITH RISK`, or `FAIL`.
 - Required actions before completion:
 
-## Repository Coverage Baseline (2026-03-16)
-
-This baseline was captured from current test attributes (`[Test]` + `[UnityTest]`) and module source size to guide prioritization.
+## Repository Coverage Baseline This baseline was captured from current test attributes (`[Test]` + `[UnityTest]`) and module source size to guide prioritization.
 
 - `App/Bootstrap`: 2 runtime files, 6 tests (includes PlayMode smoke).
 - `App/MainMenu`: 2 runtime files, 8 tests.

@@ -14,14 +14,14 @@ This slice intentionally validates flow and integration, not visuals. It proves 
 
 ## Progress
 
-- [x] (2026-03-18 21:45Z) Authored initial ExecPlan with module boundaries, service flow, editor-asset authoring steps, and acceptance criteria for the white-box loop.
-- [x] (2026-03-19 01:20Z) Execute Milestone 1: Created `App/GameView` runtime/container/tests module and added `Docs/App/GameView.md`.
-- [x] (2026-03-19 01:24Z) Execute Milestone 2: Added `ILevelService`, `IGameService`, `IGameSession`, runtime implementations, and bootstrap DI registration.
-- [x] (2026-03-19 01:27Z) Execute Milestone 3: Extended Main Menu with Start Game button and `StartGame()` navigation command.
-- [x] (2026-03-19 01:31Z) Execute Milestone 4: Implemented `GameViewModel` + `GameView` with live game-state label and Complete-button done gate.
-- [x] (2026-03-19 01:34Z) Execute Milestone 5: Added `GameView` navigation config + prefab and minimum sample `WhiteBoxEnemy`/`WhiteBoxLevel` assets; registered addressables keys.
-- [x] (2026-03-19 01:39Z) Execute Milestone 6: Added/updated EditMode + PlayMode tests including full loop smoke (`BootstrapWhiteBoxLoopPlayModeTests`).
-- [x] (2026-03-19 01:44Z) Execute Milestone 7: Ran `.agents/scripts/validate-changes.cmd` clean (EditMode 180/180, PlayMode 3/3, analyzers TOTAL:0).
+- [x] Authored initial ExecPlan with module boundaries, service flow, editor-asset authoring steps, and acceptance criteria for the white-box loop.
+- [x] Execute Milestone 1: Created `App/GameView` runtime/container/tests module and added `Docs/App/GameView.md`.
+- [x] Execute Milestone 2: Added `ILevelService`, `IGameService`, `IGameSession`, runtime implementations, and bootstrap DI registration.
+- [x] Execute Milestone 3: Extended Main Menu with Start Game button and `StartGame()` navigation command.
+- [x] Execute Milestone 4: Implemented `GameViewModel` + `GameView` with live game-state label and Complete-button done gate.
+- [x] Execute Milestone 5: Added `GameView` navigation config + prefab and minimum sample `WhiteBoxEnemy`/`WhiteBoxLevel` assets; registered addressables keys.
+- [x] Execute Milestone 6: Added/updated EditMode + PlayMode tests including full loop smoke (`BootstrapWhiteBoxLoopPlayModeTests`).
+- [x] Execute Milestone 7: Ran `.agents/scripts/validate-changes.cmd` clean (EditMode 180/180, PlayMode 3/3, analyzers TOTAL:0).
 
 ## Surprises & Discoveries
 
@@ -47,27 +47,27 @@ This slice intentionally validates flow and integration, not visuals. It proves 
 
 - Decision: Keep this slice minimal and intentionally white-box: no prefab instantiation, no combat presentation, no advanced level select UI.
   Rationale: the user goal is flow validation, not feature-complete combat.
-  Date/Author: 2026-03-18 / Codex + User
+  Author: Codex + User
 
 - Decision: Introduce app-level `ILevelService` and `IGameService` in `App/GameView` as thin orchestration over existing modules (`Madbox.Levels`, `Madbox.Battle`, `Madbox.Gold`, `Madbox.Addressables`).
   Rationale: matches the researched loop ownership while avoiding duplication in Core modules.
-  Date/Author: 2026-03-18 / Codex + User
+  Author: Codex + User
 
 - Decision: Use a single sample level with a short time-limit lose rule to guarantee `GameState.Done` without view-side collisions or enemy prefab runtime.
   Rationale: enables deterministic loop completion in a pure white-box slice.
-  Date/Author: 2026-03-18 / Codex + User
+  Author: Codex + User
 
 - Decision: Return to Main Menu by closing `GameViewModel` from Complete button (`Close()`), keeping navigation stack behavior simple.
   Rationale: avoids custom return routing and fits existing `INavigation` flow.
-  Date/Author: 2026-03-18 / Codex + User
+  Author: Codex + User
 
 - Decision: Keep `MainMenu` decoupled from `Madbox.GameView.Runtime` by using reflective `INavigation.Open<T>` invocation.
   Rationale: satisfies analyzer boundary rule `SCA0022` while preserving requested button-driven flow.
-  Date/Author: 2026-03-19 / Codex
+  Author: Codex
 
 - Decision: Add runtime fallback level construction in `GameService` when authored level conversion fails (for example, empty enemy behavior list).
   Rationale: keeps white-box loop robust and still validates Addressables load path without over-authoring complexity.
-  Date/Author: 2026-03-19 / Codex
+  Author: Codex
 
 ## Outcomes & Retrospective
 
@@ -337,6 +337,6 @@ Non-goals for this plan:
 - Full combat input mapping and VFX.
 - Backend/save/progression persistence changes.
 
-Revision Note (2026-03-18 / Codex): Created initial ExecPlan for a minimal end-to-end white-box battle loop (`MainMenu -> GameView -> Done -> Complete -> MainMenu`) using MVVM, Addressables, and existing Meta/Battle modules without overengineering.
-Revision Note (2026-03-18 / Codex): Updated asset-path guidance to use `Assets/Data/Enemies` and `Assets/Data/Levels`, and updated GameView prefab guidance to use a variant of `Assets/Prefabs/Navigation/Base UIView.prefab` per review feedback.
-Revision Note (2026-03-19 / Codex): Marked milestones complete after implementation, recorded runtime/analyzer discoveries and decisions, and added final validation evidence and retrospective.
+Revision Note (Codex): Created initial ExecPlan for a minimal end-to-end white-box battle loop (`MainMenu -> GameView -> Done -> Complete -> MainMenu`) using MVVM, Addressables, and existing Meta/Battle modules without overengineering.
+Revision Note (Codex): Updated asset-path guidance to use `Assets/Data/Enemies` and `Assets/Data/Levels`, and updated GameView prefab guidance to use a variant of `Assets/Prefabs/Navigation/Base UIView.prefab` per review feedback.
+Revision Note (Codex): Marked milestones complete after implementation, recorded runtime/analyzer discoveries and decisions, and added final validation evidence and retrospective.

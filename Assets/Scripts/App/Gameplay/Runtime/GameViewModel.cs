@@ -35,7 +35,7 @@ namespace Madbox.App.Gameplay
         private IGoldService goldService;
 
         public event System.Action SessionReady;
-        public event System.Action<GameEndReason> SessionCompleted;
+        public event System.Action<GameEndOutcome> SessionCompleted;
 
         protected override void Initialize()
         {
@@ -109,9 +109,9 @@ namespace Madbox.App.Gameplay
             navigation.Return();
         }
 
-        private void HandleSessionCompleted(GameEndReason reason)
+        private void HandleSessionCompleted(GameEndOutcome outcome)
         {
-            if (reason == GameEndReason.Win && levelService != null && selectedLevel != null && selectedLevel.LevelId > 0)
+            if (outcome.Reason == GameEndReason.Win && levelService != null && selectedLevel != null && selectedLevel.LevelId > 0)
             {
                 int optimisticGold = 0;
                 if (levelService.TryApplyOptimisticCompletion(selectedLevel, out int goldRewardGranted))
@@ -126,7 +126,7 @@ namespace Madbox.App.Gameplay
                 _ = CompleteLevelAfterWinAsync();
             }
 
-            SessionCompleted?.Invoke(reason);
+            SessionCompleted?.Invoke(outcome);
         }
 
         private async Task CompleteLevelAfterWinAsync()

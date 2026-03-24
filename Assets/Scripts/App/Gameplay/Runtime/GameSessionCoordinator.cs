@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Madbox.Addressables.Contracts;
 using Madbox.Battle;
 using Madbox.Levels.Rules;
 using Madbox.Players;
@@ -20,6 +22,8 @@ namespace Madbox.App.Gameplay
 
         private readonly BattleGameFactory battleGameFactory;
 
+        private readonly List<IAssetHandle> sessionAddressableHandles = new List<IAssetHandle>();
+
         private SceneFlowLoadResult activeSceneLoad;
 
         private bool sceneLoadActive;
@@ -28,7 +32,7 @@ namespace Madbox.App.Gameplay
 
         public Player SessionPlayer => activeGame?.SessionPlayer;
 
-        public event Action<GameEndReason> SessionCompleted;
+        public event Action<GameEndOutcome> SessionCompleted;
 
         public async Task RunSessionAsync(
             Madbox.Levels.LevelDefinition level,
@@ -47,7 +51,11 @@ namespace Madbox.App.Gameplay
             sceneLoadActive = true;
             try
             {
-                activeGame = await battleGameFactory.CreatePrepareStartAfterAdditiveSceneLoadAsync(loadResult, level, cancellationToken: cancellationToken);
+                activeGame = await battleGameFactory.CreatePrepareStartAfterAdditiveSceneLoadAsync(
+                    loadResult,
+                    level,
+                    sessionAddressableHandles,
+                    cancellationToken: cancellationToken);
                 if (activeGame != null)
                 {
                     activeGame.OnCompleted += HandleGameCompleted;
@@ -92,18 +100,32 @@ namespace Madbox.App.Gameplay
                 activeGame = null;
             }
 
-            if (!sceneLoadActive)
+            if (sceneLoadActive)
             {
-                return;
+                await sceneFlowService.UnloadAsync(activeSceneLoad, cancellationToken);
+                sceneLoadActive = false;
             }
 
-            await sceneFlowService.UnloadAsync(activeSceneLoad, cancellationToken);
-            sceneLoadActive = false;
+            ReleaseSessionAddressables();
         }
 
-        private void HandleGameCompleted(GameEndReason reason)
+        private void ReleaseSessionAddressables()
         {
-            SessionCompleted?.Invoke(reason);
+            for (int i = 0; i < sessionAddressableHandles.Count; i++)
+            {
+                IAssetHandle handle = sessionAddressableHandles[i];
+                if (handle != null && !handle.IsReleased)
+                {
+                    handle.Release();
+                }
+            }
+
+            sessionAddressableHandles.Clear();
+        }
+
+        private void HandleGameCompleted(GameEndOutcome outcome)
+        {
+            SessionCompleted?.Invoke(outcome);
         }
     }
 }

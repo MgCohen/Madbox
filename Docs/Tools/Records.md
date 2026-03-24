@@ -107,5 +107,5 @@ See also: `Docs/AutomatedTesting.md` (allowed low-test module exceptions policy)
 
 ## Changelog
 
-- 2026-03-15: Rewritten to AI-first standard with explicit compatibility boundaries.
-- 2026-03-15: Added low-test-module exception policy linkage.
+- Rewritten to AI-first standard with explicit compatibility boundaries.
+- Added low-test-module exception policy linkage.

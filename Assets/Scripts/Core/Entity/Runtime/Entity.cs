@@ -81,6 +81,28 @@ namespace Madbox.Entities
             return false;
         }
 
+        /// <summary>
+        /// Removes a contiguous slice of <see cref="attributeModifiers"/> by index (e.g. a batch added after <see cref="AddAttributeModifier"/>).
+        /// Prefer this over repeated <see cref="RemoveAttributeModifier"/> when undoing a known equip batch.
+        /// </summary>
+        public void RemoveAttributeModifiersAt(int startIndex, int count)
+        {
+            if (count <= 0)
+            {
+                return;
+            }
+
+            if (startIndex < 0 || startIndex > attributeModifiers.Count - count)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(startIndex),
+                    $"Invalid modifier range: startIndex={startIndex}, count={count}, listCount={attributeModifiers.Count}.");
+            }
+
+            attributeModifiers.RemoveRange(startIndex, count);
+            RecalculateAttributes(force: true);
+        }
+
         public void ClearAttributeModifiers()
         {
             if (attributeModifiers.Count == 0)

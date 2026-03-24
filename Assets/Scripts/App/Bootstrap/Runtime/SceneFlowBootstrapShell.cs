@@ -1,15 +1,17 @@
 using Madbox.SceneFlow;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace Madbox.App.Bootstrap
 {
     /// <summary>
-    /// Disables Bootstrap camera and AudioListener while additive content scenes own world rendering and audio.
+    /// Disables Bootstrap world presentation (camera, listener, UI input) while additive content scenes are active.
     /// </summary>
     public sealed class SceneFlowBootstrapShell : MonoBehaviour, ISceneFlowBootstrapShell
     {
         [SerializeField] private Camera bootstrapCamera;
         [SerializeField] private AudioListener bootstrapAudioListener;
+        [SerializeField] private EventSystem bootstrapEventSystem;
 
         public void SetAdditiveContentActive(bool active)
         {
@@ -21,6 +23,11 @@ namespace Madbox.App.Bootstrap
             if (bootstrapAudioListener != null)
             {
                 bootstrapAudioListener.enabled = !active;
+            }
+
+            if (bootstrapEventSystem != null)
+            {
+                bootstrapEventSystem.enabled = !active;
             }
         }
     }

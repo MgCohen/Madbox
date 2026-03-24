@@ -142,8 +142,8 @@ public void OnNavigationContextChanged(INavigation navigation)
 
 ## Changelog
 
-- 2026-03-15: Added split module file.
-- 2026-03-15: Reorganized from legacy combined MVVM doc and expanded to module standard.
+- Added split module file.
+- Reorganized from legacy combined MVVM doc and expanded to module standard.
 
-- 2026-03-16: Added coverage for close-without-navigation behavior and repeated bind initialization flow.
-- 2026-03-17: Consolidated `Scaffold.MVVM.ViewModel.Contracts` into `Scaffold.MVVM.ViewModel` and moved boundary types to `Runtime/Contracts/`.
+- Added coverage for close-without-navigation behavior and repeated bind initialization flow.
+- Consolidated `Scaffold.MVVM.ViewModel.Contracts` into `Scaffold.MVVM.ViewModel` and moved boundary types to `Runtime/Contracts/`.

@@ -113,5 +113,5 @@ Main menu (Navigation) → user picks a level → coordinator shows loading → 
 
 ## Changelog
 
-- 2026-03-22: Decoupled SceneFlow from default Bootstrap wiring; removed loading presenter from `ISceneFlowService`; `SceneFlowInstaller` implements `IInstaller`; `UnloadAsync` no longer takes unload options struct.
-- 2026-03-22: Initial `Madbox.SceneFlow` module with `ISceneFlowService`, Bootstrap shell hook, tests.
+- Decoupled SceneFlow from default Bootstrap wiring; removed loading presenter from `ISceneFlowService`; `SceneFlowInstaller` implements `IInstaller`; `UnloadAsync` no longer takes unload options struct.
+- Initial `Madbox.SceneFlow` module with `ISceneFlowService`, Bootstrap shell hook, tests.

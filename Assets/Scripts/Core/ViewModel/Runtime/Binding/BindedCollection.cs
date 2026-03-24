@@ -80,6 +80,18 @@ namespace Scaffold.MVVM.Binding
         public void HandleCollectionChanges(object sender, NotifyCollectionChangedEventArgs e)
         {
             if (e is null) throw new ArgumentNullException(nameof(e));
+            // ObservableCollection.Clear() raises Reset with null OldItems/NewItems; without this branch the UI keeps stale rows.
+            if (e.Action == NotifyCollectionChangedAction.Reset)
+            {
+                if (sender is ICollection<TSource> resetCollection)
+                {
+                    ClearTrackedTargets();
+                    SeedExistingItems(resetCollection);
+                }
+
+                return;
+            }
+
             ApplyCollectionItems(e.OldItems, false);
             ApplyCollectionItems(e.NewItems, true);
         }

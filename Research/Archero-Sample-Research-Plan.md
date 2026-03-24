@@ -1,6 +1,5 @@
 # Archero-Like Sample Game Research and Delivery Plan
 
-Date: 2026-03-16
 Project: Madbox Unity Technical Assignment
 
 ## 1. Purpose and Scope

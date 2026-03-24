@@ -12,13 +12,13 @@ The target is simplification, not feature expansion. We will keep required owner
 
 ## Progress
 
-- [x] (2026-03-18 23:30Z) Authored the initial ExecPlan covering all nine requested simplifications, conflict checks, migration snippets, and validation strategy.
-- [x] (2026-03-18) Execute Milestone 1: Baseline behavior characterization for current Addressables startup/load/release semantics, including regression safety for known cancellation/logging paths.
-- [x] (2026-03-18) Execute Milestone 2: Remove preload builder/provider pipeline and merge preload request creation into a simpler gateway-owned startup path.
-- [x] (2026-03-18) Execute Milestone 3: Remove layer initializer class and move initialization/startup preload orchestration into gateway only (registered as both gateway and async initializer).
-- [x] (2026-03-18) Execute Milestone 4: Replace `AssetKey` with Unity-native references for public API, keeping an internal lightweight lookup key string only where needed.
-- [x] (2026-03-18) Execute Milestone 5: Replace token/reflection-heavy lease logic with map-backed reference-counter entries and non-reflection typed dispatch.
-- [x] (2026-03-18) Execute Milestone 6: Update docs/tests/contracts, run full `.agents/scripts/validate-changes.cmd`, and finalize retrospective.
+- [x] Authored the initial ExecPlan covering all nine requested simplifications, conflict checks, migration snippets, and validation strategy.
+- [x] Execute Milestone 1: Baseline behavior characterization for current Addressables startup/load/release semantics, including regression safety for known cancellation/logging paths.
+- [x] Execute Milestone 2: Remove preload builder/provider pipeline and merge preload request creation into a simpler gateway-owned startup path.
+- [x] Execute Milestone 3: Remove layer initializer class and move initialization/startup preload orchestration into gateway only (registered as both gateway and async initializer).
+- [x] Execute Milestone 4: Replace `AssetKey` with Unity-native references for public API, keeping an internal lightweight lookup key string only where needed.
+- [x] Execute Milestone 5: Replace token/reflection-heavy lease logic with map-backed reference-counter entries and non-reflection typed dispatch.
+- [x] Execute Milestone 6: Update docs/tests/contracts, run full `.agents/scripts/validate-changes.cmd`, and finalize retrospective.
 
 ## Surprises & Discoveries
 
@@ -38,23 +38,23 @@ The target is simplification, not feature expansion. We will keep required owner
 
 - Decision: This plan targets simplification over maximal separation-of-concerns, while preserving observable behavior.
   Rationale: The user goal is reducing overengineering and maintenance overhead for project scale.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Keep one gateway-centered runtime design and remove preload builder/provider and standalone startup coordinator layers.
   Rationale: Those layers currently add indirection with minimal reuse benefit.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Use `Scaffold.Maps.Map<Type, string, RefEntry>` for internal loaded-entry lookup, but do not enable advanced indexer features initially.
   Rationale: It supports straightforward `(assetType, key)` lookup and future query growth without building extra custom collection plumbing now.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Public API will prioritize Unity-native references and labels; string-key overload can be retained only as migration bridge if needed.
   Rationale: This removes custom key wrapper overhead while preserving authoring friendliness.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 - Decision: Mark the parameterless gateway constructor with `[Inject]` so runtime DI resolves the self-contained gateway constructor, while keeping the internal constructor for tests.
   Rationale: Prevents runtime container from selecting a constructor that requires services no longer registered by installer design.
-  Date/Author: 2026-03-18 / Codex
+  Author: Codex
 
 ## Outcomes & Retrospective
 
@@ -308,12 +308,12 @@ During execution, this section must store concise evidence snippets for each com
 
 Do not store long logs; include only acceptance-relevant excerpts.
 
-- 2026-03-18: `run-editmode-tests.ps1 -AssemblyNames "Madbox.Addressables.Tests"` -> `Total:20 Passed:20 Failed:0`.
-- 2026-03-18: `run-editmode-tests.ps1 -AssemblyNames "Scaffold.Navigation.Tests"` -> `Total:16 Passed:16 Failed:0`.
-- 2026-03-18: `run-editmode-tests.ps1 -AssemblyNames "Madbox.Levels.Tests"` -> `Total:15 Passed:15 Failed:0`.
-- 2026-03-18: `run-playmode-tests.ps1` -> `Total:2 Passed:2 Failed:0`.
-- 2026-03-18: `check-analyzers.ps1` -> `TOTAL:0`.
-- 2026-03-18: `validate-changes.cmd` -> all gates `PASS`, analyzers `TOTAL:0`.
+- `run-editmode-tests.ps1 -AssemblyNames "Madbox.Addressables.Tests"` -> `Total:20 Passed:20 Failed:0`.
+- `run-editmode-tests.ps1 -AssemblyNames "Scaffold.Navigation.Tests"` -> `Total:16 Passed:16 Failed:0`.
+- `run-editmode-tests.ps1 -AssemblyNames "Madbox.Levels.Tests"` -> `Total:15 Passed:15 Failed:0`.
+- `run-playmode-tests.ps1` -> `Total:2 Passed:2 Failed:0`.
+- `check-analyzers.ps1` -> `TOTAL:0`.
+- `validate-changes.cmd` -> all gates `PASS`, analyzers `TOTAL:0`.
 
 ## Interfaces and Dependencies
 
@@ -338,6 +338,6 @@ Potentially impacted modules/tests to update in same milestone sequence:
 
 ---
 
-Revision Note (2026-03-18 / Codex): Created new simplification-focused ExecPlan per user request, covering all nine requested changes, conflict checks, API migration snippets, and milestone validation loops.
-Revision Note (2026-03-18 / Codex): Updated API and storage snippets per review feedback: added sync group-handle API shape, changed concurrency mitigation to minimal lock strategy, switched migration example to `new AssetReference("bee")`, and replaced boolean retention flag with policy field on `RefEntry`.
-Revision Note (2026-03-18 / Codex): Executed plan end-to-end, including gateway-centered refactor, API migration, analyzer-driven cleanup, and full quality-gate validation pass.
+Revision Note (Codex): Created new simplification-focused ExecPlan per user request, covering all nine requested changes, conflict checks, API migration snippets, and milestone validation loops.
+Revision Note (Codex): Updated API and storage snippets per review feedback: added sync group-handle API shape, changed concurrency mitigation to minimal lock strategy, switched migration example to `new AssetReference("bee")`, and replaced boolean retention flag with policy field on `RefEntry`.
+Revision Note (Codex): Executed plan end-to-end, including gateway-centered refactor, API migration, analyzer-driven cleanup, and full quality-gate validation pass.

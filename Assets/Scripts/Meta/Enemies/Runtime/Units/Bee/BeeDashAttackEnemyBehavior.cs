@@ -1,3 +1,4 @@
+using DG.Tweening;
 using Madbox.Entities;
 using UnityEngine;
 
@@ -5,9 +6,11 @@ namespace Madbox.Enemies
 {
     /// <summary>
     /// High-priority behavior: when the target is within range and attack cooldown has elapsed,
-    /// performs a short dash toward the target (transform step or optional rigidbody impulse).
-    /// Dash and cooldown timings are read from <see cref="Enemy"/> via <see cref="EntityAttribute"/> keys,
-    /// matching the entity-attribute pattern used by player attack view logic.
+    /// plays an optional prep scale bump, then runs a DOTween move for the dash distance over
+    /// <see cref="dashDurationSecondsAttribute"/> with ease-out deceleration at the end. Normal <see cref="EnemyPlayerContactDamage"/> is
+    /// disabled for the sequence; dash hit damage uses <see cref="dashDamageAttribute"/> and is
+    /// applied at most once per dash when a trigger overlap with the player is reported (see Unity
+    /// <c>OnTriggerEnter</c> / <c>OnTriggerStay</c>). Requires a trigger collider on this hierarchy.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class BeeDashAttackEnemyBehavior : MonoBehaviour, IEnemyBehavior
@@ -26,18 +29,98 @@ namespace Madbox.Enemies
         private EntityAttribute dashSpeedAttribute;
 
         [SerializeField]
-        private EntityAttribute dashImpulseAttribute;
-
-        [SerializeField]
         private EntityAttribute dashDamageAttribute;
 
         [SerializeField]
-        private bool useRigidbodyImpulseForDash;
+        [Tooltip("Seconds of scale punch on dashVisual before movement. Zero skips prep.")]
+        private float dashPrepSeconds = 0.4f;
+
+        [SerializeField]
+        [Min(1f)]
+        private float prepScaleMultiplier = 1.5f;
+
+        [SerializeField]
+        [Tooltip("Scaled during prep. When null, defaults to a direct child named \"Bee\" or \"Presentation\" under the Enemy root, then the Enemy root.")]
+        private Transform dashVisual;
+
+        [SerializeField]
+        private EnemyPlayerContactDamage contactDamage;
+
+        [SerializeField]
+        [Tooltip("Layers that count as the player for dash hit triggers. Leave empty (Nothing) to allow any layer.")]
+        private LayerMask playerLayers;
 
         private float attackCooldownRemaining;
-        private float dashTimeRemaining;
+        private float dashPrepRemaining;
+        private float dashPrepDurationStored;
         private Vector3 dashDirectionFlat;
-        private bool impulseAppliedForCurrentDash;
+        private Vector3 dashVisualBaseScale;
+        private Rigidbody cachedRigidbody;
+        private Enemy cachedEnemy;
+        private bool dashDamageAppliedThisDash;
+        private Tween dashMoveTween;
+
+        /// <summary>
+        /// Remaining seconds before another dash can start. Used by <see cref="BeeCooldownRepositionEnemyBehavior"/>.
+        /// </summary>
+        public float AttackCooldownRemaining => attackCooldownRemaining;
+
+        /// <summary>
+        /// True during prep wind-up or while the dash tween is moving the enemy.
+        /// </summary>
+        public bool IsDashSequenceActive => dashPrepRemaining > 0f || IsDashMoveTweenRunning();
+
+        private void Awake()
+        {
+            if (dashVisual == null)
+            {
+                dashVisual = ResolveDefaultDashVisual(transform);
+            }
+
+            dashVisualBaseScale = dashVisual != null ? dashVisual.localScale : Vector3.one;
+
+            if (contactDamage == null)
+            {
+                contactDamage = GetComponent<EnemyPlayerContactDamage>();
+            }
+
+            if (contactDamage == null)
+            {
+                contactDamage = GetComponentInParent<EnemyPlayerContactDamage>();
+            }
+
+            cachedRigidbody = GetComponent<Rigidbody>();
+            cachedEnemy = GetComponent<Enemy>();
+        }
+
+        /// <summary>
+        /// When <see cref="dashVisual"/> is unset, the behaviour often lives on an empty child (e.g. "Behaviours");
+        /// scaling only that node is invisible. Prefer the mesh holder under the entity root.
+        /// </summary>
+        private static Transform ResolveDefaultDashVisual(Transform behaviourTransform)
+        {
+            Enemy enemy = behaviourTransform.GetComponentInParent<Enemy>();
+            Transform root = enemy != null ? enemy.transform : behaviourTransform.root;
+
+            Transform bee = root.Find("Bee");
+            if (bee != null)
+            {
+                return bee;
+            }
+
+            Transform presentation = root.Find("Presentation");
+            if (presentation != null)
+            {
+                return presentation;
+            }
+
+            if (enemy != null)
+            {
+                return root;
+            }
+
+            return behaviourTransform;
+        }
 
         public bool TryAcceptControl(Enemy data, in EnemyInputContext input)
         {
@@ -47,19 +130,20 @@ namespace Madbox.Enemies
             }
 
             float dt = Time.deltaTime;
-            if (dashTimeRemaining <= 0f && attackCooldownRemaining > 0f)
+            bool inDashSequence = dashPrepRemaining > 0f || IsDashMoveTweenRunning();
+            if (!inDashSequence && attackCooldownRemaining > 0f)
             {
                 attackCooldownRemaining = Mathf.Max(0f, attackCooldownRemaining - dt);
             }
 
-            Transform self = data != null ? data.transform : null;
+            Transform self = data.transform;
             Transform target = input.PlayerData != null ? input.PlayerData.Transform : null;
             if (self == null)
             {
                 return false;
             }
 
-            if (dashTimeRemaining > 0f)
+            if (inDashSequence)
             {
                 return true;
             }
@@ -69,7 +153,7 @@ namespace Madbox.Enemies
                 return false;
             }
 
-            float attackRange = data != null ? data.GetFloatAttribute(attackRangeAttribute) : 0f;
+            float attackRange = data.GetFloatAttribute(attackRangeAttribute);
             if (attackRange <= 0f)
             {
                 return false;
@@ -90,24 +174,27 @@ namespace Madbox.Enemies
         {
             Transform self = data != null ? data.transform : null;
             Transform target = input.PlayerData != null ? input.PlayerData.Transform : null;
-            Rigidbody body = data != null ? data.GetComponent<Rigidbody>() : null;
             if (self == null)
             {
                 return;
             }
 
-            if (dashTimeRemaining > 0f)
+            if (dashPrepRemaining > 0f)
             {
-                float dashBefore = dashTimeRemaining;
-                float dashSpeed = data != null ? data.GetFloatAttribute(dashSpeedAttribute) : 0f;
-                float dashImpulse = data != null ? data.GetFloatAttribute(dashImpulseAttribute) : 0f;
-                TickDash(self, body, dashSpeed, dashImpulse, deltaTime);
-                if (dashBefore > 0f && dashTimeRemaining <= 0f)
+                dashPrepRemaining -= deltaTime;
+                UpdatePrepScale();
+                if (dashPrepRemaining <= 0f)
                 {
-                    float cooldown = data != null ? data.GetFloatAttribute(attackCooldownSecondsAttribute) : 0f;
-                    attackCooldownRemaining = Mathf.Max(0f, cooldown);
+                    dashPrepRemaining = 0f;
+                    ResetPrepScale();
+                    BeginDashMovement(data, self);
                 }
 
+                return;
+            }
+
+            if (IsDashMoveTweenRunning())
+            {
                 return;
             }
 
@@ -131,92 +218,181 @@ namespace Madbox.Enemies
             }
 
             dashDirectionFlat = toTarget / distance;
-            float duration = data != null ? data.GetFloatAttribute(dashDurationSecondsAttribute) : 0f;
-            dashTimeRemaining = Mathf.Max(0f, duration);
-            impulseAppliedForCurrentDash = false;
             if (dashDirectionFlat.sqrMagnitude > Mathf.Epsilon)
             {
                 self.rotation = Quaternion.LookRotation(dashDirectionFlat, Vector3.up);
             }
 
-            TryApplyDashDamageToPlayer(data, in input);
-            float dashSpeedExecute = data != null ? data.GetFloatAttribute(dashSpeedAttribute) : 0f;
-            float dashImpulseExecute = data != null ? data.GetFloatAttribute(dashImpulseAttribute) : 0f;
-            TickDash(self, body, dashSpeedExecute, dashImpulseExecute, deltaTime);
-            if (dashTimeRemaining <= 0f)
-            {
-                float cooldown = data != null ? data.GetFloatAttribute(attackCooldownSecondsAttribute) : 0f;
-                attackCooldownRemaining = Mathf.Max(0f, cooldown);
-            }
-        }
-
-        private void TryApplyDashDamageToPlayer(Enemy data, in EnemyInputContext input)
-        {
-            if (dashDamageAttribute == null || data == null || !TryResolvePlayerDamageable(in input, out Damageable damageable))
+            SetContactDamageEnabled(false);
+            dashPrepDurationStored = Mathf.Max(0f, dashPrepSeconds);
+            dashPrepRemaining = dashPrepDurationStored;
+            if (dashPrepRemaining > 0f)
             {
                 return;
             }
 
-            float amount = data.GetFloatAttribute(dashDamageAttribute);
-            if (amount > 0f)
+            BeginDashMovement(data, self);
+        }
+
+        private void BeginDashMovement(Enemy data, Transform self)
+        {
+            KillDashMoveTween();
+            dashDamageAppliedThisDash = false;
+            float duration = data != null ? data.GetFloatAttribute(dashDurationSecondsAttribute) : 0f;
+            float dashSpeed = data != null ? data.GetFloatAttribute(dashSpeedAttribute) : 0f;
+            duration = Mathf.Max(0f, duration);
+            float travelDistance = dashSpeed * duration;
+            Vector3 dashEndPosition = self.position + dashDirectionFlat * travelDistance;
+            Enemy enemyForCallback = data;
+
+            if (duration <= Mathf.Epsilon)
             {
-                damageable.TryApplyDamage(amount, data.transform.position);
+                ApplyDashPosition(self, dashEndPosition);
+                dashMoveTween = null;
+                OnDashEnded(enemyForCallback);
+                return;
+            }
+
+            dashMoveTween = DOTween
+                .To(() => self.position, p => ApplyDashPosition(self, p), dashEndPosition, duration)
+                .SetEase(Ease.OutQuad)
+                .SetUpdate(UpdateType.Normal, false)
+                .OnComplete(() =>
+                {
+                    dashMoveTween = null;
+                    OnDashEnded(enemyForCallback);
+                });
+        }
+
+        private bool IsDashMoveTweenRunning()
+        {
+            return dashMoveTween != null && dashMoveTween.IsActive();
+        }
+
+        private void KillDashMoveTween()
+        {
+            if (dashMoveTween != null && dashMoveTween.IsActive())
+            {
+                dashMoveTween.Kill();
+            }
+
+            dashMoveTween = null;
+        }
+
+        private void ApplyDashPosition(Transform self, Vector3 position)
+        {
+            Rigidbody body = cachedRigidbody;
+            if (body != null)
+            {
+                body.MovePosition(position);
+            }
+            else
+            {
+                self.position = position;
             }
         }
 
-        private bool TryResolvePlayerDamageable(in EnemyInputContext input, out Damageable damageable)
+        private void OnDashEnded(Enemy data)
         {
-            damageable = null;
-            Transform playerRoot = input.PlayerData != null ? input.PlayerData.Transform : null;
-            if (playerRoot == null)
-            {
-                return false;
-            }
-
-            damageable = playerRoot.GetComponentInChildren<Damageable>(true);
-            return damageable != null && damageable.IsAlive;
+            float cooldown = data != null ? data.GetFloatAttribute(attackCooldownSecondsAttribute) : 0f;
+            attackCooldownRemaining = Mathf.Max(0f, cooldown);
+            SetContactDamageEnabled(true);
         }
 
-        private void TickDash(Transform self, Rigidbody body, float dashSpeed, float dashImpulse, float deltaTime)
+        private void OnTriggerEnter(Collider other)
         {
-            if (useRigidbodyImpulseForDash && body != null && body.isKinematic == false)
-            {
-                ApplyDashImpulseIfNeeded(body, dashImpulse);
-            }
-            else if (body != null && body.isKinematic == false && dashSpeed > 0f)
-            {
-                Vector3 v = body.velocity;
-                Vector3 planar = dashDirectionFlat * dashSpeed;
-                body.velocity = new Vector3(planar.x, v.y, planar.z);
-            }
-            else if (dashSpeed > 0f)
-            {
-                self.position += dashDirectionFlat * (dashSpeed * deltaTime);
-            }
-
-            dashTimeRemaining = Mathf.Max(0f, dashTimeRemaining - deltaTime);
+            TryApplyDashDamageFromPlayerTrigger(other);
         }
 
-        private void ApplyDashImpulseIfNeeded(Rigidbody body, float dashImpulse)
+        private void OnTriggerStay(Collider other)
         {
-            if (impulseAppliedForCurrentDash)
+            TryApplyDashDamageFromPlayerTrigger(other);
+        }
+
+        /// <summary>
+        /// Forward trigger callbacks from a child GameObject that holds the trigger collider; Unity only
+        /// invokes <see cref="OnTriggerEnter"/> on the object with the collider.
+        /// </summary>
+        public void ForwardDashTrigger(Collider other)
+        {
+            TryApplyDashDamageFromPlayerTrigger(other);
+        }
+
+        private void TryApplyDashDamageFromPlayerTrigger(Collider other)
+        {
+            if (!IsDashMoveTweenRunning() || dashDamageAppliedThisDash)
             {
                 return;
             }
 
-            body.AddForce(dashDirectionFlat * dashImpulse, ForceMode.Impulse);
-            impulseAppliedForCurrentDash = true;
+            if (dashDamageAttribute == null || other == null || cachedEnemy == null)
+            {
+                return;
+            }
+
+            if (playerLayers.value != 0 && (playerLayers.value & (1 << other.gameObject.layer)) == 0)
+            {
+                return;
+            }
+
+            if (other.GetComponentInParent<IPlayerData>() == null)
+            {
+                return;
+            }
+
+            Damageable damageable = PlayerDamageableResolver.TryResolveFromCollider(other);
+            if (damageable == null || !damageable.IsAlive)
+            {
+                return;
+            }
+
+            float amount = cachedEnemy.GetFloatAttribute(dashDamageAttribute);
+            if (amount <= 0f)
+            {
+                return;
+            }
+
+            damageable.TryApplyDamage(amount, cachedEnemy.transform.position);
+            dashDamageAppliedThisDash = true;
+        }
+
+        private void UpdatePrepScale()
+        {
+            if (dashVisual == null || dashPrepDurationStored <= Mathf.Epsilon)
+            {
+                return;
+            }
+
+            float u = 1f - (dashPrepRemaining / dashPrepDurationStored);
+            u = Mathf.Clamp01(u);
+            float bump = Mathf.Sin(Mathf.PI * u);
+            float factor = Mathf.Lerp(1f, prepScaleMultiplier, bump);
+            dashVisual.localScale = dashVisualBaseScale * factor;
+        }
+
+        private void ResetPrepScale()
+        {
+            if (dashVisual != null)
+            {
+                dashVisual.localScale = dashVisualBaseScale;
+            }
+        }
+
+        private void SetContactDamageEnabled(bool enabled)
+        {
+            if (contactDamage != null)
+            {
+                contactDamage.enabled = enabled;
+            }
         }
 
         public void OnQuit(Enemy data)
         {
-            if (data == null)
-            {
-                return;
-            }
-
-            dashTimeRemaining = 0f;
-            impulseAppliedForCurrentDash = false;
+            dashPrepRemaining = 0f;
+            dashDamageAppliedThisDash = false;
+            KillDashMoveTween();
+            ResetPrepScale();
+            SetContactDamageEnabled(true);
         }
     }
 }

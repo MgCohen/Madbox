@@ -124,8 +124,8 @@ bus.Raise(new PlayerDiedEvent());
 
 ## Changelog
 
-- 2026-03-15: Rewritten to AI-first standard with sequence diagram and explicit boundaries.
-- 2026-03-15: Recovered internal dispatch/unsubscribe behavior contracts.
+- Rewritten to AI-first standard with sequence diagram and explicit boundaries.
+- Recovered internal dispatch/unsubscribe behavior contracts.
 
-- 2026-03-16: Added negative-path coverage for null event raise and null open-type handler registration.
-- 2026-03-17: Consolidated `Scaffold.Events.Contracts` + `Scaffold.Events.Runtime` into `Scaffold.Events` and moved boundary types to `Runtime/Contracts/`.
+- Added negative-path coverage for null event raise and null open-type handler registration.
+- Consolidated `Scaffold.Events.Contracts` + `Scaffold.Events.Runtime` into `Scaffold.Events` and moved boundary types to `Runtime/Contracts/`.

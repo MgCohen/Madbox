@@ -12,8 +12,8 @@ The outcome is observable by running bootstrap and scope tests: the system still
 
 ## Progress
 
-- [x] (2026-03-20 20:05Z) Confirmed design decisions with user: single root tree, instance-based dedup, parallel initializer execution, remove delegated child-registration API, and include analyzer work as a dedicated milestone file.
-- [x] (2026-03-20 20:05Z) Authored initial ExecPlan and created one file-backed milestone for analyzer alignment.
+- [x] Confirmed design decisions with user: single root tree, instance-based dedup, parallel initializer execution, remove delegated child-registration API, and include analyzer work as a dedicated milestone file.
+- [x] Authored initial ExecPlan and created one file-backed milestone for analyzer alignment.
 - [ ] Execute Milestone 1: Implement `LayerInstallerBase` recursion pipeline and migrate `LayeredScope` to tree-based startup.
 - [ ] Execute Milestone 2: Migrate bootstrap installers and addressables initialization flow away from delegated child registration.
 - [ ] Execute Milestone 3 (Plans/LayerRefactor/milestones/ExecPlan-Milestone-3.md): Align startup analyzer metadata/contracts and analyzer tests to `Madbox.Scope.Contracts`.
@@ -30,28 +30,28 @@ The outcome is observable by running bootstrap and scope tests: the system still
 
 - Decision: Use one root installer tree (`BuildLayerTree`) instead of multiple roots.
   Rationale: The goal is API streamlining, and a single tree makes recursion and execution order explicit with less surface area.
-  Date/Author: 2026-03-20 / User + Codex
+  Author: User + Codex
 - Decision: Keep initializer dedup by instance.
   Rationale: This preserves current behavior and avoids unintentionally suppressing valid multiple instances of the same type.
-  Date/Author: 2026-03-20 / User + Codex
+  Author: User + Codex
 - Decision: Keep initializer execution parallel per layer.
   Rationale: Existing behavior is parallel (`Task.WhenAll`) and preserving it avoids hidden startup regressions.
-  Date/Author: 2026-03-20 / User + Codex
+  Author: User + Codex
 - Decision: Remove delegated child-registration contracts and move composition responsibility into layer installers/hooks.
   Rationale: This directly removes the indirection the refactor is intended to eliminate.
-  Date/Author: 2026-03-20 / User + Codex
+  Author: User + Codex
 - Decision: Track analyzer alignment as a dedicated milestone detail file.
   Rationale: Analyzer realignment is meaningful scope with independent validation and deserves handoff-safe instructions.
-  Date/Author: 2026-03-20 / User + Codex
+  Author: User + Codex
 - Decision: Keep layer execution order in a non-overridable template pipeline.
   Rationale: The core build flow must stay deterministic and safe (`Install -> InitializeAsync -> BuildChildrenAsync -> OnCompletedAsync`) even when subclasses customize hooks.
-  Date/Author: 2026-03-20 / User + Codex
+  Author: User + Codex
 - Decision: Enforce `AddChild(...)` tree integrity guards.
   Rationale: The API is public, so it must reject invalid topology early (`null`, self-reference, cycles, and multi-parent attachments) to avoid late recursive failures.
-  Date/Author: 2026-03-20 / User + Codex
+  Author: User + Codex
 - Decision: Keep layer scope state non-public and not part of derived-class API.
   Rationale: Scope visibility is implementation detail in this model; reducing surface area supports the streamlining goal and avoids misuse.
-  Date/Author: 2026-03-20 / User + Codex
+  Author: User + Codex
 
 ## Outcomes & Retrospective
 
@@ -231,5 +231,5 @@ Contract and dependency constraints:
 
 ## Revision Note
 
-2026-03-20: Initial ExecPlan created from `Plans/LayerRefactorPlan.md` to deliver a simplified concrete layer-tree API, preserve intended startup behavior (instance dedup and parallel initializers), remove delegated child-registration plumbing, and track analyzer alignment in a dedicated milestone detail file.
-2026-03-20: Updated plan to enforce non-overridable build sequencing, require `AddChild(...)` graph guards, and simplify startup initializer contract by removing `ILayerInitializationContext`; kept scope state non-public per user direction.
+Initial ExecPlan created from `Plans/LayerRefactorPlan.md` to deliver a simplified concrete layer-tree API, preserve intended startup behavior (instance dedup and parallel initializers), remove delegated child-registration plumbing, and track analyzer alignment in a dedicated milestone detail file.
+Updated plan to enforce non-overridable build sequencing, require `AddChild(...)` graph guards, and simplify startup initializer contract by removing `ILayerInitializationContext`; kept scope state non-public per user direction.

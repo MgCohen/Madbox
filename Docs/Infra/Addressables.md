@@ -93,6 +93,6 @@ Run from repository root:
 
 ## Changelog
 
-- 2026-03-22: Documented CCD remote catalog setup, **Remote Weapons (Sample)** group, and corrected runtime source paths under `Assets/Scripts/Assets/Addressables/`.
-- 2026-03-21: Moved preload ownership out of `AddressablesGateway` to provider/registrar bootstrap flow; removed preload config pipeline files and contracts.
-- 2026-03-18: Updated for gateway-centered simplification and reference-first loading API.
+- Documented CCD remote catalog setup, **Remote Weapons (Sample)** group, and corrected runtime source paths under `Assets/Scripts/Assets/Addressables/`.
+- Moved preload ownership out of `AddressablesGateway` to provider/registrar bootstrap flow; removed preload config pipeline files and contracts.
+- Updated for gateway-centered simplification and reference-first loading API.

@@ -12,6 +12,6 @@ namespace Madbox.Battle
 
         protected TRule Rule { get; }
 
-        public abstract bool Evaluate(BattleGame game, out GameEndReason reason);
+        public abstract bool Evaluate(BattleGame game, out GameEndOutcome outcome);
     }
 }

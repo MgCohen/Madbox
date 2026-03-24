@@ -37,6 +37,15 @@ namespace Madbox.Entities
             return true;
         }
 
+        public void ForceQuitActiveBehavior()
+        {
+            if (lastExecutedBehavior != null)
+            {
+                lastExecutedBehavior.OnQuit(Entity);
+                lastExecutedBehavior = null;
+            }
+        }
+
         /// <summary>
         /// Binds input after spawn when the provider lives outside the entity prefab (e.g. GameView UI in the bootstrap scene).
         /// </summary>

@@ -12,8 +12,8 @@ A developer can verify success by tagging level assets with the label, entering 
 
 ## Progress
 
-- [x] (2026-03-22) ExecPlan aligned with `Madbox.Level.LevelService` (LiveOps) vs `Madbox.Levels.LevelDefinition` catalog naming.
-- [x] (2026-03-22) Implemented `ILevelDefinitionCatalogService`, `LevelDefinitionCatalogService`, `LevelDefinitionCatalogInstaller`, `LevelDefinitionAssetProvider` (label `MadboxLevels`), bootstrap registration, Main Menu VM/View + tests.
+- [x] ExecPlan aligned with `Madbox.Level.LevelService` (LiveOps) vs `Madbox.Levels.LevelDefinition` catalog naming.
+- [x] Implemented `ILevelDefinitionCatalogService`, `LevelDefinitionCatalogService`, `LevelDefinitionCatalogInstaller`, `LevelDefinitionAssetProvider` (label `MadboxLevels`), bootstrap registration, Main Menu VM/View + tests.
 - [ ] Run `.agents/scripts/validate-changes.cmd` until clean in your environment.
 
 ## Surprises & Discoveries
@@ -25,19 +25,16 @@ A developer can verify success by tagging level assets with the label, entering 
 
 - Decision: Use a distinct type name for the gameplay level catalog service (`ILevelDefinitionCatalogService` / `LevelDefinitionCatalogService` in `Madbox.Levels`) instead of a type named only `LevelService`.
   Rationale: The repository already defines `Madbox.Level.LevelService` in `Assets/Scripts/Meta/Levels/LiveOps/` as a LiveOps `GameClientModuleBase<LevelGameData>` type. Reusing the name `LevelService` for `LevelDefinition` assets would confuse readers, analyzers, and dependency injection.
-  Date: 2026-03-22
 
 - Decision: Prefer `AssetGroupProvider<LevelDefinition>` (see `Assets/Scripts/Assets/Addressables/Runtime/Implementation/AssetGroupProvider.cs`) for label-based preloading instead of inventing a parallel loader.
   Rationale: The project already implements group load by `AssetLabelReference`, fills a list, and registers `IReadOnlyList<TAsset>` on the child scope via `IAssetRegistrar`. That matches the requested “preload all levels with a certain label” behavior with minimal new code.
-  Date: 2026-03-22
 
 - Decision: Optional companion settings asset `LevelBootstrapSettings` (ScriptableObject) holding the `AssetLabelReference` for level definitions, loaded by a narrow `AssetProvider<LevelBootstrapSettings>` mirroring `NavigationAssetProvider`, **or** a single `LevelDefinitionAssetProvider` with a fixed label if we want fewer assets.
   Rationale: `NavigationSettings` is a ScriptableObject listing view configs; navigation preload uses a fixed Addressables address string in `NavigationAssetProvider`. For levels, the label is the natural “switch” for which assets belong to the menu. A small settings object keeps the label editable without code changes; a fixed label in code is acceptable for an early milestone if the team prefers speed.
-  Date: 2026-03-22
 
 ## Outcomes & Retrospective
 
-- Integrated `origin/main` (2026-03-22) and resolved stash conflicts with this plan’s implementation.
+- Integrated `origin/main` and resolved stash conflicts with this plan’s implementation.
 - Main menu builds dynamic level buttons from `ILevelDefinitionCatalogService`; LiveOps `Madbox.Level.LevelService` remains separate for `CompleteLevelAsync` and remote-config IDs (`LevelDefinition.LevelId` matches that ordering per docs).
 
 ## Context and Orientation
@@ -139,4 +136,4 @@ Indicative references (current tree):
 
 **Revision history**
 
-- 2026-03-22: Initial ExecPlan authored from navigation/Addressables patterns and existing `AssetGroupProvider` / layered bootstrap flow.
+- Initial ExecPlan authored from navigation/Addressables patterns and existing `AssetGroupProvider` / layered bootstrap flow.

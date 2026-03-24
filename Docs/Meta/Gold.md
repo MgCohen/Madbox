@@ -122,6 +122,6 @@ Assert.AreEqual(5, wallet.CurrentGold);
 
 ## Changelog
 
-- 2026-03-18: Reworked to module documentation standard, including full API table, setup/usage/examples/testing, and AI context.
-- 2026-03-17: Initial minimal wallet documentation.
-- 2026-03-18: Added note for module-local gold authoring asset location under `Meta/Gold/Authoring`.
+- Reworked to module documentation standard, including full API table, setup/usage/examples/testing, and AI context.
+- Initial minimal wallet documentation.
+- Added note for module-local gold authoring asset location under `Meta/Gold/Authoring`.

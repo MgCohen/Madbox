@@ -19,8 +19,21 @@ namespace Madbox.App.Bootstrap
         [SerializeField] private BootstrapLoadingView bootstrapLoadingView;
         [SerializeField] private SceneFlowBootstrapShell sceneFlowBootstrapShell;
 
+        private void OnValidate()
+        {
+            if (sceneFlowBootstrapShell == null)
+            {
+                sceneFlowBootstrapShell = GetComponent<SceneFlowBootstrapShell>();
+            }
+        }
+
         protected override LayerInstallerBase BuildLayerTree()
         {
+            if (sceneFlowBootstrapShell == null)
+            {
+                sceneFlowBootstrapShell = GetComponent<SceneFlowBootstrapShell>();
+            }
+
             Debug.Log("[BootstrapScope] Building Layer Tree");
             BootstrapAssetInstaller asset = new BootstrapAssetInstaller();
             BootstrapInfraInstaller infra = new BootstrapInfraInstaller(viewHolder, sceneFlowBootstrapShell);

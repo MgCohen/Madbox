@@ -1,6 +1,5 @@
 # Cursor CLI, ACP, and Cloud Agents API
 
-Date: 2026-03-22  
 Scope: Research notes for building custom agentic workflows with Cursor: interactive CLI, non-interactive mode, Agent Client Protocol (ACP), and the Cloud Agents HTTP API.
 
 Sources (official):
